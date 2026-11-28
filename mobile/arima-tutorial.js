@@ -1,77 +1,24 @@
-(() => {
-  const steps = [
-    { title: 'Операции и ежедневный план', selector: '[data-view="tasks"]', view: 'tasks', text: 'Здесь находится рабочий день: добавляй задачи и подзадачи, отмечай выполнение, веди привычки и смотри ход дня. Изменения сохраняются автоматически на устройстве.' },
-    { title: 'Допуски и звания', selector: '[data-view="ranks"]', view: 'ranks', text: 'В этом разделе собраны звания, критерии продвижения и награды. Проверяй условия следующего звания и отмечай выполнение требований по мере прогресса.' },
-    { title: 'Система и настройки', selector: '[data-view="settings"]', view: 'settings', text: 'Здесь настраиваются профиль, распорядок, цели, напоминания, интерфейс и данные. Перед переносом между устройствами можно сделать экспорт или резервную копию.' },
-    { title: 'Спецоперация и протоколы', selector: '[data-mob="specops"]', fallback: '[data-view="settings"]', view: 'settings', text: 'Спецоперация помогает собрать отдельный режим работы с собственными целями и правилами. На телефоне для неё есть отдельная кнопка; на ПК открой раздел «Система» и настройки спецоперации.' },
-    { title: 'Аккаунт и синхронизация', selector: '#arima-cloud-user', text: 'Войди по почте и паролю, чтобы связать этот прогресс со своим аккаунтом. При первом подключении выбери, переносить ли локальные данные в облако. Если устройства изменили данные независимо, приложение попросит выбрать версию.' },
-    { title: 'Обновления программы', selector: '#arima-update-check', fallback: '[data-view="settings"]', view: 'settings', text: 'В установленной версии Windows можно проверить обновления кнопкой справа внизу. Новая версия загрузится из релиза, после чего программа предложит перезапуск. Сайт и PWA обновляются после публикации новой версии сайта.' },
-    { title: 'Готово — можно начинать', text: 'Начни с плана дня, затем отмечай выполненное и следи за продвижением в званиях. Обучение всегда можно открыть этой кнопкой ещё раз. Перед крупными изменениями сохраняй резервную копию в разделе «Система».' }
-  ];
-  const style = document.createElement('style');
-  style.textContent = `
-  #arima-tutorial-launcher{position:fixed;left:14px;bottom:16px;z-index:99990;border:1px solid #3b5944;background:#101713;color:#d6e8da;padding:9px 12px;font:700 11px system-ui,sans-serif;letter-spacing:.03em;cursor:pointer;box-shadow:0 8px 30px #0008}
-  #arima-tutorial-launcher:hover{border-color:#6cab7a;background:#142019;color:#fff}
-  #arima-tutorial-shade{position:fixed;inset:0;z-index:1000000;display:none;background:rgba(0,0,0,.58)}
-  #arima-tutorial-shade.open{display:block}
-  #arima-tutorial-spot{position:fixed;display:none;z-index:1000001;pointer-events:none;border:2px solid #77d891;border-radius:9px;box-shadow:0 0 0 9999px rgba(0,0,0,.66),0 0 24px #63ca7d88;transition:all .18s ease}
-  #arima-tutorial-card{position:fixed;z-index:1000002;left:50%;bottom:22px;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));box-sizing:border-box;background:#0c0d0f;border:1px solid #393c40;color:#eee;padding:20px;box-shadow:0 20px 80px #000b;font:14px/1.5 system-ui,sans-serif}
-  #arima-tutorial-meta{color:#8fc99d;font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
-  #arima-tutorial-card h2{font-size:20px;line-height:1.2;margin:0 0 9px;color:#f5f6f5}
-  #arima-tutorial-card p{margin:0;color:#b5b8bc}
-  #arima-tutorial-progress{height:3px;background:#25282b;margin:16px 0 14px;overflow:hidden}
-  #arima-tutorial-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3e9b58,#86df9c);transition:width .2s}
-  #arima-tutorial-controls{display:flex;justify-content:space-between;gap:8px;align-items:center}
-  #arima-tutorial-controls div{display:flex;gap:7px}
-  #arima-tutorial-controls button{min-height:38px;padding:0 12px;background:#17271c;border:1px solid #4b7955;color:#e5f2e8;font:700 11px system-ui,sans-serif;cursor:pointer}
-  #arima-tutorial-controls button.secondary{background:#111214;border-color:#3c3e42;color:#c9cbcf}
-  #arima-tutorial-controls button:disabled{opacity:.4;cursor:default}
-  @media(max-width:600px){#arima-tutorial-launcher{left:9px;bottom:70px;padding:8px 10px}#arima-tutorial-card{bottom:8px;padding:17px}#arima-tutorial-controls button{padding:0 10px}}
-  `;
-  document.head.appendChild(style);
-  const launcher = document.createElement('button');
-  launcher.id = 'arima-tutorial-launcher'; launcher.type = 'button'; launcher.textContent = 'Обучение'; launcher.setAttribute('aria-label', 'Открыть обучение по функциям ARIMA');
-  const shade = document.createElement('div'); shade.id = 'arima-tutorial-shade'; shade.setAttribute('aria-hidden', 'true');
-  const spotlight = document.createElement('div'); spotlight.id = 'arima-tutorial-spot'; spotlight.setAttribute('aria-hidden', 'true');
-  const card = document.createElement('section'); card.id = 'arima-tutorial-card'; card.style.display = 'none'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'arima-tutorial-title');
-  card.innerHTML = '<div id="arima-tutorial-meta"></div><h2 id="arima-tutorial-title"></h2><p id="arima-tutorial-text"></p><div id="arima-tutorial-progress"><i></i></div><div id="arima-tutorial-controls"><button class="secondary" data-action="close">Закрыть</button><div><button class="secondary" data-action="back">Назад</button><button data-action="next">Далее</button></div></div>';
-  document.body.append(launcher, shade, spotlight, card);
-  let index = 0, currentTarget = null;
-  const findTarget = (step) => (step.selector ? document.querySelector(step.selector) : null) || (step.fallback ? document.querySelector(step.fallback) : null);
-  const placeSpotlight = () => {
-    if (!currentTarget || !shade.classList.contains('open')) return;
-    const r = currentTarget.getBoundingClientRect();
-    if (!r.width || !r.height) { spotlight.style.display = 'none'; return; }
-    const pad = 5;
-    spotlight.style.display = 'block'; spotlight.style.left = `${Math.max(2, r.left - pad)}px`; spotlight.style.top = `${Math.max(2, r.top - pad)}px`;
-    spotlight.style.width = `${Math.min(innerWidth - 4, r.width + pad * 2)}px`; spotlight.style.height = `${Math.min(innerHeight - 4, r.height + pad * 2)}px`;
-  };
-  const render = () => {
-    const step = steps[index]; currentTarget = null;
-    if (step.view) document.querySelector(`[data-view="${step.view}"]`)?.click();
-    currentTarget = findTarget(step);
-    if (currentTarget) { shade.style.background = 'rgba(0,0,0,.18)'; currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
-    document.getElementById('arima-tutorial-meta').textContent = `Обучение · шаг ${index + 1} из ${steps.length}`;
-    document.getElementById('arima-tutorial-title').textContent = step.title;
-    document.getElementById('arima-tutorial-text').textContent = step.text;
-    card.querySelector('#arima-tutorial-progress i').style.width = `${((index + 1) / steps.length) * 100}%`;
-    card.querySelector('[data-action="back"]').disabled = index === 0;
-    card.querySelector('[data-action="next"]').textContent = index === steps.length - 1 ? 'Завершить' : 'Далее';
-    spotlight.style.display = 'none';
-    if (currentTarget) requestAnimationFrame(() => requestAnimationFrame(placeSpotlight));
-    else shade.style.background = 'rgba(0,0,0,.76)';
-  };
-  const close = () => { card.style.display = 'none'; shade.classList.remove('open'); shade.setAttribute('aria-hidden', 'true'); spotlight.style.display = 'none'; document.body.classList.remove('arima-tutorial-open'); };
-  const start = () => { index = 0; card.style.display = 'block'; shade.style.background = 'rgba(0,0,0,.18)'; shade.classList.add('open'); shade.setAttribute('aria-hidden', 'false'); document.body.classList.add('arima-tutorial-open'); render(); card.querySelector('[data-action="next"]').focus(); };
-  launcher.addEventListener('click', start);
-  card.addEventListener('click', (event) => {
-    const action = event.target.closest('[data-action]')?.dataset.action; if (!action) return;
-    if (action === 'close') close();
-    if (action === 'back' && index > 0) { index--; render(); }
-    if (action === 'next') { if (index === steps.length - 1) { try { localStorage.setItem('arima_tutorial_completed_v1', '1'); } catch {} close(); } else { index++; shade.style.background = 'rgba(0,0,0,.18)'; render(); } }
-  });
-  window.addEventListener('resize', placeSpotlight); window.addEventListener('scroll', placeSpotlight, true);
-  window.addEventListener('keydown', (event) => { if (!shade.classList.contains('open')) return; if (event.key === 'Escape') close(); if (event.key === 'ArrowRight' && index < steps.length - 1) { index++; render(); } if (event.key === 'ArrowLeft' && index > 0) { index--; render(); } });
+(()=>{"use strict";
+const steps=[
+{title:'Добро пожаловать в ARIMA',view:'tasks',selector:'.topbar',text:'ARIMA объединяет план дня, привычки, цели и личный прогресс. Сохраняй данные автоматически, а для синхронизации войди в один аккаунт на ПК и телефоне.'},
+{title:'Операции — план дня',view:'tasks',selector:'#view-tasks',text:'Здесь виден выбранный день. Кнопки рядом с датой переключают дни, а «Сегодня» возвращает к текущему плану. Прошлые дни помогают сверить результат.'},
+{title:'Дела и подзадачи',view:'tasks',selector:'.taskQuickBar',text:'Кнопка «+» создаёт дело. Открой дело, чтобы добавлять подзадачи и дробить большую цель на короткие действия. Отмечай выполнение по ходу дня.'},
+{title:'Привычки и режим',view:'tasks',selector:'#dayModeStrip',text:'Ежедневные практики и режим дня поддерживают регулярность. Настрой привычки в разделе «Система» и отмечай их выполнение каждый день.'},
+{title:'Фокус и итог дня',view:'tasks',selector:'#focusToggle',text:'Фокус убирает отвлекающие блоки. Кнопка «Итог дня» показывает выполненные дела, остаток и динамику недели.'},
+{title:'Допуски — звания',view:'ranks',selector:'#view-ranks',text:'Звания находятся в разделе «Допуски». Здесь видны текущее звание, требования к следующему, прогресс и вся лестница.'},
+{title:'Награды и доходы',view:'ranks',selector:'#rankGrid',text:'Открой карточку звания, чтобы увидеть условия и награды. Учёт доходов и целей доступен в верхних карточках раздела и может влиять на требования.'},
+{title:'Спецоперация',view:'tasks',selector:'[data-mob="specops"]',text:'Спецоперация — временный набор целей с отдельными сроками и прогрессом. Настрой её в «Системе», затем открывай отдельным пунктом меню.'},
+{title:'Оформление и функции',view:'settings',selector:'#v68Group',text:'В «Системе» можно менять тему, дизайн, плотность и видимость блоков. Подстрой интерфейс под компьютер или телефон; звания всегда остаются в «Допусках».'},
+{title:'Напоминания и резервные копии',view:'settings',selector:'#v68Group2',text:'Выбери время напоминаний, включи ежедневные резервные копии и при необходимости создай копию вручную. Здесь же можно скачать копию или восстановить её.'},
+{title:'Аккаунт и синхронизация',view:'settings',selector:'#arima-account-settings',text:'Аккаунт находится только в настройках. Войди в один аккаунт на обоих устройствах. При первом входе выбери, перенести ли данные этого устройства в облако или загрузить облачный профиль.'},
+{title:'Обновления',view:'settings',selector:'#arima-account-settings',text:'Установленная программа Windows получает новые версии через GitHub Releases. Веб-версия обновляется после публикации сайта. Перед крупными переносами сохраняй резервную копию.'},
+{title:'Готово',view:'tasks',text:'Начни с плана на сегодня, добавь несколько дел и следи за прогрессом в «Допусках». Обучение можно снова пройти из настроек.'}
+];
+const style=document.createElement('style');style.textContent='#arima-tutorial-shade{position:fixed;inset:0;z-index:1000000;display:none;background:#020406c9;backdrop-filter:blur(8px)}#arima-tutorial-shade.open{display:block}#arima-tutorial-spot{position:fixed;display:none;z-index:1000001;pointer-events:none;border:2px solid #77d891;border-radius:12px;box-shadow:0 0 0 9999px #0009,0 0 28px #63ca7d66}#arima-tutorial-card{position:fixed;z-index:1000002;left:50%;bottom:22px;transform:translateX(-50%);width:min(580px,calc(100vw - 28px));box-sizing:border-box;background:linear-gradient(145deg,#121a15,#090b0a);border:1px solid #43614b;border-radius:18px;color:#eee;padding:22px;box-shadow:0 24px 90px #000c;font:14px/1.6 system-ui,sans-serif}#arima-tutorial-meta{color:#8fc99d;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}#arima-tutorial-card h2{font-size:21px;line-height:1.25;margin:0 0 10px;color:#f5f6f5}#arima-tutorial-card p{margin:0;color:#c3cbc5}#arima-tutorial-progress{height:4px;background:#252b27;border-radius:9px;margin:18px 0 16px;overflow:hidden}#arima-tutorial-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3e9b58,#86df9c);transition:width .2s}#arima-tutorial-controls{display:flex;justify-content:space-between;gap:10px;align-items:center}#arima-tutorial-controls div{display:flex;gap:8px}#arima-tutorial-controls button{min-height:40px;padding:0 14px;background:linear-gradient(135deg,#294532,#1a2b20);border:1px solid #598360;border-radius:10px;color:#e5f2e8;font:700 12px system-ui,sans-serif;cursor:pointer}#arima-tutorial-controls button.secondary{background:#111513;border-color:#38423a;color:#c9d0ca}#arima-tutorial-controls button:disabled{opacity:.4;cursor:default}#arima-help-settings{margin:14px 0}#arima-help-settings .settingsBody{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}#arima-help-settings .settingsNote{margin:0;max-width:580px}@media(max-width:600px){#arima-tutorial-card{bottom:calc(8px + env(safe-area-inset-bottom));padding:18px;border-radius:16px}#arima-tutorial-card h2{font-size:19px}#arima-tutorial-controls button{padding:0 11px}}';document.head.appendChild(style);
+const shade=document.createElement('div');shade.id='arima-tutorial-shade';shade.setAttribute('aria-hidden','true');const spot=document.createElement('div');spot.id='arima-tutorial-spot';const card=document.createElement('section');card.id='arima-tutorial-card';card.style.display='none';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','arima-tutorial-title');card.innerHTML='<div id="arima-tutorial-meta"></div><h2 id="arima-tutorial-title"></h2><p id="arima-tutorial-text"></p><div id="arima-tutorial-progress"><i></i></div><div id="arima-tutorial-controls"><button class="secondary" data-action="close">Закрыть</button><div><button class="secondary" data-action="back">Назад</button><button data-action="next">Далее</button></div></div>';document.body.append(shade,spot,card);
+let index=0,target=null;const position=()=>{if(!target||!shade.classList.contains('open'))return;const r=target.getBoundingClientRect();if(!r.width||!r.height){spot.style.display='none';return}spot.style.display='block';spot.style.left=Math.max(2,r.left-5)+'px';spot.style.top=Math.max(2,r.top-5)+'px';spot.style.width=Math.min(innerWidth-4,r.width+10)+'px';spot.style.height=Math.min(innerHeight-4,r.height+10)+'px'};
+const render=()=>{const s=steps[index];if(s.view)document.querySelector('[data-view="'+s.view+'"]')?.click();target=s.selector?document.querySelector(s.selector):null;if(target){target.closest('details')?.setAttribute('open','');target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}document.getElementById('arima-tutorial-meta').textContent='Обучение · шаг '+(index+1)+' из '+steps.length;document.getElementById('arima-tutorial-title').textContent=s.title;document.getElementById('arima-tutorial-text').textContent=s.text;card.querySelector('#arima-tutorial-progress i').style.width=((index+1)/steps.length*100)+'%';card.querySelector('[data-action="back"]').disabled=index===0;card.querySelector('[data-action="next"]').textContent=index===steps.length-1?'Завершить':'Далее';spot.style.display='none';if(target)requestAnimationFrame(()=>requestAnimationFrame(position))};
+const close=()=>{card.style.display='none';shade.classList.remove('open');shade.setAttribute('aria-hidden','true');spot.style.display='none';document.body.classList.remove('arima-tutorial-open')};const start=()=>{index=0;card.style.display='block';shade.classList.add('open');shade.setAttribute('aria-hidden','false');document.body.classList.add('arima-tutorial-open');render();card.querySelector('[data-action="next"]').focus()};window.openArimaTutorial=start;
+const help=document.createElement('section');help.id='arima-help-settings';help.className='settingsCard wide';help.innerHTML='<div class="settingsHead">Обучение по функциям</div><div class="settingsBody"><p class="settingsNote">Подробный обзор операций, подзадач, привычек, званий, целей, резервных копий, аккаунта и обновлений.</p><button type="button" class="primaryBtn" id="arima-repeat-tutorial">Повторить обучение</button></div>';const mount=()=>{const root=document.querySelector('#view-settings .settingsGroups');if(root&&!document.getElementById('arima-help-settings'))root.prepend(help)};mount();new MutationObserver(mount).observe(document.body,{childList:true,subtree:true});help.querySelector('#arima-repeat-tutorial').addEventListener('click',start);
+card.addEventListener('click',e=>{const a=e.target.closest('[data-action]')?.dataset.action;if(a==='close')close();if(a==='back'&&index>0){index--;render()}if(a==='next'){if(index===steps.length-1)close();else{index++;render()}}});window.addEventListener('resize',position);window.addEventListener('scroll',position,true);window.addEventListener('keydown',e=>{if(!shade.classList.contains('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight'&&index<steps.length-1){index++;render()}if(e.key==='ArrowLeft'&&index>0){index--;render()}});
 })();
-
-
