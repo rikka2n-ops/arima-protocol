@@ -2129,7 +2129,7 @@ function themesHTML(){const p=P();return THEMES.map(t=>`<button type="button" cl
 function sw(on,attr){return`<button type="button" class="v68Sw ${on?'on':''}" ${attr} aria-pressed="${on}"></button>`}
 function build(){const root=document.querySelector('.settingsGroups');if(!root||$$('v68Group'))return;
 const d=document.createElement('details');d.className='settingsGroup';d.id='v68Group';d.open=false;
-d.innerHTML=`<summary><span class="settingsGroupIcon">◐</span><span class="settingsGroupTitle"><b>Темы и функции</b><span>Цвет, оформление, включение и выключение любых блоков</span></span><span class="settingsGroupArrow">›</span></summary><div class="settingsGroupGrid"><section class="settingsCard wide"><div class="settingsHead">Дизайн</div><div class="settingsBody"><div class="v68Des" id="v68Des">${desHTML()}</div><div class="settingsNote">Дизайн меняет стиль целиком (шрифт, форму, светлый или тёмный фон). Цвет можно поменять отдельно ниже.</div></div></section><section class="settingsCard wide"><div class="settingsHead">Цветовая тема</div><div class="settingsBody"><div class="v68Themes" id="v68Themes">${themesHTML()}</div></div></section><section class="settingsCard"><div class="settingsHead">Быстрые пресеты</div><div class="settingsBody"><div class="v68Pre">${Object.keys(PRESETS).map(k=>`<button type="button" data-pre="${k}">${PRESETS[k][0]}</button>`).join('')}<button type="button" data-pre="reset">Сбросить всё</button></div><div class="settingsNote">Пресет меняет только видимость блоков. Данные и дела не затрагиваются.</div><div class="v68Pre"><button type="button" id="v68TourBtn">▶ Пройти обучение</button><button type="button" id="v68RanksBtn">✥ Вернуть звания</button></div></div></section><section class="settingsCard"><div class="settingsHead">Поведение</div><div class="settingsBody" id="v68Beh"></div></section>${FEATS.map(g=>`<section class="settingsCard"><div class="settingsHead">${g[0]}</div><div class="settingsBody">${g[1].map(f=>`<div class="v68Row"><div><b>${f[1]}</b><span>${f[2]}</span></div>${sw(isOn(g,f),`data-f="${f[0]}"`)}</div>`).join('')}</div></section>`).join('')}</div>`;
+d.innerHTML=`<summary><span class="settingsGroupIcon">◐</span><span class="settingsGroupTitle"><b>Темы и функции</b><span>Цвет, оформление, включение и выключение любых блоков</span></span><span class="settingsGroupArrow">›</span></summary><div class="settingsGroupGrid"><section class="settingsCard wide"><div class="settingsHead">Дизайн</div><div class="settingsBody"><div class="v68Des" id="v68Des">${desHTML()}</div><div class="settingsNote">Дизайн меняет стиль целиком (шрифт, форму, светлый или тёмный фон). Цвет можно поменять отдельно ниже.</div></div></section><section class="settingsCard wide"><div class="settingsHead">Цветовая тема</div><div class="settingsBody"><div class="v68Themes" id="v68Themes">${themesHTML()}</div></div></section><section class="settingsCard"><div class="settingsHead">Быстрые пресеты</div><div class="settingsBody"><div class="v68Pre">${Object.keys(PRESETS).map(k=>`<button type="button" data-pre="${k}">${PRESETS[k][0]}</button>`).join('')}<button type="button" data-pre="reset">Сбросить всё</button></div><div class="settingsNote">Пресет меняет только видимость блоков. Данные и дела не затрагиваются.</div><div class="v68Pre"></div></div></section><section class="settingsCard"><div class="settingsHead">Поведение</div><div class="settingsBody" id="v68Beh"></div></section>${FEATS.map(g=>`<section class="settingsCard"><div class="settingsHead">${g[0]}</div><div class="settingsBody">${g[1].map(f=>`<div class="v68Row"><div><b>${f[1]}</b><span>${f[2]}</span></div>${sw(isOn(g,f),`data-f="${f[0]}"`)}</div>`).join('')}</div></section>`).join('')}</div>`;
 root.insertBefore(d,root.firstChild);paintBeh();
 d.addEventListener('click',e=>{const ds=e.target.closest('[data-des]');if(ds){const D=DESIGNS.find(x=>x[0]===ds.dataset.des);P().design=D[0];P().theme=D[3];apply();persist();$$('v68Des').innerHTML=desHTML();$$('v68Themes').innerHTML=themesHTML();return}
 const t=e.target.closest('[data-th]'),f=e.target.closest('[data-f]'),b=e.target.closest('[data-beh]'),pr=e.target.closest('[data-pre]');
@@ -2145,7 +2145,7 @@ let pop;function paintPop(){if(pop)pop.innerHTML=`<div class="v68Sec" style="mar
 function mkTop(){const ta=document.querySelector('.topActions');if(!ta||$$('v68ThemeBtn'))return;
 ta.insertAdjacentHTML('afterbegin','<button class="v68Ib" id="v68ThemeBtn" type="button" title="Тема" aria-label="Тема"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg></button><button class="v68Ib" id="v68SumBtn" type="button" title="Итог дня" aria-label="Итог дня">▦</button><button class="v68Ib" id="v68HelpBtn" type="button" title="Обучение" aria-label="Обучение">?</button>');
 pop=document.createElement('div');pop.className='v68Pop';pop.id='v68Pop';document.body.appendChild(pop);
-$$('v68ThemeBtn').onclick=e=>{e.stopPropagation();paintPop();pop.classList.toggle('on')};$$('v68HelpBtn').onclick=()=>tour(0);$$('v68SumBtn').onclick=()=>summary();
+$$('v68ThemeBtn').onclick=e=>{e.stopPropagation();paintPop();pop.classList.toggle('on')};$('v68HelpBtn').onclick=()=>window.openArimaTutorial?.();$$('v68SumBtn').onclick=()=>summary();
 pop.addEventListener('click',e=>{const t=e.target.closest('[data-th]');if(t){P().theme=t.dataset.th;apply();persist();paintPop();refreshSwitches()}});
 document.addEventListener('click',e=>{if(!e.target.closest('#v68Pop'))pop.classList.remove('on')})}
 /* --- общие --- */
@@ -2169,7 +2169,7 @@ sheet(`<div class="v68Card"><div class="v68Sec" style="margin-top:0">Итог д
 /* --- баннеры на главной --- */
 function banners(){const v=$$('view-tasks');if(!v)return;let b=$$('v68Notes');if(!b){b=document.createElement('div');b.id='v68Notes';v.prepend(b);b.addEventListener('click',e=>{const a=e.target.closest('[data-n]');if(!a)return;const k=a.dataset.n,p=P();if(k==='tour'){tour(0)}else if(k==='hide'){p.introHidden=true;persist();banners()}else if(k==='sum'){summary()}else if(k==='rx'){p.noteHide=dKey(new Date());persist();banners()}})}
 const p=P(),h=new Date().getHours(),rem=p.rem.on&&p.rem.list.some(x=>x.id==='e'&&x.on&&h>=parseInt(x.t));let o='';
-if(!p.introHidden)o+=`<div class="v68Intro"><div class="ic">✦</div><div class="tx"><b>Новое здесь? Пройди обучение</b><span>Минута — и ты знаешь, что где и зачем. Можно пропустить.</span></div><button class="go" data-n="tour">Начать</button><button class="x" data-n="hide" aria-label="Закрыть">✕</button></div>`;
+
 if(rem&&p.noteHide!==dKey(new Date()))o+=`<div class="v68Intro"><div class="ic">▦</div><div class="tx"><b>Итог дня готов</b><span>Посмотри, как прошёл день и что с серией.</span></div><button class="go" data-n="sum">Открыть</button><button class="x" data-n="rx" aria-label="Скрыть">✕</button></div>`;
 b.innerHTML=o}
 /* --- обучение --- */
@@ -2192,7 +2192,7 @@ const last=ti===STEPS.length-1,pg={tasks:'Операции',ranks:'Допуск�
 tr.innerHTML=`<div class="v68TC"><div class="v68TH"><span>${ti+1} / ${STEPS.length} · ${pg}</span><button data-t="x" aria-label="Закрыть">✕</button></div><div class="v68TB"><div class="v68Ico">${s[0]}</div><div><h3>${s[1]}</h3><p class="why">${s[2]}</p></div></div><ul>${s[3].map(x=>`<li>${x}</li>`).join('')}</ul><div class="v68Dots">${STEPS.map((_,j)=>`<i data-t="g" data-i="${j}" class="${j<=ti?'on':''}"></i>`).join('')}</div><div class="v68Nav"><button data-t="p" ${ti?'':'disabled'}>←</button><button class="go" data-t="${last?'x':'n'}">${last?'Готово':'Далее →'}</button></div></div>`;tr.classList.add('on');
 if(!p.introHidden){p.introHidden=true;persist();banners()}}
 function endTour(done){if(tr)tr.classList.remove('on');if(hi)hi.classList.remove('v68Hi');const p=P();p.tourDone=true;persist();goView('tasks')}
-window.arimaTour=tour;
+window.arimaTour=()=>window.openArimaTutorial?.();
 /* --- напоминания --- */
 function fire(r){const p=P();let txt=r.txt;if(r.smart){let n=0;try{n=dayCompletion(TODAY()).roots.filter(t=>!taskTreeDone(t)).length}catch(e){}txt+=n?` · осталось дел: ${n}`:' · все дела закрыты'}
 try{notify('🔔 '+txt)}catch(e){}banners();
@@ -2241,15 +2241,15 @@ const mo=new MutationObserver(()=>{if(!$$('v68Group')||!$$('v68Group2')||!$$('v6
 /* ===== v65: чистый старт и первая настройка ===== */
 (function(){
 const W=()=>{if(!state.v65||typeof state.v65!=='object')state.v65={fresh:false};return state.v65};
-const ranksOn=()=>{const v=W();return v.ranksOn===undefined?!v.fresh:!!v.ranksOn};
+const ranksOn=()=>true;
 const $$=id=>document.getElementById(id),shut=()=>{const s=$$('v64Sheet');if(s)s.classList.remove('on')};
-function render(){document.body.classList.toggle('v65NoRanks',!ranksOn());const sb=$$('v65SetBody');if(sb)sb.innerHTML=`<label class="v64Chk"><input type="checkbox" id="v65Rk" ${ranksOn()?'checked':''}> Показывать звания и допуски</label><div class="v65Row"><button class="v64G" data-v65="welcome">Пройти первую настройку заново</button></div>`}
+function render(){document.body.classList.remove('v65NoRanks');const sb=$$('v65SetBody');if(sb)sb.innerHTML=`<div class="settingsNote">Звания и прогресс всегда доступны в разделе «Допуски».</div><div class="v65Row"><button class="v64G" data-v65="welcome">Пройти первую настройку заново</button></div>`}
 function welcome(){window.v64Sheet(`<h3>Добро пожаловать</h3><p>Здесь пока пусто, и это нормально. Настрой всё под себя, остальное можно добавить позже.</p><label class="v64F"><span>Как тебя зовут</span><input id="v65N" maxlength="40"></label><label class="v64F"><span>От чего хочешь продержаться (необязательно)</span><input id="v65H" maxlength="60" placeholder="Например: соцсети"></label><div class="v65Row"><button class="v64B" data-v65="welcomeOk">Начать</button><button class="v64G" data-v65="close2">Пропустить</button></div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v65]');if(!b)return;const a=b.dataset.v65;
  if(a==='welcome')return welcome();if(a==='close2'){shut();return}
  if(a==='welcomeOk'){const n=$$('v65N').value.trim(),h=$$('v65H').value.trim();if(n)state.v54.profileName=n;if(h)state.habits.push({id:uid(),title:h,avatar:'',slipDays:[]});save();shut();renderAll();notify('Готово. Добавляй дела кнопкой «+»')}
 });
-document.addEventListener('change',e=>{if(e.target.id==='v65Rk'){W().ranksOn=e.target.checked;save();renderAll()}});
+
 const _ra=renderAll;renderAll=function(){const r=_ra.apply(this,arguments);try{render()}catch(x){console.error(x)}return r};
 const _mp=maybeShowRankPromotion;maybeShowRankPromotion=function(){if(!ranksOn())return;return _mp.apply(this,arguments)};
 try{render()}catch(x){console.error(x)}
