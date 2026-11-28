@@ -1,0 +1,8 @@
+{
+  "name": "ARIMA PROTOCOL v55.3 LITE",
+  "short_name": "ARIMA v55.3",
+  "start_url": "./app.html",
+  "display": "standalone",
+  "background_color": "#030304",
+  "theme_color": "#030304"
+}

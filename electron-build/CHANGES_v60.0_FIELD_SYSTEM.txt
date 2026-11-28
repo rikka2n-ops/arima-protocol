@@ -1,0 +1,22 @@
+ARIMA PROTOCOL v60.0 // FIELD SYSTEM
+
+CORE
+- Full portable build.
+- RE-ENTRY retained and refined.
+- HOLD THE LINE resistance protocol.
+- WILL counter earned only through completed resistance blocks.
+- Key-event operations log.
+
+VISUAL
+- Minimal field-console direction.
+- Short boot sequence.
+- State-change sweep animation.
+- Subtle live-link pulse while working.
+- Restrained RE-ENTRY / HOLD state accents.
+- Minimal view/button micro-animations.
+- Matching floating FIELD TIMER.
+
+DATA
+- Existing data remains compatible.
+- Existing v58.4 scheduled work-hour rules retained.
+- Existing delayed freedom-rule activation retained.
