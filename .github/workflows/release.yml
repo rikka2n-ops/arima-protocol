@@ -15,7 +15,7 @@ jobs:
           node-version: 22
       - name: Set the release repository
         working-directory: electron-build
-        run: node -e "const fs=require('fs');const p=require('./package.json');const [owner,repo]=process.env.GITHUB_REPOSITORY.split('/');p.build.publish[0].owner=owner;p.build.publish[0].repo=repo;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n');"
+        run: node -e "const fs=require('fs');const p=require('./package.json');const [owner,repo]=process.env.GITHUB_REPOSITORY.split('/');p.build.publish[0].owner=owner;p.build.publish[0].repo=repo;fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
       - run: npm install
         working-directory: electron-build
       - run: npm run release:win
