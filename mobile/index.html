@@ -1525,6 +1525,17 @@ body .app #taskContent .task .taskMainInner{min-height:0!important;max-height:56
 
 body.off-round .app .task,body.off-round .app .taskBrowserList>.task{border-radius:0!important}
 body.off-round .app .task .taskCheck{border-radius:0!important}
+
+/* Identical geometry for top-level tasks and nested task rows. */
+body .app #taskContent .taskList,body .app #taskContent .taskBrowserList{gap:7px!important}
+body .app #taskContent .taskList>.task,body .app #taskContent .taskBrowserList>.task{box-sizing:border-box!important;display:grid!important;grid-template-rows:68px!important;grid-auto-rows:68px!important;height:68px!important;min-height:68px!important;max-height:68px!important;block-size:68px!important;min-block-size:68px!important;max-block-size:68px!important;margin:0!important;padding-block:0!important;overflow:hidden!important;border-radius:12px!important}
+body .app #taskContent .taskList>.task>.taskCheckWrap,body .app #taskContent .taskBrowserList>.task>.taskCheckWrap,body .app #taskContent .taskList>.task>.taskMain,body .app #taskContent .taskBrowserList>.task>.taskMain{height:68px!important;min-height:0!important;max-height:68px!important;padding-block:0!important}
+body .app #taskContent .taskList>.task .taskCheck,body .app #taskContent .taskBrowserList>.task .taskCheck{width:20px!important;height:20px!important}
+body .app #taskContent .taskList>.task .taskMain,body .app #taskContent .taskBrowserList>.task .taskMain{padding-inline:12px!important}
+body .app #taskContent .taskList>.task .taskTitle,body .app #taskContent .taskBrowserList>.task .taskTitle{font-size:14px!important;font-weight:650!important}
+body .app.subtaskMode #taskContent .taskBrowserList{margin-left:12px!important;padding-left:10px!important}
+body.off-round .app #taskContent .taskList>.task,body.off-round .app #taskContent .taskBrowserList>.task{border-radius:0!important}
+body.off-round .app #taskContent .taskList>.task .taskCheck,body.off-round .app #taskContent .taskBrowserList>.task .taskCheck{border-radius:0!important}
 </style>
 </head>
 <body>
