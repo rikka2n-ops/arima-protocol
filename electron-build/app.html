@@ -1369,6 +1369,11 @@ body .app .battleRow.slip .battleInfo b,body .app .battleRow.slipped .battleInfo
 body .app .battleInfo span{display:none!important}
 body .app .battleTrack,body .app .battlePhoto,body .app .battleSide,body .app .battleSlip{display:none!important}
 @media(max-width:680px){body .app .task{grid-template-columns:26px minmax(0,1fr) auto!important}body .app .task.editMode{grid-template-columns:26px minmax(38px,1fr) auto!important}body .app .taskEditActions{gap:2px!important}body .app .taskEditActions button{width:20px!important;height:20px!important;min-width:20px!important}body .app.subtaskMode .task{grid-template-columns:26px minmax(0,1fr) auto!important}body .app.subtaskMode .task.editMode{grid-template-columns:26px minmax(38px,1fr) auto!important}body .app .battleRow{grid-template-columns:40px minmax(0,1fr)!important}}
+
+/* Hard cap the card box itself, including its grid row and content. */
+body .app #taskContent .task,body .app #taskContent .taskBrowserList>.task{height:28px!important;min-height:28px!important;max-height:28px!important;block-size:28px!important;min-block-size:28px!important;max-block-size:28px!important;grid-template-rows:28px!important;padding-block:0!important;overflow:hidden!important}
+body .app #taskContent .task>.taskCheckWrap,body .app #taskContent .task>.taskMain,body .app #taskContent .task>.taskEditActions{height:28px!important;min-height:0!important;max-height:28px!important;min-block-size:0!important;max-block-size:28px!important;padding-block:0!important}
+body .app #taskContent .task .taskMainInner{min-height:0!important;max-height:28px!important;overflow:hidden!important}
 </style>
 </head>
 <body>
