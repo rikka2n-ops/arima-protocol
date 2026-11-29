@@ -1415,6 +1415,9 @@ body .app.subtaskMode #taskContent .taskBrowserEmpty{min-height:128px!important;
 body.off-round .app.subtaskMode #taskContent .taskBrowserTop,body.off-round .app.subtaskMode #taskContent .taskBrowserList,body.off-round .app.subtaskMode #taskContent .taskBrowserList>article.subtaskTask{border-radius:0!important}
 body[data-v70-sharp-corners="true"] .app.subtaskMode #taskContent .taskBrowserTop,body[data-v70-sharp-corners="true"] .app.subtaskMode #taskContent .taskBrowserList,body[data-v70-sharp-corners="true"] .app.subtaskMode #taskContent .taskBrowserList>article.subtaskTask{border-radius:0!important}
 @media(max-width:680px){body .app.subtaskMode #taskContent .taskBrowserTop{grid-template-columns:minmax(0,1fr) auto!important;gap:10px!important;padding:12px!important}body .app.subtaskMode #taskContent .taskBrowserTitle{font-size:18px!important;overflow-wrap:anywhere!important}body .app.subtaskMode #taskContent .taskBrowserActions .taskEditModeToggle{padding:0 10px!important}body .app.subtaskMode #taskContent .taskBrowserList{margin-left:8px!important;padding:7px!important;border-radius:16px!important}}
+
+/* Focus means task work only: hide meals and the habit battle together. */
+body.focusMode .app #view-tasks #dayModeStrip{display:none!important}
 </style>
 </head>
 <body>
