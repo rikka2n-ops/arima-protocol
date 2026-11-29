@@ -28,7 +28,7 @@
   #arima-tutorial-controls button:disabled{opacity:.4;cursor:default}
   @media(max-width:600px){#arima-tutorial-launcher{left:9px;bottom:70px;padding:8px 10px}#arima-tutorial-card{bottom:8px;padding:17px}#arima-tutorial-controls button{padding:0 10px}}
   `;
-  document.head.appendChild(style);
+  document.head.appendChild(style);const clarityStyle=document.createElement('style');clarityStyle.textContent='#arima-tutorial-shade{background:rgba(4,7,6,.44)!important;backdrop-filter:blur(3px)}#arima-tutorial-spot{border-color:#b7efbb;box-shadow:0 0 0 9999px rgba(2,5,4,.3),0 0 30px #83d89299}#arima-tutorial-card{width:min(620px,calc(100vw - 32px));max-height:min(64vh,520px);overflow:auto;background:linear-gradient(145deg,#f8fbf7,#e9f0e8)!important;border:1px solid #b9cdbb;border-radius:24px;color:#17231a!important;padding:clamp(20px,4vw,30px);box-shadow:0 22px 80px #0008;font:15px/1.65 system-ui,sans-serif}#arima-tutorial-meta{display:inline-flex;align-items:center;background:#dcebdd;border:1px solid #c4dbc7;border-radius:999px;color:#235c31;padding:5px 10px;margin:0 0 14px;font-size:11px;letter-spacing:.07em}#arima-tutorial-card h2{font-size:clamp(21px,3vw,27px);color:#17231a!important;margin:0 0 9px}#arima-tutorial-card p{color:#46564a!important}#arima-tutorial-progress{height:7px;background:#d2ddd3;border-radius:99px;margin:20px 0 18px}#arima-tutorial-controls button{min-height:44px;padding:0 16px;border-radius:12px;background:linear-gradient(135deg,#397d48,#286337);border:1px solid #397d48;color:#fff;font-size:13px}#arima-tutorial-controls button.secondary{background:#fff;border-color:#aab9ac;color:#26392a}@media(max-width:600px){#arima-tutorial-card{left:50%;bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100vw - 20px);max-height:70dvh;padding:19px 17px}#arima-tutorial-controls{flex-wrap:wrap}#arima-tutorial-controls>button{flex:1}#arima-tutorial-controls div{flex:2}#arima-tutorial-controls div button{flex:1}}';document.head.appendChild(clarityStyle);
   const launcher = document.createElement('button');
   launcher.id = 'arima-tutorial-launcher'; launcher.type = 'button'; launcher.textContent = 'Обучение'; launcher.setAttribute('aria-label', 'Открыть обучение по функциям ARIMA');
   const shade = document.createElement('div'); shade.id = 'arima-tutorial-shade'; shade.setAttribute('aria-hidden', 'true');
@@ -59,7 +59,7 @@
     card.querySelector('[data-action="next"]').textContent = index === steps.length - 1 ? 'Завершить' : 'Далее';
     spotlight.style.display = 'none';
     if (currentTarget) requestAnimationFrame(() => requestAnimationFrame(placeSpotlight));
-    else shade.style.background = 'rgba(0,0,0,.76)';
+    else shade.style.background = 'rgba(0,0,0,.48)';
   };
   const close = () => { card.style.display = 'none'; shade.classList.remove('open'); shade.setAttribute('aria-hidden', 'true'); spotlight.style.display = 'none'; document.body.classList.remove('arima-tutorial-open'); };
   const start = () => { index = 0; card.style.display = 'block'; shade.style.background = 'rgba(0,0,0,.18)'; shade.classList.add('open'); shade.setAttribute('aria-hidden', 'false'); document.body.classList.add('arima-tutorial-open'); render(); card.querySelector('[data-action="next"]').focus(); };
