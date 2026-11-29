@@ -1334,22 +1334,22 @@ body[data-design=blueprint]{--r:2px;font-family:ui-monospace,"JetBrains Mono",Me
 body[data-design=aqua]{--r:26px;background:linear-gradient(180deg,#0b3a6e,#04122a 70%)!important}body[data-design=aqua] .task,body[data-design=aqua] .settingsCard,body[data-design=aqua] .campaignBar,body[data-design=aqua] .v68Panel,body[data-design=aqua] .dayModeCard{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%,rgba(0,50,110,.3))!important;border:1px solid rgba(170,225,255,.35)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 44px -16px rgba(70,200,238,.45)!important}body[data-design=aqua] .main,body[data-design=aqua] .rail,body[data-design=aqua] .app{background:transparent!important}
 </style><style>body:not(.arima-auth-ready) .app{visibility:hidden!important}</style><style id="arima-compact-task-redesign">
 /* Compact, shared task rows for roots and recursive subtasks. */
-body .app .taskList,body .app .taskBrowserList{display:grid!important;gap:3px!important}
-body .app .task{box-sizing:border-box!important;position:relative!important;min-height:36px!important;height:36px!important;margin:0!important;padding:0 5px 0 0!important;grid-template-columns:36px minmax(0,1fr) auto!important;align-items:center!important;overflow:hidden!important;border-radius:9px!important}
+body .app .taskList,body .app .taskBrowserList{display:grid!important;gap:7px!important}
+body .app .task{box-sizing:border-box!important;position:relative!important;min-height:56px!important;height:56px!important;margin:0!important;padding:0 5px 0 0!important;grid-template-columns:44px minmax(0,1fr) auto!important;align-items:center!important;overflow:hidden!important;border-radius:12px!important}
 body .app .taskCheckWrap{height:100%!important;min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
-body .app .taskCheck{width:18px!important;height:18px!important;border-radius:4px!important;font-size:11px!important;flex:0 0 auto!important}
-body .app .taskMain{height:100%!important;min-height:0!important;padding:0 6px!important;display:flex!important;align-items:center!important;min-width:0!important}
+body .app .taskCheck{width:20px!important;height:20px!important;border-radius:4px!important;font-size:11px!important;flex:0 0 auto!important}
+body .app .taskMain{height:100%!important;min-height:0!important;padding:0 12px!important;display:flex!important;align-items:center!important;min-width:0!important}
 body .app .taskMainInner{width:100%!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:5px!important}
-body .app .taskTitle{min-width:0!important;flex:1 1 auto!important;display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;-webkit-line-clamp:unset!important;font-size:12px!important;line-height:1.15!important;font-weight:700!important}
+body .app .taskTitle{min-width:0!important;flex:1 1 auto!important;display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;-webkit-line-clamp:unset!important;font-size:14px!important;line-height:1.2!important;font-weight:650!important}
 body .app .taskSubCount{flex:0 0 auto!important;font-size:10px!important;white-space:nowrap!important}
 body .app .taskBar{height:2px!important;bottom:0!important}
 body .app .taskBar i{background:linear-gradient(90deg,#238b48,#59cb78)!important;box-shadow:0 0 5px rgba(89,203,120,.28)!important}
-body .app .task.editMode{grid-template-columns:36px minmax(45px,1fr) auto!important}
+body .app .task.editMode{grid-template-columns:44px minmax(60px,1fr) auto!important}
 body .app .taskEditActions{height:100%!important;display:flex!important;align-items:center!important;gap:4px!important;padding:0 2px!important}
 body .app .taskEditActions button{width:22px!important;height:22px!important;min-width:22px!important;padding:0!important;border-radius:5px!important;font-size:10px!important}
 body .app.subtaskMode .taskBrowserList{margin-left:9px!important;padding-left:8px!important;border-left:1px solid rgba(255,255,255,.12)!important}
-body .app.subtaskMode .task{min-height:36px!important;height:36px!important;grid-template-columns:36px minmax(0,1fr) auto!important;margin:0!important;padding-right:5px!important}
-body .app.subtaskMode .task.editMode{grid-template-columns:36px minmax(45px,1fr) auto!important}
+body .app.subtaskMode .task{min-height:56px!important;height:56px!important;grid-template-columns:44px minmax(0,1fr) auto!important;margin:0!important;padding-right:5px!important}
+body .app.subtaskMode .task.editMode{grid-template-columns:44px minmax(60px,1fr) auto!important}
 /* Habit battle stays after taskContent in the day view, as a compact colored checklist. */
 body .app .dayModeStrip{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important}
 body .app .battle{width:100%!important;box-sizing:border-box!important;margin-top:0!important;padding:8px!important;border:1px solid rgba(93,190,125,.3)!important;border-radius:10px!important;background:rgba(14,31,19,.96)!important}
@@ -1358,9 +1358,9 @@ body .app .battleHead{min-height:42px!important;padding:5px 8px!important;border
 body .app .battleList{display:grid!important;gap:5px!important;margin-top:6px!important}
 body .app .battleRow{box-sizing:border-box!important;display:grid!important;grid-template-columns:44px minmax(0,1fr)!important;align-items:center!important;gap:0!important;width:100%!important;min-height:56px!important;height:56px!important;padding:0 10px 0 0!important;border:1px solid rgba(93,190,125,.25)!important;border-radius:8px!important;background:rgba(24,43,29,.96)!important;box-shadow:none!important;text-align:left!important}
 body .app .battleRow.slip,body .app .battleRow.slipped{border-color:rgba(218,91,91,.4)!important;background:rgba(55,27,29,.97)!important}
-body .app .battleTaskCheck{grid-column:1!important;grid-row:1!important;display:grid!important;place-items:center!important;width:18px!important;height:18px!important;margin:auto!important;padding:0!important;border:1px solid rgba(112,207,141,.65)!important;border-radius:5px!important;background:rgba(34,112,59,.24)!important;color:#91dda6!important;font:700 13px/1 system-ui,sans-serif!important;cursor:pointer!important}
+body .app .battleTaskCheck{grid-column:1!important;grid-row:1!important;display:grid!important;place-items:center!important;width:20px!important;height:20px!important;margin:auto!important;padding:0!important;border:1px solid rgba(112,207,141,.65)!important;border-radius:5px!important;background:rgba(34,112,59,.24)!important;color:#91dda6!important;font:700 13px/1 system-ui,sans-serif!important;cursor:pointer!important}
 body .app .battleTaskCheck.slipped{border-color:rgba(225,120,120,.75)!important;background:rgba(130,48,48,.3)!important;color:#f0a1a1!important}
-body .app .battleMid{grid-column:2!important;grid-row:1!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important}
+body .app .battleMid{grid-column:2!important;grid-row:1!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:7px!important}
 body .app .battleName{display:block!important;width:100%!important;margin:0!important;color:#d5e8da!important;font-size:12px!important;line-height:1.2!important;letter-spacing:0!important;text-transform:none!important}
 body .app .battleRow.slip .battleName,body .app .battleRow.slipped .battleName{color:#f0caca!important}
 body .app .battleInfo{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;font-size:9px!important;line-height:1.2!important}
@@ -1368,12 +1368,15 @@ body .app .battleInfo b{color:#8bd69f!important;font-size:9px!important;white-sp
 body .app .battleRow.slip .battleInfo b,body .app .battleRow.slipped .battleInfo b{color:#e99a9a!important}
 body .app .battleInfo span{display:none!important}
 body .app .battleTrack,body .app .battlePhoto,body .app .battleSide,body .app .battleSlip{display:none!important}
-@media(max-width:680px){body .app .task{grid-template-columns:26px minmax(0,1fr) auto!important}body .app .task.editMode{grid-template-columns:26px minmax(38px,1fr) auto!important}body .app .taskEditActions{gap:2px!important}body .app .taskEditActions button{width:20px!important;height:20px!important;min-width:20px!important}body .app.subtaskMode .task{grid-template-columns:26px minmax(0,1fr) auto!important}body .app.subtaskMode .task.editMode{grid-template-columns:26px minmax(38px,1fr) auto!important}body .app .battleRow{grid-template-columns:40px minmax(0,1fr)!important}}
+@media(max-width:680px){body .app .task{grid-template-columns:40px minmax(0,1fr) auto!important}body .app .task.editMode{grid-template-columns:40px minmax(48px,1fr) auto!important}body .app .taskEditActions{gap:2px!important}body .app .taskEditActions button{width:20px!important;height:20px!important;min-width:20px!important}body .app.subtaskMode .task{grid-template-columns:40px minmax(0,1fr) auto!important}body .app.subtaskMode .task.editMode{grid-template-columns:40px minmax(48px,1fr) auto!important}body .app .battleRow{grid-template-columns:40px minmax(0,1fr)!important}}
 
 /* Hard cap the card box itself, including its grid row and content. */
-body .app #taskContent .task,body .app #taskContent .taskBrowserList>.task{height:36px!important;min-height:36px!important;max-height:36px!important;block-size:36px!important;min-block-size:36px!important;max-block-size:36px!important;grid-template-rows:36px!important;padding-block:0!important;overflow:hidden!important}
-body .app #taskContent .task>.taskCheckWrap,body .app #taskContent .task>.taskMain,body .app #taskContent .task>.taskEditActions{height:36px!important;min-height:0!important;max-height:36px!important;min-block-size:0!important;max-block-size:36px!important;padding-block:0!important}
-body .app #taskContent .task .taskMainInner{min-height:0!important;max-height:36px!important;overflow:hidden!important}
+body .app #taskContent .task,body .app #taskContent .taskBrowserList>.task{height:56px!important;min-height:56px!important;max-height:56px!important;block-size:56px!important;min-block-size:56px!important;max-block-size:56px!important;grid-template-rows:56px!important;padding-block:0!important;overflow:hidden!important}
+body .app #taskContent .task>.taskCheckWrap,body .app #taskContent .task>.taskMain,body .app #taskContent .task>.taskEditActions{height:56px!important;min-height:0!important;max-height:56px!important;min-block-size:0!important;max-block-size:56px!important;padding-block:0!important}
+body .app #taskContent .task .taskMainInner{min-height:0!important;max-height:56px!important;overflow:hidden!important}
+
+body.off-round .app .task,body.off-round .app .taskBrowserList>.task{border-radius:0!important}
+body.off-round .app .task .taskCheck{border-radius:0!important}
 </style>
 </head>
 <body>
