@@ -2260,7 +2260,7 @@ if(W().fresh&&!W().onboarded){W().onboarded=true;save();setTimeout(welcome,600)}
 <script>document.addEventListener('touchstart',function(){},{passive:true});
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-mob],[data-view]');if(!t)return;if(t.dataset.mob==='specops'){var on=document.body.classList.toggle('mobSpecops');document.querySelectorAll('[data-view]').forEach(function(b){if(on)b.classList.remove('active')});t.classList.toggle('active',on)}else{document.body.classList.remove('mobSpecops');var s=document.querySelector('[data-mob="specops"]');if(s)s.classList.remove('active')}},true);
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
-</script><script src="arima-config.js"></script><script src="arima-cloud.js"></script><script src="arima-tutorial.js"></script></body>
+</script><script src="arima-config.js"></script><script src="arima-cloud.js"></script><script src="arima-tutorial.js"></script><style>@media(min-width:821px){.navBtn[data-mob="specops"]{display:none!important}}</style></body>
 </html>
 
 
