@@ -68,7 +68,7 @@
     const action = event.target.closest('[data-action]')?.dataset.action; if (!action) return;
     if (action === 'close') close();
     if (action === 'back' && index > 0) { index--; render(); }
-    if (action === 'next') { if (index === steps.length - 1) { try { localStorage.setItem('arima_tutorial_completed_v1', '1'); } catch {} close(); } else { index++; shade.style.background = 'rgba(0,0,0,.18)'; render(); } }
+    if (action === 'next') { if (index === steps.length - 1) { try { if(window.__arimaUserId)localStorage.setItem('arima_tutorial_completed_v1__'+window.__arimaUserId,'1'); } catch {} close(); } else { index++; shade.style.background = 'rgba(0,0,0,.18)'; render(); } }
   });
   window.addEventListener('resize', placeSpotlight); window.addEventListener('scroll', placeSpotlight, true);
   window.addEventListener('keydown', (event) => { if (!shade.classList.contains('open')) return; if (event.key === 'Escape') close(); if (event.key === 'ArrowRight' && index < steps.length - 1) { index++; render(); } if (event.key === 'ArrowLeft' && index > 0) { index--; render(); } });
