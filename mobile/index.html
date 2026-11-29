@@ -1566,6 +1566,19 @@ body[data-v70-sharp-corners="true"] .app.subtaskMode #taskContent .taskBrowserTo
 
 /* Focus means task work only: hide meals and the habit battle together. */
 body.focusMode .app #view-tasks #dayModeStrip{display:none!important}
+
+/* Focused subtask view must not restore the navigation rail or wallpaper. */
+body.focusMode .app.subtaskMode{grid-template-columns:minmax(0,1fr)!important}
+body.focusMode .app.subtaskMode .rail{display:none!important}
+body.focusMode .app.subtaskMode .topbar{grid-column:1!important}
+body.focusMode .app.subtaskMode .main{grid-column:1!important;grid-row:2!important;width:100%!important;max-width:1120px!important;margin:0 auto!important;padding:12px 18px 18px!important}
+body.focusMode .app.subtaskMode #view-tasks{width:100%!important;max-width:1120px!important;margin:0 auto!important}
+body.focusMode .app.subtaskMode #dayModeStrip{display:none!important}
+body.focusMode #arima-wallpaper-layer{display:none!important}
+body.focusMode{background-image:none!important}
+body.focusMode .app.subtaskMode #taskContent .taskBrowserTop{background:#08090b!important;box-shadow:none!important;border-color:#202328!important}
+body.focusMode .app.subtaskMode #taskContent .taskBrowserList{background:#070809!important;box-shadow:none!important;border-color:#202328!important}
+@media(max-width:680px){body.focusMode .app.subtaskMode .main{padding:10px 10px 16px!important}body.focusMode .app.subtaskMode #taskContent .taskBrowserTop{padding:11px!important}}
 </style>
 </head>
 <body>
