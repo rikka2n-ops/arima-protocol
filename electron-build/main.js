@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, shell, screen, dialog } = require('electron
 const { autoUpdater } = require('electron-updater');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 
 let mainWindow = null;
 let timerWindow = null;
@@ -12,7 +13,7 @@ const portableRoot = path.dirname(process.execPath);
 const portableDataDir = path.join(portableRoot, 'ARIMA_DATA');
 const portableDataFile = path.join(portableDataDir, 'arima.json');
 const portableBackupDir = path.join(portableDataDir, 'backups');
-let lastPortableBackupAt = 0;
+const lastPortableBackupAt = new Map();
 
 function configureWindowsAutostart() {
   if (process.platform !== 'win32') return;
@@ -32,63 +33,77 @@ function ensurePortableDataDirs() {
   fs.mkdirSync(portableBackupDir, { recursive: true });
 }
 
-function rotatePortableBackups(limit = 8) {
-  try {
-    const files = fs.readdirSync(portableBackupDir)
-      .filter((name) => /^arima-.*\.json$/i.test(name))
-      .map((name) => ({ name, stat: fs.statSync(path.join(portableBackupDir, name)) }))
-      .sort((a, b) => b.stat.mtimeMs - a.stat.mtimeMs);
-    files.slice(limit).forEach((x) => fs.unlinkSync(path.join(portableBackupDir, x.name)));
-  } catch {}
-}
-
-function backupPortableData(force = false) {
+function backupPortableData(force = false, userId = '') {
   try {
     ensurePortableDataDirs();
-    if (!fs.existsSync(portableDataFile)) return;
+    if (!fs.existsSync(portableDataFile)) return false;
     const now = Date.now();
-    if (!force && now - lastPortableBackupAt < 5 * 60 * 1000) return;
-    lastPortableBackupAt = now;
+    const backupKey = userId || 'legacy-unassigned';
+    if (!force && now - (lastPortableBackupAt.get(backupKey) || 0) < 5 * 60 * 1000) return;
+    lastPortableBackupAt.set(backupKey, now);
     const stamp = new Date(now).toISOString().replace(/[:.]/g, '-');
-    fs.copyFileSync(portableDataFile, path.join(portableBackupDir, `arima-${stamp}.json`));
-    rotatePortableBackups();
+    if (userId) {
+      const raw = portableEnvelope();
+      const profile = raw.profiles[userId];
+      if (!profile || profile.ownerUserId !== userId || !profile.data || typeof profile.data !== 'object') return false;
+      const canonical = JSON.stringify(profile.data);
+      if (crypto.createHash('sha256').update(canonical).digest('hex') !== profile.checksum) throw new Error('Portable profile integrity check failed; backup was not created.');
+      const backup = { app: 'ARIMA PROTOCOL', schemaVersion: 1, ownerUserId: userId, createdAt: new Date(now).toISOString(), data: profile.data };
+      backup.checksum = crypto.createHash('sha256').update(JSON.stringify(backup)).digest('hex');
+      fs.writeFileSync(path.join(portableBackupDir, `arima-${userId}-${stamp}.json`), JSON.stringify(backup, null, 2), 'utf8');
+    } else {
+      const backup = { app: 'ARIMA PROTOCOL', schemaVersion: 1, ownerUserId: null, status: 'unassigned-recovery', createdAt: new Date(now).toISOString(), data: JSON.parse(fs.readFileSync(portableDataFile, 'utf8')) };
+      backup.checksum = crypto.createHash('sha256').update(JSON.stringify(backup)).digest('hex');
+      fs.writeFileSync(path.join(portableBackupDir, `arima-unassigned-${stamp}.json`), JSON.stringify(backup, null, 2), 'utf8');
+    }
+    return true;
   } catch (error) {
     console.error('ARIMA backup failed:', error);
+    throw error;
   }
 }
 
-function writePortableDataSync(data, forceBackup = false) {
+function portableEnvelope(){
+  try {
+    if (!fs.existsSync(portableDataFile)) return { app: 'ARIMA PROTOCOL', schemaVersion: 1, profiles: {} };
+    const old = JSON.parse(fs.readFileSync(portableDataFile, 'utf8'));
+    if (old && old.schemaVersion === 1 && old.profiles && typeof old.profiles === 'object') return old;
+    return { app: 'ARIMA PROTOCOL', schemaVersion: 1, profiles: {}, legacyUnassigned: { capturedAt: new Date().toISOString(), data: old } };
+  } catch { return { app: 'ARIMA PROTOCOL', schemaVersion: 1, profiles: {} }; }
+}
+function writePortableDataSync(data, forceBackup = false, userId = '') {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(userId))) return { ok: false, error: 'Authenticated owner id is required.' };
   ensurePortableDataDirs();
-  if (fs.existsSync(portableDataFile)) backupPortableData(forceBackup);
-  const tempFile = `${portableDataFile}.tmp`;
-  const payload = JSON.stringify(data && typeof data === 'object' ? data : {}, null, 2);
-  fs.writeFileSync(tempFile, payload, 'utf8');
+  if (fs.existsSync(portableDataFile)) {
+    let current = null;
+    try { current = JSON.parse(fs.readFileSync(portableDataFile, 'utf8')); } catch {}
+    if (current && current.schemaVersion === 1 && current.profiles && typeof current.profiles === 'object') backupPortableData(forceBackup, userId);
+    else backupPortableData(forceBackup);
+  }
+  const envelope = portableEnvelope();
+  const profileData = data && typeof data === 'object' ? data : {};
+  const canonical = JSON.stringify(profileData);
+  envelope.profiles[userId] = { ownerUserId: userId, schemaVersion: 1, updatedAt: new Date().toISOString(), checksum: crypto.createHash('sha256').update(canonical).digest('hex'), data: profileData };
+  const tempFile = portableDataFile + '.tmp';
+  fs.writeFileSync(tempFile, JSON.stringify(envelope, null, 2), 'utf8');
   fs.renameSync(tempFile, portableDataFile);
   return { ok: true, path: portableDataFile };
 }
-
-function readPortableData() {
-  ensurePortableDataDirs();
-  if (!fs.existsSync(portableDataFile)) return { ok: true, exists: false, data: null, path: portableDataFile };
+function readPortableData(userId = '') {
+  if (!fs.existsSync(portableDataFile)) return { ok: true, exists: false, data: null, ownerUserId: userId || null, path: portableDataFile };
   try {
-    const raw = fs.readFileSync(portableDataFile, 'utf8');
-    const data = JSON.parse(raw);
-    return { ok: true, exists: true, data, path: portableDataFile, recovered: false };
+    const raw = JSON.parse(fs.readFileSync(portableDataFile, 'utf8'));
+    if (raw && raw.schemaVersion === 1 && raw.profiles && typeof raw.profiles === 'object') {
+      const profile = userId ? raw.profiles[userId] : null;
+      if (!profile || profile.ownerUserId !== userId || !profile.data || typeof profile.data !== 'object') return { ok: true, exists: false, data: null, ownerUserId: userId || null, path: portableDataFile };
+      const actual = crypto.createHash('sha256').update(JSON.stringify(profile.data)).digest('hex');
+      if (actual !== profile.checksum) return { ok: false, exists: true, data: null, ownerUserId: userId, error: 'Portable profile integrity check failed.' };
+      return { ok: true, exists: true, data: profile.data, ownerUserId: profile.ownerUserId, schemaVersion: profile.schemaVersion, path: portableDataFile, recovered: false };
+    }
+    return { ok: true, exists: false, data: null, ownerUserId: userId || null, legacyUnassigned: true, path: portableDataFile };
   } catch (error) {
     console.error('ARIMA data read failed:', error);
-    try {
-      const backups = fs.readdirSync(portableBackupDir)
-        .filter((name) => /^arima-.*\.json$/i.test(name))
-        .map((name) => ({ name, stat: fs.statSync(path.join(portableBackupDir, name)) }))
-        .sort((a, b) => b.stat.mtimeMs - a.stat.mtimeMs);
-      for (const backup of backups) {
-        try {
-          const recovered = JSON.parse(fs.readFileSync(path.join(portableBackupDir, backup.name), 'utf8'));
-          return { ok: true, exists: true, data: recovered, path: portableDataFile, recovered: true, recoveredFrom: backup.name };
-        } catch {}
-      }
-    } catch {}
-    return { ok: false, exists: true, data: null, path: portableDataFile, error: String(error.message || error) };
+    return { ok: false, exists: true, data: null, ownerUserId: userId || null, path: portableDataFile, error: String(error.message || error) };
   }
 }
 
@@ -310,31 +325,38 @@ ipcMain.handle('updates:check', async () => {
 
 
 
-ipcMain.handle('data:read', () => readPortableData());
-ipcMain.handle('data:write', (_event, data) => {
+ipcMain.handle('data:read', (_event, userId) => readPortableData(userId));
+ipcMain.handle('data:write', (_event, data, userId) => {
   try {
-    return writePortableDataSync(data, false);
+    return writePortableDataSync(data, false, userId);
   } catch (error) {
     console.error('ARIMA data write failed:', error);
     return { ok: false, path: portableDataFile, error: String(error.message || error) };
   }
 });
-ipcMain.on('data:write-now', (_event, data) => {
-  try { writePortableDataSync(data, false); } catch (error) { console.error('ARIMA sync save failed:', error); }
+ipcMain.on('data:write-now', (_event, data, userId) => {
+  try { writePortableDataSync(data, false, userId); } catch (error) { console.error('ARIMA sync save failed:', error); }
 });
-ipcMain.handle('data:backup-now', () => {
+ipcMain.handle('data:backup-now', (_event, userId) => {
   try {
-    backupPortableData(true);
-    return { ok: true, path: portableBackupDir };
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(userId))) return { ok: false, error: 'Authenticated owner id is required.' };
+    const created = backupPortableData(true, userId);
+    return created ? { ok: true, path: portableBackupDir } : { ok: false, error: 'Для этого аккаунта пока нет локальных данных для резервной копии.' };
   } catch (error) {
     return { ok: false, error: String(error.message || error) };
   }
 });
-ipcMain.handle('data:reset', () => {
+ipcMain.handle('data:reset', (_event, userId) => {
   try {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(userId))) return { ok: false, error: 'Authenticated owner id is required.' };
     ensurePortableDataDirs();
-    if (fs.existsSync(portableDataFile)) backupPortableData(true);
-    if (fs.existsSync(portableDataFile)) fs.unlinkSync(portableDataFile);
+    if (!fs.existsSync(portableDataFile)) return { ok: true, path: portableDataFile };
+    backupPortableData(true, userId);
+    const envelope = portableEnvelope();
+    delete envelope.profiles[userId];
+    const tempFile = portableDataFile + '.tmp';
+    fs.writeFileSync(tempFile, JSON.stringify(envelope, null, 2), 'utf8');
+    fs.renameSync(tempFile, portableDataFile);
     return { ok: true, path: portableDataFile };
   } catch (error) {
     return { ok: false, error: String(error.message || error) };

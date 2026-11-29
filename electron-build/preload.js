@@ -10,11 +10,11 @@ contextBridge.exposeInMainWorld('electronWindow', {
 
 
 contextBridge.exposeInMainWorld('arimaData', {
-  read: () => ipcRenderer.invoke('data:read'),
-  write: (data) => ipcRenderer.invoke('data:write', data),
-  writeNow: (data) => ipcRenderer.send('data:write-now', data),
-  backupNow: () => ipcRenderer.invoke('data:backup-now'),
-  reset: () => ipcRenderer.invoke('data:reset'),
+  read: (userId) => ipcRenderer.invoke('data:read', userId),
+  write: (data, userId) => ipcRenderer.invoke('data:write', data, userId),
+  writeNow: (data, userId) => ipcRenderer.send('data:write-now', data, userId),
+  backupNow: (userId) => ipcRenderer.invoke('data:backup-now', userId),
+  reset: (userId) => ipcRenderer.invoke('data:reset', userId),
   info: () => ipcRenderer.invoke('data:info'),
   openFolder: () => ipcRenderer.invoke('data:open-folder'),
 });
