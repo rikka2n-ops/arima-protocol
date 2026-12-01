@@ -114,6 +114,42 @@ html body .app #dayModeHabits .battleProgress{grid-column:1/-1!important;grid-ro
 @media(max-width:370px){html body .app #dayModeHabits .battleRow{grid-template-columns:30px 18px minmax(0,1fr) max-content!important;gap:3px 5px!important;padding:7px 8px!important}html body .app #dayModeHabits .battleAvatar{width:29px!important;height:29px!important}html body .app #dayModeHabits .battleTaskCheck{width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important}}
 @media(prefers-reduced-motion:reduce){.view.active{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
+/* Cohesive, quick interaction polish. Geometry and palette stay user-controlled. */
+:root{--arima-radius-card:16px;--arima-radius-control:11px;--arima-motion-fast:120ms;--arima-motion-base:180ms}
+body:not([data-v70-sharp-corners="true"]) .settingsCard,
+body:not([data-v70-sharp-corners="true"]) .settingsGroup,
+body:not([data-v70-sharp-corners="true"]) .campaignBar,
+body:not([data-v70-sharp-corners="true"]) .battle,
+body:not([data-v70-sharp-corners="true"]) .dayModeCard,
+body:not([data-v70-sharp-corners="true"]) .rankHeroFinal,
+body:not([data-v70-sharp-corners="true"]) .rankPurposeCard,
+body:not([data-v70-sharp-corners="true"]) .rankCard,
+body:not([data-v70-sharp-corners="true"]) .taskPanel,
+body:not([data-v70-sharp-corners="true"]) .taskBrowserTop,
+body:not([data-v70-sharp-corners="true"]) .taskBrowserList,
+body:not([data-v70-sharp-corners="true"]) .todayBox,
+body:not([data-v70-sharp-corners="true"]) .miniStat,
+body:not([data-v70-sharp-corners="true"]) .specialOpsRail,
+body:not([data-v70-sharp-corners="true"]) .specialOpsFrame,
+body:not([data-v70-sharp-corners="true"]) .modal{border-radius:var(--arima-radius-card)!important}
+body:not([data-v70-sharp-corners="true"]) .task,
+body:not([data-v70-sharp-corners="true"]) .taskBrowserList>.subtaskTask,
+body:not([data-v70-sharp-corners="true"]) .battleRow,
+body:not([data-v70-sharp-corners="true"]) .specialOpsTask{border-radius:var(--arima-radius-control)!important}
+button,.navBtn,[role="button"],.task,.rankCard,.settingsCard,.settingsGroup,.battleRow,.dayModeCard,.specialOpsTask,.taskTools,.taskToolsPanel{transition-duration:var(--arima-motion-base);transition-timing-function:var(--arima-ease)}
+button:not(:disabled):active,.navBtn:active,[role="button"]:active{transform:scale(.975);filter:brightness(1.08)}
+@media(hover:hover){.settingsCard:hover,.settingsGroup:hover,.rankCard:hover,.miniStat:hover{border-color:rgba(var(--acc-rgb,120,150,230),.24)}.task:hover,.battleRow:hover,.specialOpsTask:hover{transform:translateY(-1px)}}
+button:focus-visible,.task:focus-visible,.settingsGroup>summary:focus-visible{outline:2px solid var(--acc-l,#9ab9ff);outline-offset:2px}
+body:not(.no-motion) .view.active{animation:arimaViewEnter .15s var(--arima-ease) both}
+body:not(.no-motion) .modalLayer.show .modal{animation:arimaSheetEnter .18s var(--arima-ease) both}
+body:not(.no-motion) #arima-mobile-menu.open .arimaMenuPanel{animation:arimaMenuEnter .2s var(--arima-ease) both}
+@keyframes arimaSheetEnter{from{opacity:.7;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes arimaMenuEnter{from{opacity:.75;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+body.no-motion .view.active,body.no-motion .modalLayer.show .modal,body.no-motion #arima-mobile-menu.open .arimaMenuPanel{animation:none!important}
+body.no-motion *,body.no-motion *::before,body.no-motion *::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+@media(max-width:820px){:root{--arima-radius-card:15px;--arima-radius-control:11px}.settingsGroup>summary{transition:background-color var(--arima-motion-base) var(--arima-ease)}body:not(.no-motion) .modalLayer.show .modal{animation:arimaSheetEnter .16s var(--arima-ease) both}}
+@media(prefers-reduced-motion:reduce){body:not(.no-motion) .view.active,body:not(.no-motion) .modalLayer.show .modal,body:not(.no-motion) #arima-mobile-menu.open .arimaMenuPanel{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
 /* Habit tracker accents follow the active ARIMA theme. Red remains reserved for a recorded slip. */
 html body .app #dayModeHabits.battle:not(.habitSlip){border-color:rgba(var(--acc-rgb,120,150,230),.32)!important;background:linear-gradient(135deg,rgba(var(--acc-rgb,120,150,230),.14),rgba(8,11,10,.985) 56%),rgba(8,11,10,.985)!important}
 html body .app #dayModeHabits .battleKicker,html body .app #dayModeHabits .battleGoal b{color:var(--acc-l,#9ab9ff)!important}
