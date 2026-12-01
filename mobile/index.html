@@ -1632,7 +1632,7 @@ body .app #dayModeHabits .battleRow.slipped .battleProgress i,body .app #dayMode
 body .app #dayModeHabits .battleDays{display:none!important}
 @media(max-width:820px){body .app .campaignBar{padding:7px 10px!important;margin-bottom:5px!important}body .app .campaignTitle{font-size:8px!important}body .app .campaignCounter b{font-size:12px!important}body .app #taskContent .taskList{gap:5px!important}body .app #dayModeHabits .battleRow{height:58px!important;min-height:58px!important;max-height:58px!important}}
 </style>
-<link rel="stylesheet" href="arima-fluid.css"></head>
+<link rel="stylesheet" href="arima-fluid.css"><link rel="stylesheet" href="arima-workspace.css"></head>
 <body>
 <div class="bootSequence" id="bootSequence" aria-hidden="true"><div class="bootCore"><div class="bootBrand">ARIMA // FIELD SYSTEM</div><div class="bootSub">OPERATIVE LINK · LOCAL SECURE CORE</div><div class="bootLine"><i></i></div><div class="bootStatus"><b>CORE ONLINE</b> · SYNCHRONIZING OPERATION DATA</div></div></div>
 
@@ -2447,7 +2447,7 @@ body .app #dayModeHabits .battleRow.slipped .battleProgress i,body .app #dayMode
 @media(max-width:820px){body .app #campaignBar{padding:6px 9px!important}body .app #campaignBar .campaignTitle{font-size:8px!important}body .app #dayModeHabits .battleRow{height:58px!important;min-height:58px!important;max-height:58px!important}}
 </style><script>
 (function(){function updateHabitClock(){var now=new Date(),day=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),progress=Math.min(100,(now.getHours()*60+now.getMinutes())/1440*100).toFixed(2)+'%';document.querySelectorAll('.battleRow[data-tracker-day="'+day+'"]').forEach(function(row){row.style.setProperty('--elapsed',progress)})}updateHabitClock();setInterval(updateHabitClock,30000)})();
-</script></body>
+</script><script src="arima-workspace.js"></script></body>
 </html>
 
 
