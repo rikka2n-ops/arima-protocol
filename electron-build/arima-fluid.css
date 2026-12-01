@@ -69,6 +69,48 @@ html body .app #dayModeHabits .battleStreak{grid-column:4!important;grid-row:1!i
 html body .app #dayModeHabits .battleCount{grid-column:4!important;grid-row:2!important;align-self:center!important;color:#c4cbc6!important;font-size:10px!important;font-variant-numeric:tabular-nums!important;text-align:right!important;white-space:nowrap!important}
 html body .app #dayModeHabits .battleProgress{grid-column:1/-1!important;grid-row:3!important;display:block!important;width:100%!important;height:3px!important;overflow:hidden!important;border-radius:99px!important;background:rgba(255,255,255,.13)!important}
 @media(max-width:820px){html body .app #dayModeHabits .battleRow{grid-template-columns:36px 19px minmax(0,1fr) max-content!important;gap:3px 7px!important;min-height:65px!important;padding:8px 10px!important}html body .app #dayModeHabits .battleAvatar{width:34px!important;height:34px!important}html body .app #dayModeHabits .battleTaskCheck{width:19px!important;height:19px!important;min-width:19px!important;min-height:19px!important}html body .app #dayModeHabits .battleName{font-size:12px!important}html body .app #dayModeHabits .battleGoalText{font-size:9px!important}html body .app #dayModeHabits .battleStreak,html body .app #dayModeHabits .battleCount{font-size:9px!important}}
+
+/* Keep the phone's existing layout, but give its cards the desktop finish. */
+@media(max-width:820px){
+  html body:not(.off-round):not([data-v70-sharp-corners="true"]) .app #taskContent .task,
+  html body:not(.off-round):not([data-v70-sharp-corners="true"]) .app #taskContent .taskBrowserList>.task,
+  html body:not(.off-round):not([data-v70-sharp-corners="true"]) .app #dayModeHabits .battle,
+  html body:not(.off-round):not([data-v70-sharp-corners="true"]) .app #dayModeHabits .battleRow,
+  html body:not(.off-round):not([data-v70-sharp-corners="true"]) .app .campaignBar,
+  html body:not(.off-round):not([data-v70-sharp-corners="true"]) .app .settingsCard,
+  html body:not(.off-round):not([data-v70-sharp-corners="true"]) .app .rankCard{
+    border-radius:16px!important;
+  }
+  html body .app #taskContent .task,
+  html body .app #taskContent .taskBrowserList>.task{
+    background:linear-gradient(135deg,#131416,#0b0c0d)!important;
+    box-shadow:0 3px 14px rgba(0,0,0,.28)!important;
+    transition:border-color .22s cubic-bezier(.2,.72,.24,1),background .22s cubic-bezier(.2,.72,.24,1),box-shadow .22s cubic-bezier(.2,.72,.24,1),transform .16s cubic-bezier(.2,.72,.24,1),opacity .22s ease!important;
+  }
+  html body .app #taskContent .task:active,
+  html body .app #taskContent .taskBrowserList>.task:active{
+    transform:scale(.994)!important;
+    box-shadow:0 1px 7px rgba(0,0,0,.24)!important;
+  }
+  html body .app #taskContent .task .taskCheck,
+  html body .app #taskContent .taskBrowserList .taskCheck,
+  html body .app #dayModeHabits .battleTaskCheck{
+    transition:background-color .18s cubic-bezier(.2,.72,.24,1),border-color .18s cubic-bezier(.2,.72,.24,1),box-shadow .18s cubic-bezier(.2,.72,.24,1),transform .14s cubic-bezier(.2,.72,.24,1)!important;
+  }
+  html body .app #taskContent .task .taskCheck:active,
+  html body .app #taskContent .taskBrowserList .taskCheck:active,
+  html body .app #dayModeHabits .battleTaskCheck:active{transform:scale(.9)!important}
+  html body .app #dayModeHabits .battleRow{box-shadow:0 2px 10px rgba(0,0,0,.2)!important;transition:background .22s cubic-bezier(.2,.72,.24,1),border-color .22s cubic-bezier(.2,.72,.24,1),box-shadow .22s cubic-bezier(.2,.72,.24,1),transform .16s cubic-bezier(.2,.72,.24,1),opacity .22s ease!important}
+  html body .app #dayModeHabits .battleRow:active{transform:scale(.994)!important;box-shadow:0 1px 6px rgba(0,0,0,.18)!important}
+}
+@media(max-width:820px) and (prefers-reduced-motion:reduce){
+  html body .app #taskContent .task,html body .app #taskContent .taskBrowserList>.task,
+  html body .app #taskContent .task .taskCheck,html body .app #taskContent .taskBrowserList .taskCheck,
+  html body .app #dayModeHabits .battleRow,html body .app #dayModeHabits .battleTaskCheck{transition:none!important}
+  html body .app #taskContent .task:active,html body .app #taskContent .taskBrowserList>.task:active,
+  html body .app #taskContent .task .taskCheck:active,html body .app #taskContent .taskBrowserList .taskCheck:active,
+  html body .app #dayModeHabits .battleRow:active,html body .app #dayModeHabits .battleTaskCheck:active{transform:none!important}
+}
 @media(max-width:370px){html body .app #dayModeHabits .battleRow{grid-template-columns:30px 18px minmax(0,1fr) max-content!important;gap:3px 5px!important;padding:7px 8px!important}html body .app #dayModeHabits .battleAvatar{width:29px!important;height:29px!important}html body .app #dayModeHabits .battleTaskCheck{width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important}}
 @media(prefers-reduced-motion:reduce){.view.active{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
