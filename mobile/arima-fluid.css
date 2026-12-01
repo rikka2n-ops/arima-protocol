@@ -73,9 +73,9 @@ html body .app #dayModeHabits .battleProgress{grid-column:1/-1!important;grid-ro
 @media(prefers-reduced-motion:reduce){.view.active{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
 /* Habit tracker accents follow the active ARIMA theme. Red remains reserved for a recorded slip. */
-html body .app #dayModeHabits.battle:not(.habitSlip){border-color:rgba(var(--acc-rgb,120,150,230),.32)!important;background:linear-gradient(135deg,rgba(var(--acc-rgb,120,150,230),.10),rgba(8,11,10,.97) 56%)!important}
+html body .app #dayModeHabits.battle:not(.habitSlip){border-color:rgba(var(--acc-rgb,120,150,230),.32)!important;background:linear-gradient(135deg,rgba(var(--acc-rgb,120,150,230),.14),rgba(8,11,10,.985) 56%),rgba(8,11,10,.985)!important}
 html body .app #dayModeHabits .battleKicker,html body .app #dayModeHabits .battleGoal b{color:var(--acc-l,#9ab9ff)!important}
-html body .app #dayModeHabits .battleRow:not(.slipped):not(.slip):not(.inactive){border-left-color:rgba(var(--acc-rgb,120,150,230),.78)!important;background:linear-gradient(110deg,rgba(var(--acc-rgb,120,150,230),.13),rgba(var(--acc-rgb,120,150,230),.045) 48%,rgba(12,14,18,.96))!important}
+html body .app #dayModeHabits .battleRow:not(.slipped):not(.slip):not(.inactive){border-left-color:rgba(var(--acc-rgb,120,150,230),.78)!important;background:linear-gradient(110deg,rgba(var(--acc-rgb,120,150,230),.18),rgba(var(--acc-rgb,120,150,230),.08) 48%,rgba(12,14,18,.985)),rgba(12,14,18,.985)!important}
 html body .app #dayModeHabits .battleAvatar{border-color:rgba(var(--acc-rgb,120,150,230),.64)!important}
 html body .app #dayModeHabits .battleStreak{color:var(--acc-l,#9ab9ff)!important}
 html body .app #dayModeHabits .battleProgress i{background:linear-gradient(90deg,rgba(var(--acc-rgb,120,150,230),.76),var(--acc-l,#9ab9ff))!important}
