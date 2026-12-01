@@ -55,8 +55,8 @@ with check ((select auth.uid()) = user_id);
 
 В `mobile/arima-config.js`, `electron/resources/app/arima-config.js` и `electron-build/arima-config.js` замените:
 
-- `https://plrvspatrlcruudmxzuv.supabase.co` на Project URL;
-- `sb_publishable_RTESUZJKDAImLljOJL3WfA_M8uT9Tiy` на Publishable key.
+- `https://rlonxsoxrgfyfudulavb.supabase.co` на Project URL;
+- `sb_publishable_WyNjjTkHmv34dT-IlrSl8A_3rxac2UZ` на Publishable key.
 
 Это настройки владельца для сборки сайта и программы. Пользовательского пункта «Настроить Supabase» в интерфейсе нет. Изменённые файлы нужно развернуть/собрать заново.
 
