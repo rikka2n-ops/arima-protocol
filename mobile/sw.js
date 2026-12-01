@@ -1,7 +1,7 @@
-const C='arima-m19',A=['./','index.html','manifest.webmanifest','arima-config.js','arima-media.js','arima-cloud.js','arima-fluid.css','arima-tutorial.js','arima-product-pass.js'];
+const C='arima-m20',A=['./','index.html','manifest.webmanifest','arima-config.js','arima-media.js','arima-cloud.js','arima-fluid.css','arima-tutorial.js','arima-product-pass.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request)))});
+self.addEventListener('fetch',e=>{const request=e.request;if(request.method!=='GET')return;const url=new URL(request.url),sameOrigin=url.origin===self.location.origin,staticSdk=url.hostname==='cdn.jsdelivr.net'&&request.destination==='script';if(!sameOrigin&&!staticSdk)return;e.respondWith((async()=>{const cache=await caches.open(C);try{const response=await fetch(request);if(response.ok)e.waitUntil(cache.put(request,response.clone()).catch(()=>{}));if(response.status>=500)return await cache.match(request)||response;return response}catch{return await cache.match(request)||Response.error()}})())});
 
 
 
