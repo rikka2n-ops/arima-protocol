@@ -1,6 +1,6 @@
 {
   "name": "arima-protocol",
-  "version": "69.0.6",
+  "version": "69.0.7",
   "private": true,
   "description": "ARIMA PROTOCOL — personal productivity system",
   "main": "main.js",
