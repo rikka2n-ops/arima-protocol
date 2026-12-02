@@ -202,3 +202,18 @@ html body .app #dayModeHabits .battleGoalText {
   .settingsGroupTitle,.settingsGroupTitle b,.settingsGroupTitle span,.settingsNote,
   .allyName,.allyRow b,.allyRow span {overflow-wrap:anywhere}
 }
+
+/* Quick tactile feedback without painting filters or delaying touch clicks. */
+html body .app button:not(:disabled),html body .app [role="button"]:not([aria-disabled="true"]),html body .app .navBtn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition-property:transform,opacity,color,background-color,border-color,box-shadow!important;transition-duration:145ms!important;transition-timing-function:cubic-bezier(.2,.8,.2,1)!important}
+html body .app button:not(:disabled):active,html body .app [role="button"]:not([aria-disabled="true"]):active,html body .app .navBtn:active{transform:scale(.965) translateZ(0);filter:none!important}
+html body .app button:disabled{cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){html body .app button:not(:disabled),html body .app [role="button"],html body .app .navBtn{transition:none!important}}
+html body.no-motion .app button:not(:disabled),html body.no-motion .app [role="button"],html body.no-motion .app .navBtn{transition:none!important}
+html body.no-motion .app button:not(:disabled):active,html body.no-motion .app [role="button"]:active,html body.no-motion .app .navBtn:active{transform:none!important}
+@media(prefers-reduced-motion:reduce){html body .app button:not(:disabled),html body .app [role="button"],html body .app .navBtn{transition:none!important}html body .app button:not(:disabled):active,html body .app [role="button"]:active,html body .app .navBtn:active{transform:none!important}}
+/* The same low-cost press response also covers dialogs, tutorial controls and account UI. */
+html body button:not(:disabled),html body [role="button"]:not([aria-disabled="true"]){touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition-property:transform,opacity,color,background-color,border-color,box-shadow;transition-duration:145ms;transition-timing-function:cubic-bezier(.2,.8,.2,1)}
+html body button:not(:disabled):active,html body [role="button"]:not([aria-disabled="true"]):active{transform:scale(.965) translateZ(0);filter:none}
+html body.no-motion button:not(:disabled),html body.no-motion [role="button"]{transition:none!important}
+html body.no-motion button:not(:disabled):active,html body.no-motion [role="button"]:active{transform:none!important}
+@media(prefers-reduced-motion:reduce){html body button:not(:disabled),html body [role="button"]{transition:none!important}html body button:not(:disabled):active,html body [role="button"]:active{transform:none!important}}
