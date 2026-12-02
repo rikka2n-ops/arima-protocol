@@ -117,7 +117,7 @@ function closeEditor(){const editor=$("rankCustomEditor");if(editor){editor.hidd
 function makeId(){return"purpose-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)}
 function formValue(form,name){return form.elements.namedItem(name)}
 function saveEditor(event){
-  event.preventDefault();const form=event.currentTarget,d=new FormData(form),title=String(d.get("title")||"").trim().slice(0,80),text=String(d.get("text")||"").trim().slice(0,900);
+  event.preventDefault();const form=event.target,d=new FormData(form),title=String(d.get("title")||"").trim().slice(0,80),text=String(d.get("text")||"").trim().slice(0,900);
   if(!title&&!text){notify("Добавь заголовок или текст");return}
   const current=panels();if(!editingId&&current.length>=MAX_PANELS){notify("Можно создать не больше "+MAX_PANELS+" блоков");return}
   const panel={id:editingId||makeId(),title,text,font:fontKey(d.get("font")),size:clamp(d.get("size"),12,34),color:validColor(d.get("color"),"#edf1ee"),background:validColor(d.get("background"),"#111713"),border:validColor(d.get("border"),"#394a3e"),borderWidth:clamp(d.get("borderWidth"),1,4),imageOpacity:clamp(d.get("imageOpacity"),0,100),align:safeAlign(d.get("align")),bold:!!d.get("bold"),image:editingImage};
