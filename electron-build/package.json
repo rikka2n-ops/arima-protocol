@@ -36,7 +36,7 @@
     },
     "publish": [{
       "provider": "github",
-      "owner": "YOUR_GITHUB_USERNAME",
+      "owner": "rikka2n-ops",
       "repo": "arima-protocol",
       "releaseType": "release"
     }]

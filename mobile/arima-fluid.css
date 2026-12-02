@@ -158,3 +158,47 @@ html body .app #dayModeHabits .battleAvatar{border-color:rgba(var(--acc-rgb,120,
 html body .app #dayModeHabits .battleStreak{color:var(--acc-l,#9ab9ff)!important}
 html body .app #dayModeHabits .battleProgress i{background:linear-gradient(90deg,rgba(var(--acc-rgb,120,150,230),.76),var(--acc-l,#9ab9ff))!important}
 html body .app #dayModeHabits .battleRow:not(.slipped):not(.slip):not(.inactive) .battleTaskCheck{border-color:rgba(var(--acc-rgb,120,150,230),.74)!important}
+
+
+/* Usability audit: let user text wrap instead of disappearing behind an ellipsis. */
+html body .app #taskContent .taskList>.task,
+html body .app #taskContent .taskBrowserList>.task,
+html body .app #taskContent .taskBrowserList>article.subtaskTask {
+  grid-template-rows:minmax(68px,auto)!important;
+  grid-auto-rows:minmax(68px,auto)!important;
+  height:auto!important;min-height:68px!important;max-height:none!important;
+  block-size:auto!important;min-block-size:68px!important;max-block-size:none!important;
+  overflow:visible!important;
+}
+html body .app #taskContent .taskList>.task>.taskCheckWrap,
+html body .app #taskContent .taskBrowserList>.task>.taskCheckWrap,
+html body .app #taskContent .taskList>.task>.taskMain,
+html body .app #taskContent .taskBrowserList>.task>.taskMain,
+html body .app #taskContent .taskBrowserList>article.subtaskTask>.taskCheckWrap,
+html body .app #taskContent .taskBrowserList>article.subtaskTask>.taskMain {
+  height:auto!important;min-height:68px!important;max-height:none!important;
+  min-block-size:68px!important;max-block-size:none!important;
+}
+html body .app #taskContent .task .taskMainInner {max-height:none!important;overflow:visible!important}
+html body .app #taskContent .taskTitle,
+html body .app #taskContent .subtaskTitle {
+  white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+  overflow-wrap:anywhere!important;word-break:normal!important;
+}
+html body .app #dayModeHabits .battleName,
+html body .app #dayModeHabits .battleGoalText {
+  white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+  overflow-wrap:anywhere!important;word-break:normal!important;
+}
+
+/* Keep flex and grid children shrinkable on narrow phone screens without hiding overflow. */
+@media(max-width:820px){
+  .app,.main,.view,#taskContent,.taskList,.taskBrowserList,
+  .settingsGroups,.settingsGroup,.settingsGroupGrid,.settingsCard,.settingsBody,
+  #arima-alliance-root,.allyShell,.allyCard,.allyBody,.allyRow,.allyIdentity {
+    box-sizing:border-box;min-width:0;max-width:100%;
+  }
+  .settingsGroupGrid>*,.settingsBody>*,.allyRow>*,.allyIdentity>* {min-width:0;max-width:100%}
+  .settingsGroupTitle,.settingsGroupTitle b,.settingsGroupTitle span,.settingsNote,
+  .allyName,.allyRow b,.allyRow span {overflow-wrap:anywhere}
+}
