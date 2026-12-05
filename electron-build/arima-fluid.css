@@ -7,7 +7,6 @@ button:active{filter:brightness(1.13)}
 html body .app #taskContent .task{background-color:rgba(7,8,10,.94)!important;border-color:rgba(255,255,255,.09)!important;border-radius:12px!important}
 .settingsCard,.campaignBar,.battle,.dayModeCard,.rankHeroFinal,.rankPurposeCard,.rankCard{background-color:rgba(7,8,10,.94)!important;border-radius:12px!important}
 .settingsNote,.settingsGroupTitle span,.rankCardHint,.rankCardDays,.battleSummary,.battleLadder{font-weight:550!important;letter-spacing:normal!important;text-transform:none!important}
-#view-ranks .rankMoneyReq,.rankDetailsReq.money{display:none!important}
 .settingsHead,.battleKicker,.campaignTitle,.pageTitle{letter-spacing:.08em}
 .taskCheck{position:relative;overflow:hidden;border-radius:50%!important;transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease!important}
 .taskCheck::after,.battleTaskCheck::after{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transform:scale(.3);transition:transform .18s var(--arima-ease),opacity .18s ease;pointer-events:none}
@@ -195,12 +194,12 @@ html body .app #dayModeHabits .battleGoalText {
 @media(max-width:820px){
   .app,.main,.view,#taskContent,.taskList,.taskBrowserList,
   .settingsGroups,.settingsGroup,.settingsGroupGrid,.settingsCard,.settingsBody,
-  #arima-alliance-root,.allyShell,.allyCard,.allyBody,.allyRow,.allyIdentity {
+
     box-sizing:border-box;min-width:0;max-width:100%;
   }
-  .settingsGroupGrid>*,.settingsBody>*,.allyRow>*,.allyIdentity>* {min-width:0;max-width:100%}
+  .settingsGroupGrid>*,.settingsBody>* {min-width:0;max-width:100%}
   .settingsGroupTitle,.settingsGroupTitle b,.settingsGroupTitle span,.settingsNote,
-  .allyName,.allyRow b,.allyRow span {overflow-wrap:anywhere}
+
 }
 
 /* Quick tactile feedback without painting filters or delaying touch clicks. */
@@ -229,4 +228,11 @@ html body.no-motion .app #taskContent .task:active,html body.no-motion .app #day
 /* Start hover feedback on the first frame; keep navigation motion short and compositor-friendly. */
 html body .app button,html body .app [role="button"],html body .app .navBtn,html body .app .task,html body .app .battleRow,html body .app .settingsCard,html body .app .rankCard{transition-delay:0ms!important}
 @media(hover:hover){html body .app button:not(:disabled):hover,html body .app [role="button"]:not([aria-disabled="true"]):hover,html body .app .navBtn:hover,html body .app .task:hover,html body .app .battleRow:hover,html body .app .settingsCard:hover,html body .app .rankCard:hover{transition-delay:0ms!important;transition-duration:95ms!important}}
-body:not(.no-motion) .view.active{animation-duration:100ms!important}
+body:not(.no-motion) .view.active{animation-duration:100ms!important}/* Faster, consistent response for hover, touch and view changes. */
+:root{--arima-motion-fast:70ms;--arima-motion-base:90ms}
+html body .app button,html body .app [role=button],html body .app .navBtn,html body .app .task,html body .app .battleRow,html body .app .rankCard,html body .app .settingsGroup>summary{transition-delay:0ms!important;transition-duration:90ms!important}
+@media(hover:hover){html body .app button:not(:disabled):hover,html body .app [role=button]:hover,html body .app .navBtn:hover,html body .app .task:hover,html body .app .battleRow:hover,html body .app .rankCard:hover{transition-duration:65ms!important}}
+body:not(.no-motion) .view.active{animation-duration:80ms!important}
+body:not(.no-motion) .modalLayer.show .modal{animation-duration:110ms!important}
+html body .app #taskContent .task,html body .app #dayModeHabits .battleRow{transition-duration:90ms!important}
+@media(prefers-reduced-motion:reduce){html body .app button,html body .app [role=button],html body .app .navBtn,html body .app .task,html body .app .battleRow,html body .app .rankCard,html body .app .settingsGroup>summary{transition:none!important}}
