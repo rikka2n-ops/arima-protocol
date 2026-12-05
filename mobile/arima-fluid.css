@@ -225,3 +225,8 @@ html body .app button:not(:disabled),html body .app [role="button"]:not([aria-di
 html body.no-motion .app #taskContent .task,html body.no-motion .app #dayModeHabits .battleRow,html body.no-motion .app .specialOpsTask,html body.no-motion .app .taskCheck,html body.no-motion .app .battleTaskCheck{transition:none!important}
 html body.no-motion .app #taskContent .task:active,html body.no-motion .app #dayModeHabits .battleRow:active,html body.no-motion .app .specialOpsTask:active{transform:none!important}
 @media(prefers-reduced-motion:reduce){html body .app #taskContent .task,html body .app #dayModeHabits .battleRow,html body .app .specialOpsTask,html body .app .taskCheck,html body .app .battleTaskCheck{transition:none!important}html body .app #taskContent .task:active,html body .app #dayModeHabits .battleRow:active,html body .app .specialOpsTask:active{transform:none!important}}
+
+/* Start hover feedback on the first frame; keep navigation motion short and compositor-friendly. */
+html body .app button,html body .app [role="button"],html body .app .navBtn,html body .app .task,html body .app .battleRow,html body .app .settingsCard,html body .app .rankCard{transition-delay:0ms!important}
+@media(hover:hover){html body .app button:not(:disabled):hover,html body .app [role="button"]:not([aria-disabled="true"]):hover,html body .app .navBtn:hover,html body .app .task:hover,html body .app .battleRow:hover,html body .app .settingsCard:hover,html body .app .rankCard:hover{transition-delay:0ms!important;transition-duration:95ms!important}}
+body:not(.no-motion) .view.active{animation-duration:100ms!important}
