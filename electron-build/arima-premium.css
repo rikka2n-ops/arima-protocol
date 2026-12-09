@@ -1,0 +1,357 @@
+/* ARIMA premium system — consistent geometry, clear hierarchy, quiet motion. */
+:root {
+  --arima-ink: #0b0c0d;
+  --arima-surface: #111314;
+  --arima-raised: #181a1b;
+  --arima-stroke: rgba(235, 238, 232, .095);
+  --arima-stroke-strong: rgba(235, 238, 232, .16);
+  --arima-copy: #f1f0eb;
+  --arima-muted: #a1a39f;
+  --arima-soft: #777b78;
+  --arima-fast: cubic-bezier(.2, .72, .24, 1);
+  --rail: 248px;
+  --top: 60px;
+}
+
+html body {
+  color: var(--arima-copy) !important;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif !important;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+html body::before { opacity: .035 !important; }
+html body .app { background: transparent !important; grid-template-rows: var(--top) minmax(0, 1fr) !important; }
+
+/* Account dialog shares the same calm graphite surface as the app. */
+html body #arima-cloud-shade { background: rgba(5,6,7,.78) !important; backdrop-filter: blur(12px) saturate(1.05) !important; -webkit-backdrop-filter: blur(12px) saturate(1.05) !important; }
+html body #arima-cloud-card { width: min(460px,100%) !important; border: 1px solid rgba(235,238,232,.13) !important; border-radius: 18px !important; background: rgba(17,19,20,.985) !important; box-shadow: 0 24px 70px rgba(0,0,0,.42) !important; }
+html body #arima-cloud-mark { border: 1px solid rgba(235,238,232,.18) !important; border-radius: 11px !important; background: rgba(255,255,255,.045) !important; color: #e7e6df !important; }
+html body #arima-cloud-eyebrow { color: #9c9e98 !important; font-size: 9px !important; font-weight: 600 !important; letter-spacing: .16em !important; }
+html body #arima-cloud-title { color: #f1f0eb !important; font-size: 21px !important; font-weight: 660 !important; letter-spacing: -.035em !important; }
+html body #arima-cloud-desc { color: #a1a39f !important; font-size: 13px !important; line-height: 1.55 !important; }
+html body #arima-cloud-card label { color: #d3d3cc !important; font-size: 11px !important; font-weight: 600 !important; }
+html body #arima-cloud-card input { min-height: 44px !important; height: 44px !important; border: 1px solid rgba(235,238,232,.14) !important; border-radius: 10px !important; background: #101212 !important; color: #f1f0eb !important; font-size: 13px !important; }
+html body #arima-cloud-card input:focus { border-color: rgba(var(--acc-rgb,130,153,225),.62) !important; box-shadow: 0 0 0 3px rgba(var(--acc-rgb,130,153,225),.11) !important; }
+html body #arima-cloud-actions { gap: 8px !important; }
+html body #arima-cloud-card .arima-cloud-actions-reset { display: flex !important; justify-content: center !important; margin-top: 8px !important; }
+html body #arima-cloud-card .arima-cloud-actions-reset button { min-height: 36px !important; padding-inline: 12px !important; }
+html body #arima-cloud-card button { min-height: 42px !important; border: 1px solid rgba(var(--acc-rgb,130,153,225),.34) !important; border-radius: 10px !important; background: rgba(var(--acc-rgb,130,153,225),.17) !important; color: #f1f0eb !important; font-size: 12px !important; font-weight: 620 !important; transition: background-color .12s var(--arima-fast), border-color .12s var(--arima-fast), transform .12s var(--arima-fast) !important; }
+html body #arima-cloud-card button:hover { border-color: rgba(var(--acc-rgb,130,153,225),.58) !important; background: rgba(var(--acc-rgb,130,153,225),.26) !important; transform: translateY(-1px) !important; }
+html body #arima-cloud-card button.secondary { border-color: rgba(235,238,232,.14) !important; background: rgba(255,255,255,.035) !important; color: #d4d5cf !important; }
+html body #arima-cloud-card button.text { border-color: transparent !important; background: transparent !important; color: #a9aba5 !important; }
+html body #arima-cloud-msg { color: #c6c8c2 !important; font-size: 12px !important; }
+html body #arima-cloud-msg.error { color: #e2a2a2 !important; }
+
+/* Shell and navigation */
+html body .app .topbar {
+  min-height: var(--top) !important;
+  background: rgba(12, 13, 14, .94) !important;
+  border-bottom: 1px solid var(--arima-stroke) !important;
+  backdrop-filter: blur(16px) saturate(1.12);
+  -webkit-backdrop-filter: blur(16px) saturate(1.12);
+}
+html body .app .brand { padding-inline: 24px !important; gap: 12px !important; }
+html body .app .brand strong { color: #f5f3ed !important; font-size: 14px !important; letter-spacing: .22em !important; }
+html body .app .brand span { display: inline !important; color: #8e918c !important; font-size: 9px !important; font-weight: 650 !important; letter-spacing: .19em !important; }
+html body .app .topActions { gap: 7px !important; padding-inline: 12px 16px !important; }
+html body .app .winBtn { width: 34px !important; height: 34px !important; border-radius: 9px !important; color: #9a9d99 !important; transition: background-color .12s var(--arima-fast), color .12s var(--arima-fast) !important; }
+html body .app .winBtn:hover { background: rgba(255,255,255,.07) !important; color: #fff !important; }
+html body .app .rail { background: rgba(12,13,14,.9) !important; border-right: 1px solid var(--arima-stroke) !important; backdrop-filter: blur(14px); }
+html body .app .nav { display: grid; gap: 5px; padding: 18px 12px !important; }
+html body .app .navBtn {
+  height: 46px !important; padding: 0 13px !important; gap: 12px !important;
+  border: 1px solid transparent !important; border-radius: 12px !important;
+  color: #a4a6a2 !important; font-size: 12px !important; font-weight: 600 !important;
+  letter-spacing: .015em !important; text-transform: none !important;
+  transition: background-color .12s var(--arima-fast), border-color .12s var(--arima-fast), color .12s var(--arima-fast), transform .12s var(--arima-fast) !important;
+}
+html body .app .navBtn .ico { width: 19px !important; color: #9ca09b !important; font-size: 15px !important; }
+html body .app .navBtn:hover { background: rgba(255,255,255,.045) !important; color: #f4f2ec !important; transform: translateX(1px); }
+html body .app .navBtn.active { border-color: rgba(var(--acc-rgb,130,153,225),.22) !important; background: rgba(var(--acc-rgb,130,153,225),.105) !important; color: #f5f4ef !important; box-shadow: none !important; }
+html body .app .navBtn.active .ico { color: var(--acc-l,#a9bafa) !important; }
+html body .app .rankRailCard { margin: 0 12px 14px !important; border: 1px solid var(--arima-stroke) !important; border-radius: 16px !important; background: rgba(17,19,20,.96) !important; box-shadow: 0 8px 26px rgba(0,0,0,.12) !important; transition: border-color .14s var(--arima-fast), transform .14s var(--arima-fast) !important; }
+html body .app .rankRailCard:hover { border-color: var(--arima-stroke-strong) !important; transform: translateY(-1px) !important; }
+html body .app .rankRailImage { height: 150px !important; background: #111314 !important; }
+html body .app .rankRailImage img { filter: grayscale(.35) contrast(1.04) brightness(.86) !important; }
+html body .app .rankRailMeta { padding: 13px !important; }
+
+html body .app .main { min-width: 0 !important; padding: clamp(18px, 2.4vw, 36px) !important; scrollbar-color: rgba(255,255,255,.18) transparent !important; scrollbar-width: thin !important; }
+html body .app .view { width: min(100%, 1500px) !important; min-width: 0 !important; margin: 0 auto !important; animation-duration: 130ms !important; }
+html body .app .pageHead { margin-bottom: 22px !important; padding: 0 0 16px !important; border-bottom: 1px solid var(--arima-stroke) !important; }
+html body .app .eyebrow { color: var(--arima-soft) !important; font-size: 10px !important; font-weight: 650 !important; letter-spacing: .16em !important; }
+html body .app .pageTitle { margin-top: 5px !important; color: var(--arima-copy) !important; font-size: clamp(26px,3vw,36px) !important; font-weight: 680 !important; letter-spacing: -.045em !important; line-height: 1.08 !important; text-transform: none !important; }
+html body .app .pageSub { margin-top: 7px !important; color: var(--arima-muted) !important; font-size: 13px !important; font-weight: 400 !important; letter-spacing: 0 !important; line-height: 1.5 !important; text-transform: none !important; }
+
+/* Day switcher is now part of the working area; add is always one tap away. */
+html body .app .sideDayPicker { width: 100% !important; min-width: 0 !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 18px !important; margin: 0 0 20px !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+html body .app .sideDayNav { flex: 1 1 auto !important; min-width: 0 !important; display: grid !important; grid-template-columns: 38px minmax(0,1fr) 38px !important; align-items: center !important; gap: 10px !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+html body .app .sideDayArrow { width: 38px !important; height: 38px !important; min-height: 38px !important; border: 1px solid var(--arima-stroke) !important; border-radius: 12px !important; background: rgba(20,22,22,.86) !important; color: #c3c4bf !important; font-size: 21px !important; line-height: 1 !important; transition: background-color .12s var(--arima-fast), border-color .12s var(--arima-fast), transform .12s var(--arima-fast) !important; }
+html body .app .sideDayArrow:hover { border-color: var(--arima-stroke-strong) !important; background: var(--arima-raised) !important; color: #fff !important; }
+html body .app .sideDayArrow:active { transform: scale(.94) !important; }
+html body .app .sideDayLabel { height: auto !important; min-width: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; color: var(--arima-copy) !important; text-align: left !important; font-size: clamp(19px,2.2vw,26px) !important; font-weight: 680 !important; letter-spacing: -.035em !important; line-height: 1.15 !important; text-transform: capitalize !important; }
+html body .app .sideDayDate { margin: 4px 0 0 !important; color: var(--arima-muted) !important; font-size: 12px !important; font-weight: 450 !important; letter-spacing: 0 !important; text-align: left !important; text-transform: none !important; }
+html body .app .taskAddCompact.dayAddTask {
+  flex: 0 0 auto !important; display: inline-flex !important; min-width: 150px !important; height: 42px !important;
+  align-items: center !important; justify-content: center !important; gap: 8px !important; padding: 0 15px !important;
+  border: 1px solid rgba(var(--acc-rgb,130,153,225),.31) !important; border-radius: 12px !important;
+  background: rgba(var(--acc-rgb,130,153,225),.15) !important; color: var(--arima-copy) !important;
+  font-size: 12px !important; font-weight: 650 !important; letter-spacing: 0 !important; text-transform: none !important; box-shadow: none !important;
+  transition: background-color .12s var(--arima-fast), border-color .12s var(--arima-fast), transform .12s var(--arima-fast) !important;
+}
+html body .app .taskAddCompact.dayAddTask>span:first-child { color: var(--acc-l,#a9bafa) !important; font-size: 19px !important; line-height: 1 !important; }
+html body .app .taskAddCompact.dayAddTask:hover { border-color: rgba(var(--acc-rgb,130,153,225),.56) !important; background: rgba(var(--acc-rgb,130,153,225),.22) !important; transform: translateY(-1px) !important; }
+html body .app.subtaskMode .sideDayPicker .dayAddTask { display: none !important; }
+
+/* Day progress and task rows */
+html body .app .campaignBar { min-height: unset !important; margin: 0 0 18px !important; padding: 15px 18px !important; border: 1px solid var(--arima-stroke) !important; border-radius: 16px !important; background: rgba(17,19,20,.96) !important; box-shadow: 0 8px 26px rgba(0,0,0,.12) !important; }
+html body .app .campaignTitle { color: var(--arima-muted) !important; font-size: 11px !important; font-weight: 650 !important; letter-spacing: .09em !important; line-height: 1.3 !important; }
+html body .app .campaignCounter b { color: var(--acc-l,#a9bafa) !important; font-size: 20px !important; font-weight: 700 !important; font-variant-numeric: tabular-nums !important; }
+html body .app .campaignCounter span { color: var(--arima-soft) !important; font-size: 9px !important; letter-spacing: .08em !important; }
+html body .app .campaignTrack { height: 4px !important; margin-top: 11px !important; border-radius: 999px !important; background: rgba(255,255,255,.09) !important; }
+html body .app .campaignTrack i { border-radius: inherit !important; box-shadow: none !important; transition: width .2s var(--arima-fast) !important; }
+html body .app .taskPanel, html body .app #taskContent { min-width: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+html body .app #taskContent .taskList, html body .app #taskContent .taskBrowserList { display: grid !important; gap: 8px !important; padding: 0 !important; margin: 0 !important; }
+html body .app #taskContent .task, html body .app #taskContent .taskBrowserList .task {
+  position: relative !important; box-sizing: border-box !important; display: grid !important;
+  grid-template-columns: 32px minmax(0,1fr) auto !important; grid-template-rows: minmax(0,1fr) 3px !important;
+  align-items: center !important; gap: 0 12px !important; width: 100% !important; min-width: 0 !important;
+  min-height: 64px !important; height: auto !important; max-height: none !important; margin: 0 !important;
+  padding: 7px 15px 6px !important; overflow: hidden !important;
+  border: 1px solid rgba(236,238,231,.105) !important; border-radius: 14px !important;
+  background: rgba(18,20,20,.97) !important; box-shadow: 0 2px 6px rgba(0,0,0,.12) !important;
+  opacity: 1 !important; transition: background-color .12s var(--arima-fast), border-color .12s var(--arima-fast), transform .12s var(--arima-fast), box-shadow .12s var(--arima-fast) !important;
+}
+html body .app #taskContent .task:hover { border-color: rgba(236,238,231,.19) !important; background: rgba(25,27,27,.98) !important; box-shadow: 0 5px 16px rgba(0,0,0,.16) !important; transform: translateY(-1px) !important; }
+html body .app #taskContent .task:active { transform: scale(.997) !important; }
+html body .app #taskContent .task.done { border-color: rgba(236,238,231,.075) !important; background: rgba(16,18,18,.94) !important; }
+html body .app #taskContent .task.subtaskTask { width: calc(100% - 16px) !important; margin-left: 16px !important; }
+html body .app #taskContent .taskCheckWrap { grid-column: 1 !important; grid-row: 1 !important; display: grid !important; place-items: center !important; width: 32px !important; height: 100% !important; border: 0 !important; background: transparent !important; }
+html body .app #taskContent .taskCheck { display: grid !important; place-items: center !important; width: 21px !important; height: 21px !important; min-width: 21px !important; min-height: 21px !important; margin: 0 !important; border: 1.5px solid rgba(224,227,220,.46) !important; border-radius: 50% !important; background: transparent !important; color: #101212 !important; font-size: 12px !important; font-weight: 800 !important; line-height: 1 !important; box-shadow: none !important; transition: background-color .11s var(--arima-fast), border-color .11s var(--arima-fast), transform .11s var(--arima-fast) !important; }
+html body .app #taskContent .taskCheck:hover { border-color: var(--acc-l,#a9bafa) !important; transform: scale(1.05) !important; }
+html body .app #taskContent .task.done .taskCheck { border-color: var(--acc-l,#a9bafa) !important; background: var(--acc-l,#a9bafa) !important; }
+html body .app #taskContent .taskMain { grid-column: 2 !important; grid-row: 1 !important; display: flex !important; width: 100% !important; min-width: 0 !important; min-height: 0 !important; align-self: stretch !important; justify-content: flex-start !important; padding: 0 !important; pointer-events: auto !important; border: 0 !important; background: transparent !important; text-align: left !important; }
+html body .app #taskContent .taskMainInner { display: flex !important; width: 100% !important; min-width: 0 !important; flex-direction: column !important; justify-content: center !important; gap: 4px !important; }
+html body .app #taskContent .taskTitle { overflow: hidden !important; color: #efeee9 !important; font-size: 14px !important; font-weight: 620 !important; letter-spacing: -.01em !important; line-height: 1.25 !important; text-align: left !important; text-overflow: ellipsis !important; text-transform: none !important; white-space: nowrap !important; }
+html body .app #taskContent .task.done .taskTitle { color: #969994 !important; text-decoration: line-through !important; text-decoration-color: rgba(210,212,206,.46) !important; }
+html body .app #taskContent .taskSubCount { color: var(--arima-soft) !important; font-size: 10px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .app #taskContent .taskBar { grid-column: 2/-1 !important; grid-row: 2 !important; align-self: end !important; width: 100% !important; height: 3px !important; margin: 0 !important; overflow: hidden !important; border-radius: 99px !important; background: rgba(255,255,255,.075) !important; }
+html body .app #taskContent .taskBar i { display: block !important; height: 100% !important; border-radius: inherit !important; background: linear-gradient(90deg,var(--acc,#718bd2),var(--acc-l,#a9bafa)) !important; box-shadow: none !important; transition: width .18s var(--arima-fast) !important; }
+html body .app #taskContent .taskEditActions { grid-column: 3 !important; grid-row: 1 !important; display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 5px !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+html body .app #taskContent .taskEditActions button { width: 30px !important; height: 30px !important; border: 1px solid var(--arima-stroke) !important; border-radius: 9px !important; background: rgba(255,255,255,.035) !important; color: #c9cbc5 !important; font-size: 14px !important; transition: background-color .11s var(--arima-fast), border-color .11s var(--arima-fast), transform .11s var(--arima-fast) !important; }
+html body .app #taskContent .taskEditActions button:hover { border-color: var(--arima-stroke-strong) !important; background: rgba(255,255,255,.08) !important; transform: translateY(-1px) !important; }
+html body .app #taskContent .taskEditActions button.danger:hover { border-color: rgba(218,103,103,.45) !important; background: rgba(218,103,103,.12) !important; color: #efaaaa !important; }
+html body .app #taskContent .emptyState { min-height: 190px !important; border: 1px dashed var(--arima-stroke-strong) !important; border-radius: 16px !important; background: rgba(17,19,20,.7) !important; color: var(--arima-muted) !important; font-size: 13px !important; letter-spacing: 0 !important; line-height: 1.6 !important; text-transform: none !important; }
+html body .app #taskContent .emptyState b { color: var(--arima-copy) !important; font-size: 17px !important; font-weight: 650 !important; text-transform: none !important; }
+
+/* Compact action tray and an uncluttered subtask view */
+html body .app .taskQuickBar { right: 22px !important; bottom: 20px !important; z-index: 2500 !important; }
+html body .app .taskTools { gap: 6px !important; padding: 5px !important; border: 1px solid var(--arima-stroke-strong) !important; border-radius: 15px !important; background: rgba(17,19,20,.96) !important; box-shadow: 0 10px 28px rgba(0,0,0,.24) !important; backdrop-filter: blur(14px) !important; }
+html body .app .taskToolsToggle { width: 42px !important; min-width: 42px !important; height: 42px !important; border: 1px solid var(--arima-stroke) !important; border-radius: 11px !important; background: rgba(255,255,255,.055) !important; color: #f0efe9 !important; box-shadow: none !important; transition: background-color .11s var(--arima-fast), border-color .11s var(--arima-fast), transform .11s var(--arima-fast) !important; }
+html body .app .taskToolsToggle:hover { border-color: var(--arima-stroke-strong) !important; background: rgba(255,255,255,.095) !important; transform: translateY(-1px) !important; }
+html body .app .taskToolsToggle>b, html body .app .taskToolsToggle>i { display: none !important; }
+html body .app .taskToolsToggle>span { font-size: 20px !important; line-height: 1 !important; }
+html body .app .taskToolsPanel { gap: 6px !important; padding: 0 !important; }
+html body .app .taskToolsPanel .taskEditModeToggle { min-height: 40px !important; height: 40px !important; border: 1px solid var(--arima-stroke) !important; border-radius: 11px !important; background: rgba(255,255,255,.04) !important; color: var(--arima-muted) !important; font-size: 11px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; box-shadow: none !important; }
+html body .app .taskToolsPanel .taskEditModeToggle:hover, html body .app .taskToolsPanel .taskEditModeToggle.active { border-color: rgba(var(--acc-rgb,130,153,225),.36) !important; background: rgba(var(--acc-rgb,130,153,225),.12) !important; color: #f4f3ee !important; }
+html body .app .taskBrowserTop { align-items: center !important; padding: 0 0 15px !important; border-bottom: 1px solid var(--arima-stroke) !important; }
+html body .app .taskBrowserBack { height: 34px !important; padding: 0 10px !important; border: 1px solid var(--arima-stroke) !important; border-radius: 10px !important; background: rgba(255,255,255,.035) !important; color: var(--arima-muted) !important; font-size: 11px !important; font-weight: 550 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .app .taskBrowserTitle { margin-top: 10px !important; color: var(--arima-copy) !important; font-size: clamp(22px,3vw,30px) !important; font-weight: 680 !important; letter-spacing: -.04em !important; text-transform: none !important; }
+html body .app .taskBrowserMeta { margin-top: 6px !important; color: var(--arima-muted) !important; font-size: 12px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .app .taskBrowserActions { gap: 7px !important; }
+
+/* Habits, ranks, settings and dialogs share the same surface language */
+html body .app .dayModeStrip { display: grid !important; grid-template-columns: minmax(0,1fr) !important; gap: 12px !important; margin-top: 24px !important; }
+html body .app .dayModeCard, html body .app #dayModeHabits.battle { min-width: 0 !important; border: 1px solid var(--arima-stroke) !important; border-radius: 16px !important; background: rgba(17,19,20,.97) !important; box-shadow: 0 5px 20px rgba(0,0,0,.12) !important; }
+html body .app .dayModeCard { min-height: 72px !important; padding: 14px 16px !important; transition: background-color .12s var(--arima-fast), border-color .12s var(--arima-fast), transform .12s var(--arima-fast) !important; }
+html body .app .dayModeCard:hover { border-color: var(--arima-stroke-strong) !important; background: rgba(24,26,26,.98) !important; transform: translateY(-1px) !important; }
+html body .app .dayModeKicker { color: var(--arima-soft) !important; font-size: 10px !important; font-weight: 550 !important; letter-spacing: .03em !important; text-transform: none !important; }
+html body .app .dayModeMain { color: var(--arima-copy) !important; font-size: 14px !important; font-weight: 650 !important; letter-spacing: -.01em !important; text-transform: none !important; }
+html body .app .dayModeMeta, html body .app .dayModeStatus { color: var(--arima-muted) !important; font-size: 11px !important; font-weight: 450 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .app #dayModeHabits.battle { padding: 16px !important; }
+html body .app #dayModeHabits .battleHead { min-height: unset !important; gap: 14px !important; padding: 4px 2px 14px !important; border-bottom: 1px solid var(--arima-stroke) !important; background: transparent !important; }
+html body .app #dayModeHabits .battleKicker { color: var(--arima-soft) !important; font-size: 10px !important; font-weight: 600 !important; letter-spacing: .12em !important; }
+html body .app #dayModeHabits .battleTitle { max-width: none !important; color: var(--arima-copy) !important; font-size: 16px !important; font-weight: 650 !important; letter-spacing: -.02em !important; line-height: 1.3 !important; text-transform: none !important; }
+html body .app #dayModeHabits .battleGoal { color: var(--arima-muted) !important; font-size: 12px !important; line-height: 1.4 !important; text-transform: none !important; }
+html body .app #dayModeHabits .battleGoal b { color: var(--acc-l,#a9bafa) !important; font-size: 12px !important; font-weight: 650 !important; }
+html body .app #dayModeHabits .battleSummary, html body .app #dayModeHabits .battleLadder { color: var(--arima-muted) !important; font-size: 11px !important; font-weight: 450 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .app #dayModeHabits .battleList { display: grid !important; gap: 8px !important; margin-top: 12px !important; }
+html body .app #dayModeHabits .battleRow { min-width: 0 !important; min-height: 64px !important; height: auto !important; max-height: none !important; padding: 10px 12px !important; border: 1px solid var(--arima-stroke) !important; border-left: 2px solid rgba(var(--acc-rgb,130,153,225),.65) !important; border-radius: 13px !important; background: rgba(23,26,25,.98) !important; box-shadow: none !important; transition: background-color .12s var(--arima-fast), border-color .12s var(--arima-fast), transform .12s var(--arima-fast) !important; }
+html body .app #dayModeHabits .battleRow:hover { border-color: var(--arima-stroke-strong) !important; background: rgba(29,32,31,.99) !important; transform: translateY(-1px) !important; }
+html body .app #dayModeHabits .battleRow.slipped, html body .app #dayModeHabits .battleRow.slip { border-left-color: #d77778 !important; background: rgba(36,23,24,.98) !important; }
+html body .app #dayModeHabits .battleRow.inactive { border-left-color: rgba(255,255,255,.22) !important; background: rgba(20,22,22,.92) !important; }
+html body .app #dayModeHabits .battleAvatar { width: 38px !important; height: 38px !important; min-width: 38px !important; max-width: 38px !important; border: 1px solid var(--arima-stroke-strong) !important; border-radius: 50% !important; object-fit: cover !important; object-position: center !important; box-shadow: none !important; }
+html body .app #dayModeHabits .battleName { color: var(--arima-copy) !important; font-size: 13px !important; font-weight: 620 !important; letter-spacing: -.01em !important; text-transform: none !important; }
+html body .app #dayModeHabits .battleGoalText { color: var(--arima-muted) !important; font-size: 11px !important; font-weight: 450 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .app #dayModeHabits .battleStreak { color: var(--acc-l,#a9bafa) !important; font-size: 12px !important; font-weight: 700 !important; font-variant-numeric: tabular-nums !important; }
+html body .app #dayModeHabits .battleCount, html body .app #dayModeHabits .battleInfo { color: var(--arima-muted) !important; font-size: 10px !important; font-variant-numeric: tabular-nums !important; }
+html body .app #dayModeHabits .battleTaskCheck { width: 20px !important; height: 20px !important; min-width: 20px !important; min-height: 20px !important; border-radius: 50% !important; border-color: rgba(224,227,220,.46) !important; background: transparent !important; color: var(--arima-copy) !important; }
+html body .app #dayModeHabits .battleTaskCheck.slipped { border-color: #d77778 !important; color: #efa1a1 !important; }
+html body .app #dayModeHabits .battleProgress { height: 4px !important; border-radius: 99px !important; background: rgba(255,255,255,.1) !important; }
+html body .app #dayModeHabits .battleProgress i { border-radius: inherit !important; background: linear-gradient(90deg,var(--acc,#718bd2),var(--acc-l,#a9bafa)) !important; box-shadow: none !important; transition: width .18s linear !important; }
+html body .app #dayModeHabits .battleRow.slipped .battleProgress i, html body .app #dayModeHabits .battleRow.slip .battleProgress i { background: linear-gradient(90deg,#a84b52,#e18488) !important; }
+
+html body .app .rankHero, html body .app .rankHeroFinal { overflow: hidden !important; border: 1px solid var(--arima-stroke) !important; border-radius: 18px !important; background: rgba(17,19,20,.97) !important; box-shadow: 0 8px 26px rgba(0,0,0,.13) !important; }
+html body .app .rankHeroArt { background: #121414 !important; border-color: var(--arima-stroke) !important; }
+html body .app .rankHeroInfo { padding: clamp(18px,2.5vw,30px) !important; }
+html body .app .rankHeroName { color: var(--arima-copy) !important; font-size: clamp(19px,2.2vw,26px) !important; font-weight: 650 !important; letter-spacing: -.035em !important; text-transform: none !important; }
+html body .app .rankHeroStreak { border-color: var(--arima-stroke) !important; border-radius: 13px !important; background: rgba(255,255,255,.025) !important; }
+html body .app .rankCard { overflow: hidden !important; border: 1px solid var(--arima-stroke) !important; border-radius: 16px !important; background: rgba(17,19,20,.97) !important; box-shadow: 0 5px 18px rgba(0,0,0,.12) !important; transition: border-color .14s var(--arima-fast), transform .14s var(--arima-fast), box-shadow .14s var(--arima-fast) !important; }
+html body .app .rankCard:hover { border-color: var(--arima-stroke-strong) !important; box-shadow: 0 9px 24px rgba(0,0,0,.18) !important; transform: translateY(-2px) !important; }
+html body .app .rankCardImage { background: #121414 !important; }
+html body .app .rankCardImage img { filter: grayscale(.28) contrast(1.04) brightness(.88) !important; }
+html body .app .rankCardBody { padding: 15px !important; }
+html body .app .rankCardName { color: var(--arima-copy) !important; font-size: 14px !important; font-weight: 650 !important; letter-spacing: -.01em !important; text-transform: none !important; }
+html body .app .rankArcFrame { margin: 0 0 12px !important; padding: 14px !important; border-width: 2px !important; border-color: rgba(var(--acc-rgb,130,153,225),.5) !important; border-radius: 18px !important; background: rgba(13,15,15,.94) !important; box-shadow: none !important; }
+html body .app .rankArcFrameHead { margin-bottom: 12px !important; padding-bottom: 10px !important; border-bottom-color: var(--arima-stroke) !important; }
+html body .app .rankArcFrameMeta>b { font-size: 13px !important; font-weight: 680 !important; letter-spacing: .08em !important; }
+html body .app .rankArcCards { gap: 12px !important; }
+
+html body .app .settingsGroups { display: grid !important; gap: 12px !important; }
+html body .app .settingsGroup { overflow: hidden !important; border: 1px solid var(--arima-stroke) !important; border-radius: 16px !important; background: rgba(16,18,19,.94) !important; box-shadow: 0 4px 18px rgba(0,0,0,.1) !important; }
+html body .app .settingsGroup>summary { min-height: 62px !important; gap: 12px !important; padding: 12px 16px !important; border-bottom: 1px solid transparent !important; background: rgba(255,255,255,.018) !important; color: var(--arima-copy) !important; }
+html body .app .settingsGroup[open]>summary { border-bottom-color: var(--arima-stroke) !important; background: rgba(255,255,255,.03) !important; }
+html body .app .settingsGroup>summary:hover { background: rgba(255,255,255,.045) !important; }
+html body .app .settingsGroupIcon { width: 32px !important; height: 32px !important; display: grid !important; place-items: center !important; border: 1px solid var(--arima-stroke) !important; border-radius: 10px !important; background: rgba(var(--acc-rgb,130,153,225),.07) !important; color: var(--acc-l,#a9bafa) !important; font-size: 14px !important; }
+html body .app .settingsGroupTitle b { color: var(--arima-copy) !important; font-size: 13px !important; font-weight: 650 !important; letter-spacing: -.01em !important; text-transform: none !important; }
+html body .app .settingsGroupTitle span { margin-top: 3px !important; color: var(--arima-muted) !important; font-size: 11px !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .app .settingsGroupArrow { color: var(--arima-soft) !important; font-size: 17px !important; transition: transform .14s var(--arima-fast) !important; }
+html body .app .settingsGroup[open] .settingsGroupArrow { transform: rotate(90deg) !important; }
+html body .app .settingsGroupGrid { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important; align-items: start !important; gap: 12px !important; padding: 14px !important; }
+html body .app .settingsCard { min-width: 0 !important; overflow: hidden !important; border: 1px solid var(--arima-stroke) !important; border-radius: 14px !important; background: rgba(21,23,24,.97) !important; box-shadow: none !important; }
+html body .app .settingsCard.wide { grid-column: 1/-1 !important; }
+html body .app .settingsHead { min-height: 46px !important; padding: 13px 15px !important; border-bottom: 1px solid var(--arima-stroke) !important; color: var(--arima-copy) !important; font-size: 12px !important; font-weight: 650 !important; letter-spacing: .015em !important; text-transform: none !important; }
+html body .app .settingsBody { padding: 15px !important; }
+html body .app .settingsNote, html body .app .settingsHint { color: var(--arima-muted) !important; font-size: 12px !important; font-weight: 400 !important; letter-spacing: 0 !important; line-height: 1.6 !important; text-transform: none !important; }
+html body .app .field { gap: 7px !important; margin-bottom: 14px !important; }
+html body .app .field>label, html body .app .toggleText>b { color: #d8d8d1 !important; font-size: 11px !important; font-weight: 600 !important; letter-spacing: .01em !important; text-transform: none !important; }
+html body .app .field input, html body .app .field select, html body .app .field textarea, html body .app .settingsBody input:not([type=checkbox]):not([type=range]):not([type=file]), html body .app .settingsBody select, html body .app .settingsBody textarea {
+  min-height: 42px !important; border: 1px solid var(--arima-stroke-strong) !important; border-radius: 10px !important;
+  background: rgba(7,8,8,.74) !important; color: var(--arima-copy) !important; font-size: 13px !important;
+  font-weight: 450 !important; letter-spacing: 0 !important; text-transform: none !important; box-shadow: none !important;
+  transition: border-color .12s var(--arima-fast), background-color .12s var(--arima-fast) !important;
+}
+html body .app .field textarea, html body .app .settingsBody textarea { min-height: 100px !important; padding: 12px !important; line-height: 1.5 !important; }
+html body .app .field input:focus, html body .app .field select:focus, html body .app .field textarea:focus, html body .app .settingsBody input:focus, html body .app .settingsBody select:focus, html body .app .settingsBody textarea:focus { border-color: rgba(var(--acc-rgb,130,153,225),.7) !important; background: rgba(9,10,10,.95) !important; outline: 0 !important; }
+html body .app .toggleRow { min-height: 58px !important; padding: 10px 0 !important; border-bottom: 1px solid var(--arima-stroke) !important; }
+html body .app .toggleText span { color: var(--arima-muted) !important; font-size: 11px !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .app .primaryBtn, html body .app .secondaryBtn, html body .app .dangerBtn, html body .app .iconBtn, html body .app .rankRewardsBtn, html body .app .taskBrowserBack, html body .app .taskBrowserActions button {
+  border-radius: 10px !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; box-shadow: none !important;
+  transition: background-color .12s var(--arima-fast), border-color .12s var(--arima-fast), color .12s var(--arima-fast), transform .12s var(--arima-fast) !important;
+}
+html body .app .primaryBtn { min-height: 42px !important; padding-inline: 16px !important; border: 1px solid rgba(var(--acc-rgb,130,153,225),.38) !important; background: rgba(var(--acc-rgb,130,153,225),.2) !important; color: #f1f0eb !important; }
+html body .app .primaryBtn:hover { border-color: rgba(var(--acc-rgb,130,153,225),.62) !important; background: rgba(var(--acc-rgb,130,153,225),.29) !important; transform: translateY(-1px) !important; }
+html body .app .secondaryBtn { min-height: 40px !important; padding-inline: 14px !important; border: 1px solid var(--arima-stroke-strong) !important; background: rgba(255,255,255,.035) !important; color: #d4d5cf !important; }
+html body .app .secondaryBtn:hover { background: rgba(255,255,255,.075) !important; color: #fff !important; }
+html body .app .dangerBtn { min-height: 40px !important; border-color: rgba(221,105,105,.28) !important; background: rgba(221,105,105,.07) !important; color: #e3a1a1 !important; }
+html body .app button:focus-visible, html body .app [role=button]:focus-visible, html body .app input:focus-visible, html body .app select:focus-visible, html body .app textarea:focus-visible { outline: 2px solid var(--acc-l,#a9bafa) !important; outline-offset: 2px !important; }
+html body .app .modalLayer { background: rgba(4,5,6,.76) !important; backdrop-filter: blur(9px) !important; -webkit-backdrop-filter: blur(9px) !important; }
+html body .app .modal { max-height: min(86vh,760px) !important; border: 1px solid var(--arima-stroke-strong) !important; border-radius: 19px !important; background: rgba(18,20,21,.985) !important; box-shadow: 0 22px 70px rgba(0,0,0,.42) !important; animation-duration: 140ms !important; }
+html body .app .modalHead { min-height: 56px !important; padding: 0 20px !important; border-bottom: 1px solid var(--arima-stroke) !important; color: var(--arima-copy) !important; font-size: 14px !important; font-weight: 650 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .app .modalBody { padding: 20px !important; }
+html body .app .modalClose { width: 34px !important; height: 34px !important; border: 1px solid var(--arima-stroke) !important; border-radius: 10px !important; background: rgba(255,255,255,.035) !important; color: #b9bbb6 !important; }
+html body .app .toast { border: 1px solid var(--arima-stroke-strong) !important; border-radius: 12px !important; background: rgba(23,25,26,.98) !important; box-shadow: 0 12px 32px rgba(0,0,0,.28) !important; color: var(--arima-copy) !important; }
+html body .app .styleOption { overflow: hidden !important; border: 1px solid var(--arima-stroke) !important; border-radius: 14px !important; background: rgba(17,19,20,.96) !important; }
+html body .app .styleOption:hover, html body .app .styleOption.active { border-color: rgba(var(--acc-rgb,130,153,225),.46) !important; background: rgba(var(--acc-rgb,130,153,225),.08) !important; }
+html body .app .styleOptionMeta b { color: var(--arima-copy) !important; font-size: 13px !important; font-weight: 650 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .app .styleOptionMeta span { color: var(--arima-muted) !important; font-size: 11px !important; font-weight: 400 !important; line-height: 1.5 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .app .bgPreview { border: 1px solid var(--arima-stroke-strong) !important; border-radius: 12px !important; background-color: #080909 !important; }
+html body .app .rankIncomeHost .settingsCard, html body .app .rankIncomeHost .rankIncomeCard, html body .app .rankPurposeCard { border-color: var(--arima-stroke) !important; border-radius: 15px !important; background: rgba(17,19,20,.97) !important; box-shadow: none !important; }
+html body .app .rankPurposeCard summary { min-height: 48px !important; padding: 12px 15px !important; color: var(--arima-copy) !important; font-size: 11px !important; letter-spacing: .04em !important; }
+html body .app .rankPurposeGrid { gap: 10px !important; padding: 12px !important; }
+html body .app .rankPurposeItem { min-height: 92px !important; padding: 13px !important; border: 1px solid var(--arima-stroke) !important; border-radius: 12px !important; background: rgba(255,255,255,.025) !important; }
+html body .app .rankPurposeItem em { color: var(--acc-l,#a9bafa) !important; font-size: 9px !important; font-style: normal !important; font-weight: 650 !important; letter-spacing: .08em !important; }
+html body .app .rankPurposeItem strong { margin-top: 8px !important; color: var(--arima-copy) !important; font-size: 13px !important; font-weight: 550 !important; line-height: 1.5 !important; text-transform: none !important; }
+
+/* The existing mobile drawer is retained, with a calmer surface. */
+html body .app #arima-mobile-menu .arimaMenuBackdrop { background: rgba(4,5,6,.62) !important; backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; }
+html body .app #arima-mobile-menu .arimaMenuPanel { border: 1px solid var(--arima-stroke-strong) !important; border-radius: 20px !important; background: rgba(16,18,19,.98) !important; box-shadow: 0 18px 52px rgba(0,0,0,.32) !important; }
+html body .app #arima-mobile-menu .arimaMenuItem { min-height: 48px !important; border: 1px solid transparent !important; border-radius: 12px !important; background: transparent !important; color: #c4c6c1 !important; font-size: 13px !important; font-weight: 550 !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .app #arima-mobile-menu .arimaMenuItem:hover, html body .app #arima-mobile-menu .arimaMenuItem.active { border-color: var(--arima-stroke) !important; background: rgba(255,255,255,.055) !important; color: #fff !important; }
+html body .app.total-black .rankArcFrame { background: #080808 !important; }
+html body .app.total-black #taskContent .task { border-color: #242424 !important; background: #101010 !important; }
+
+@media (max-width: 1100px) {
+  html body .app .rankGrid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+@media (max-width: 820px) {
+  :root { --rail: 0px; --top: 56px; }
+  html body .app { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: var(--top) minmax(0,1fr) !important; }
+  html body .app .topbar { grid-column: 1 !important; grid-row: 1 !important; min-height: var(--top) !important; padding-left: 9px !important; }
+  html body .app .brand { padding: 0 6px !important; }
+  html body .app .brand strong { font-size: 13px !important; }
+  html body .app .brand span { display: none !important; }
+  html body .app .topActions { margin-left: auto !important; padding-right: 10px !important; }
+  html body .app .rail { display: none !important; }
+  html body .app .main { grid-column: 1 !important; grid-row: 2 !important; min-height: 0 !important; padding: 16px 14px calc(96px + env(safe-area-inset-bottom)) !important; }
+  html body .app .view { padding-bottom: 8px !important; }
+  html body .app .pageHead { align-items: flex-start !important; gap: 12px !important; margin-bottom: 16px !important; padding-bottom: 13px !important; }
+  html body .app .pageTitle { font-size: 27px !important; }
+  html body .app .pageSub { font-size: 12px !important; }
+  html body .app .sideDayPicker { gap: 10px !important; margin-bottom: 14px !important; }
+  html body .app .sideDayNav { grid-template-columns: 34px minmax(0,1fr) 34px !important; gap: 6px !important; }
+  html body .app .sideDayArrow { width: 34px !important; height: 36px !important; min-height: 36px !important; border-radius: 10px !important; }
+  html body .app .sideDayLabel { font-size: 20px !important; }
+  html body .app .sideDayDate { font-size: 11px !important; }
+  html body .app .taskAddCompact.dayAddTask { width: 44px !important; min-width: 44px !important; height: 42px !important; padding: 0 !important; border-radius: 12px !important; font-size: 0 !important; }
+  html body .app .taskAddCompact.dayAddTask>span:first-child { font-size: 20px !important; }
+  html body .app .taskAddCompact.dayAddTask>span:last-child { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; }
+  html body .app .campaignBar { margin-bottom: 13px !important; padding: 12px 13px !important; border-radius: 14px !important; }
+  html body .app .campaignTop { gap: 10px !important; }
+  html body .app .campaignTitle { max-width: 210px !important; font-size: 9px !important; }
+  html body .app .campaignCounter b { font-size: 17px !important; }
+  html body .app #taskContent .taskList, html body .app #taskContent .taskBrowserList { gap: 6px !important; }
+  html body .app #taskContent .task { grid-template-columns: 30px minmax(0,1fr) auto !important; min-height: 60px !important; gap: 0 9px !important; padding: 6px 12px 5px !important; border-radius: 13px !important; }
+  html body .app #taskContent .taskCheckWrap { width: 30px !important; }
+  html body .app #taskContent .taskCheck { width: 20px !important; height: 20px !important; min-width: 20px !important; min-height: 20px !important; }
+  html body .app #taskContent .taskTitle { font-size: 13px !important; }
+  html body .app #taskContent .taskSubCount { font-size: 9px !important; }
+  html body .app #taskContent .taskEditActions { gap: 3px !important; }
+  html body .app #taskContent .taskEditActions button { width: 28px !important; height: 28px !important; }
+  html body .app .taskQuickBar { right: 12px !important; bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
+  html body .app .taskTools { padding: 4px !important; border-radius: 13px !important; }
+  html body .app .taskToolsToggle { width: 42px !important; min-width: 42px !important; height: 42px !important; }
+  html body .app .dayModeStrip { gap: 10px !important; margin-top: 17px !important; }
+  html body .app #dayModeHabits.battle { padding: 12px !important; border-radius: 14px !important; }
+  html body .app #dayModeHabits .battleHead { padding-bottom: 11px !important; }
+  html body .app #dayModeHabits .battleTitle { font-size: 14px !important; }
+  html body .app #dayModeHabits .battleRow { min-height: 60px !important; padding: 8px 9px !important; border-radius: 11px !important; }
+  html body .app #dayModeHabits .battleAvatar { width: 32px !important; height: 32px !important; min-width: 32px !important; max-width: 32px !important; }
+  html body .app #dayModeHabits .battleName { font-size: 12px !important; }
+  html body .app #dayModeHabits .battleGoalText { font-size: 10px !important; }
+  html body .app .settingsGroupGrid { grid-template-columns: minmax(0,1fr) !important; gap: 9px !important; padding: 10px !important; }
+  html body .app .settingsCard.wide { grid-column: auto !important; }
+  html body .app .settingsGroup>summary { min-height: 58px !important; padding: 10px 12px !important; }
+  html body .app .settingsGroupTitle b { font-size: 12px !important; }
+  html body .app .settingsGroupTitle span { font-size: 10px !important; }
+  html body .app .settingsHead { min-height: 42px !important; padding: 11px 12px !important; }
+  html body .app .settingsBody { padding: 12px !important; }
+  html body .app .rankGrid { grid-template-columns: minmax(0,1fr) !important; gap: 12px !important; }
+  html body .app .rankHero { grid-template-columns: 1fr !important; }
+  html body .app .rankHeroArt { height: 170px !important; min-height: 170px !important; border-right: 0 !important; border-bottom: 1px solid var(--arima-stroke) !important; }
+  html body .app .rankHeroInfo { padding: 15px !important; }
+  html body .app .rankArcCards { grid-template-columns: minmax(0,1fr) !important; gap: 9px !important; }
+  html body .app .rankArcFrame { padding: 10px !important; border-radius: 14px !important; }
+  html body .app .rankCardImage { flex-basis: 132px !important; height: 132px !important; }
+  html body .app .rankPurposeGrid { grid-template-columns: minmax(0,1fr) !important; }
+  html body .app .rankPurposeItem { min-height: 74px !important; }
+  html body .app .modalLayer { align-items: flex-end !important; padding: 0 !important; }
+  html body .app .modal { width: 100% !important; max-width: none !important; max-height: 90dvh !important; margin: 0 !important; border-radius: 20px 20px 0 0 !important; }
+  html body .app .modalBody { padding: 16px !important; overflow: auto !important; }
+  html body .app #arima-mobile-menu .arimaMenuPanel { width: min(360px,calc(100vw - 28px)) !important; max-width: calc(100vw - 28px) !important; border-radius: 18px !important; }
+}
+@media(max-width:480px) {
+  html body .app .clockBox, html body .app .topActions .windowBtns { display: none !important; }
+  html body .app .sideDayPicker { gap: 8px !important; }
+  html body .app .sideDayNav { grid-template-columns: 32px minmax(0,1fr) 32px !important; gap: 4px !important; }
+  html body .app .sideDayArrow { width: 32px !important; height: 34px !important; min-height: 34px !important; }
+  html body .app .sideDayLabel { font-size: 18px !important; }
+  html body .app .taskAddCompact.dayAddTask { width: 40px !important; min-width: 40px !important; height: 40px !important; }
+  html body .app .campaignTitle { max-width: 170px !important; }
+  html body .app .taskBrowserTop { align-items: flex-start !important; gap: 10px !important; }
+  html body .app .taskBrowserActions .taskEditModeToggle b { display: none !important; }
+  html body .app .taskBrowserActions .taskEditModeToggle { width: 40px !important; min-width: 40px !important; padding: 0 !important; }
+  html body .app .settingsGroupTitle span { max-width: 64vw !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+}
+@media(prefers-reduced-motion:reduce) {
+  html body .app *, html body .app *::before, html body .app *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

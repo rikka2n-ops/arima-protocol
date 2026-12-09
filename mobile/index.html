@@ -1633,6 +1633,7 @@ body .app #dayModeHabits .battleDays{display:none!important}
 @media(max-width:820px){body .app .campaignBar{padding:7px 10px!important;margin-bottom:5px!important}body .app .campaignTitle{font-size:8px!important}body .app .campaignCounter b{font-size:12px!important}body .app #taskContent .taskList{gap:5px!important}body .app #dayModeHabits .battleRow{height:58px!important;min-height:58px!important;max-height:58px!important}}
 </style>
 <link rel="stylesheet" href="arima-fluid.css">
+<link rel="stylesheet" href="arima-premium.css">
 </head>
 <body>
 <div class="bootSequence" id="bootSequence" aria-hidden="true"><div class="bootCore"><div class="bootBrand">ARIMA // FIELD SYSTEM</div><div class="bootSub">OPERATIVE LINK · LOCAL SECURE CORE</div><div class="bootLine"><i></i></div><div class="bootStatus"><b>CORE ONLINE</b> · SYNCHRONIZING OPERATION DATA</div></div></div>
@@ -1657,14 +1658,7 @@ body .app #dayModeHabits .battleDays{display:none!important}
     </nav>
 
     <div class="railBottom">
-      <section class="sideDayPicker" aria-label="Выбор дня">
-        <div class="sideDayNav">
-          <button class="sideDayArrow" data-day-shift="-1" type="button" aria-label="Предыдущий день">‹</button>
-          <button class="sideDayLabel" id="sideDayLabel" data-day-today="1" type="button" title="Вернуться к сегодняшнему дню">СЕГОДНЯ</button>
-          <button class="sideDayArrow" data-day-shift="1" type="button" aria-label="Следующий день">›</button>
-        </div>
-        <div class="sideDayDate" id="sideDayDate">Сегодня</div>
-      </section>
+
       <button class="rankRailCard" id="rankRailCard" data-view="ranks">
         <div class="rankRailImage"><img id="rankRailAvatar" src="assets/rank-01.png" alt="Аватар звания" onerror="this.onerror=null;this.src='assets/arima-profile.png'"></div>
         <div class="rankRailMeta">
@@ -1680,10 +1674,19 @@ body .app #dayModeHabits .battleDays{display:none!important}
 
   <main class="main">
     <section class="view active" id="view-tasks"><section id="arima-motivation-home" class="arimaXpDashboard" hidden></section>
+      <section class="sideDayPicker" aria-label="Выбор дня">
+        <div class="sideDayNav">
+          <button class="sideDayArrow" data-day-shift="-1" type="button" aria-label="Предыдущий день">‹</button>
+          <button class="sideDayLabel" id="sideDayLabel" data-day-today="1" type="button" title="Вернуться к сегодняшнему дню">СЕГОДНЯ</button>
+          <button class="sideDayArrow" data-day-shift="1" type="button" aria-label="Следующий день">›</button>
+        </div>
+        <div class="sideDayDate" id="sideDayDate">Сегодня</div>
+        <button class="taskAddCompact dayAddTask" data-modal="task" type="button" title="Добавить дело" aria-label="Добавить дело"><span aria-hidden="true">＋</span><span>Добавить дело</span></button>
+      </section>
       <section class="campaignBar rehabBar" id="campaignBar" aria-label="Реабилитация">
         <div class="campaignMain"><div class="campaignTop"><div><div class="campaignTitle" id="campaignTitle">РЕАБИЛИТАЦИЯ - ВОССТАНОВЛЕНИЕ (ТОЧКА ВОЗРОЖДЕНИЯ)</div></div><div class="campaignCounter"><b id="campaignDaysLeft">0,00%</b><span id="campaignDayCounter">ДЕНЬ 0 / 350</span></div></div><div class="campaignTrack rehabTrack"><i id="campaignProgress" style="width:0%"></i></div></div>
       </section>
-      <div class="taskQuickBar"><div class="taskTools"><button class="taskToolsToggle" type="button" data-task-tools-toggle aria-expanded="false"><span>＋</span><b>Действия</b><i>⌃</i></button><div class="taskToolsPanel" hidden><button class="taskAddCompact" data-modal="task" type="button" title="Добавить дело" aria-label="Добавить дело">+</button><button class="taskEditModeToggle focusToggle" id="focusToggle" data-focus-toggle="1" type="button" aria-pressed="false"><span>◎</span><b>Фокус</b></button><button class="taskEditModeToggle" id="taskEditModeToggle" data-task-edit-mode="1" type="button" aria-pressed="false"><span>✎</span><b>Редактировать</b></button><button class="taskEditModeToggle bulkTaskMoveBtn" id="bulkTaskMoveBtn" type="button" hidden title="Перенести все подзадачи между блоками"><span>⇄</span><b>Дела между блоками</b></button></div></div></div>
+      <div class="taskQuickBar"><div class="taskTools"><button class="taskToolsToggle" type="button" data-task-tools-toggle aria-expanded="false"><span>＋</span><b>Действия</b><i>⌃</i></button><div class="taskToolsPanel" hidden><button class="taskEditModeToggle focusToggle" id="focusToggle" data-focus-toggle="1" type="button" aria-pressed="false"><span>◎</span><b>Фокус</b></button><button class="taskEditModeToggle" id="taskEditModeToggle" data-task-edit-mode="1" type="button" aria-pressed="false"><span>✎</span><b>Редактировать</b></button><button class="taskEditModeToggle bulkTaskMoveBtn" id="bulkTaskMoveBtn" type="button" hidden title="Перенести все подзадачи между блоками"><span>⇄</span><b>Дела между блоками</b></button></div></div></div>
       <div class="taskPanel"><div id="taskContent"></div></div>
       <section class="dayModeStrip" id="dayModeStrip" aria-label="Режим дня">
         <button class="dayModeCard massCard" id="dayModeMeals" data-day-mode="meals" type="button"><span><span class="dayModeKicker">Получение массы силы</span><b class="dayModeMain">Расписание питания</b><span class="dayModeMeta">Текущий приём пищи и режим набора</span></span><span class="dayModeStatus">Открыть</span></button>
