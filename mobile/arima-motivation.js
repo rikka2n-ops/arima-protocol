@@ -49,6 +49,7 @@
     const activeTimerKey = String(xp.activeTimerKey || '');
     return {
       mode: value.mode === 'xp' ? 'xp' : value.mode === 'clean' ? 'clean' : '',
+      choiceConfirmed: value.choiceConfirmed === true,
       timeline: (Array.isArray(value.timeline) ? value.timeline : []).filter((entry) => entry && ['clean', 'xp'].includes(entry.mode) && /^\d{4}-\d{2}-\d{2}$/.test(String(entry.fromDay || ''))).map((entry) => ({ mode: entry.mode, fromDay: String(entry.fromDay) })).sort((a, b) => a.fromDay.localeCompare(b.fromDay)),
       xp: {
         version: VERSION,
@@ -527,6 +528,7 @@
       }
       const toggle = widget.querySelector('[data-time-toggle]');
       if (toggle) { toggle.dataset.timeId = id; toggle.dataset.timeDay = taskDay; }
+      widget.dataset.timeRate = String(safeRate(task.xpPerHour ?? 60)); widget.dataset.timePlanned = String(safeMinutes(task.plannedMin)); widget.dataset.timeDone = task.done ? 'true' : 'false';
       row.classList.toggle('timeTrackable', !task.done);
       updateTimeWidget(widget, motivation, task);
     });
@@ -539,21 +541,19 @@
       if (!widget) { widget = makeTimeWidget('habit', id, day); row.append(widget); }
       const toggle = widget.querySelector('[data-time-toggle]');
       if (toggle) { toggle.dataset.timeId = id; toggle.dataset.timeDay = day; }
+      widget.dataset.timeRate = String(safeRate(habit.xpPerHour ?? 60)); widget.dataset.timePlanned = String(safeMinutes(habit.plannedMin)); widget.dataset.timeDone = 'false';
       updateTimeWidget(widget, motivation, habit);
     });
   }
 
   function refreshTimeWidgets() {
-    const state = read();
-    if (!state) return;
-    const motivation = normalize(state.v54?.motivation);
+    const snapshot = bridge()?.readTimerSnapshot?.();
+    const motivation = snapshot ? { mode: snapshot.mode, xp: { actions: snapshot.actions || {}, sessions: snapshot.sessions || {}, activeTimerKey: snapshot.activeTimerKey || '' } } : normalize(read()?.v54?.motivation);
     if (motivation.mode !== 'xp') return;
     document.querySelectorAll('.arimaTimeWidget').forEach((widget) => {
       const button = widget.querySelector('[data-time-toggle]');
       if (!button) return;
-      const kind = button.dataset.timeKind, day = dateOnly(button.dataset.timeDay), id = String(button.dataset.timeId || '');
-      const item = kind === 'habit' ? state.habits?.find((habit) => String(habit.id) === id) : locateTask(state, day, id)?.node;
-      if (item) updateTimeWidget(widget, motivation, item);
+      updateTimeWidget(widget, motivation, { done: widget.dataset.timeDone === 'true', xpPerHour: Number(widget.dataset.timeRate || 60), plannedMin: Number(widget.dataset.timePlanned || 0) });
     });
     const active = motivation.xp.sessions[motivation.xp.activeTimerKey];
     const status = active ? `${active.title || 'Дело'} · ${formatElapsed(sessionTotals(active).seconds)} · ${fmt(safeRate(active.ratePerHour))} XP/ч` : 'Нет активного таймера';
@@ -698,6 +698,7 @@
       if (old === 'xp' && mode !== 'xp') pauseActiveTimer(motivation.xp, Date.now());
       if (mode === 'xp') sealCompletedActions(read(), motivation, today());
       motivation.mode = mode;
+      motivation.choiceConfirmed = true;
       const day = today(), last = motivation.timeline[motivation.timeline.length - 1];
       if (last?.fromDay === day) last.mode = mode;
       else motivation.timeline.push({ mode, fromDay: day });
@@ -724,7 +725,7 @@
     const owner = String(window.__arimaUserId || '');
     const ready = document.body.classList.contains('arima-auth-ready') && owner;
     const data = model();
-    if (!ready || !data || data.value.mode) { hideChooser(); return; }
+    if (!ready || !data || data.value.choiceConfirmed) { hideChooser(); return; }
     let layer = $('arimaMotivationChooser');
     if (!layer) {
       layer = document.createElement('div');
@@ -734,8 +735,11 @@
       document.body.appendChild(layer);
     }
     layer.hidden = false;
+    if (layer.dataset.owner !== owner) pendingMode = data.value.mode || '';
     layer.dataset.owner = owner;
-    pendingMode = '';
+    layer.querySelectorAll('[data-pick-mode]').forEach((item) => item.classList.toggle('selected', item.dataset.pickMode === pendingMode));
+    const confirmButton = layer.querySelector('[data-pick-confirm]');
+    if (confirmButton) confirmButton.disabled = !pendingMode;
   }
   function hideChooser() { const layer = $('arimaMotivationChooser'); if (layer) layer.hidden = true; pendingMode = ''; }
 
@@ -823,13 +827,13 @@
       repaint(); ensureChooser();
     });
     window.addEventListener('arima:state-saved', repaint);
-    window.arimaMotivation = { mode: () => normalize(read()?.v54?.motivation).mode, taskTransition, reconcileTaskUndo, toggleTimer };
+    window.arimaMotivation = { mode: () => bridge()?.motivationMode?.() ?? normalize(read()?.v54?.motivation).mode, taskTransition, reconcileTaskUndo, toggleTimer };
     setInterval(refreshTimeWidgets, 1000);
     let last = '';
     setInterval(() => {
       const owner = String(window.__arimaUserId || '');
       const auth = document.body.classList.contains('arima-auth-ready');
-      const mode = normalize(read()?.v54?.motivation).mode;
+      const mode = bridge()?.motivationMode?.() ?? normalize(read()?.v54?.motivation).mode;
       const key = `${owner}:${auth}:${mode}`;
       if (key !== last) { last = key; if (owner !== lastOwner) lastOwner = owner; repaint(); ensureChooser(); }
     }, 350);
