@@ -1,10 +1,10 @@
 (() => {
   'use strict';
 
-  const VERSION = 1;
+  const VERSION = 2;
   const DEFAULTS = {
-    habits: { easy: 2, normal: 4, hard: 6, extreme: 8 },
-    tasks: { small: 2, normal: 5, hard: 10, major: 20 },
+    habits: { easy: 30, normal: 60, hard: 90, extreme: 120 },
+    tasks: { small: 30, normal: 60, hard: 90, major: 120 },
   };
   const $ = (id) => document.getElementById(id);
   const bridge = () => window.arimaCloudBridge?.product;
@@ -31,8 +31,22 @@
     const value = raw && typeof raw === 'object' ? raw : {};
     const xp = value.xp && typeof value.xp === 'object' ? value.xp : {};
     const defaults = xp.defaults && typeof xp.defaults === 'object' ? xp.defaults : {};
+    const legacyDefaults = { habits: { easy: 2, normal: 4, hard: 6, extreme: 8 }, tasks: { small: 2, normal: 5, hard: 10, major: 20 } };
+    const rateDefaults = Object.fromEntries(Object.keys(DEFAULTS).map((kind) => [kind, Object.fromEntries(Object.keys(DEFAULTS[kind]).map((key) => {
+      const saved = defaults[kind]?.[key], migrated = Number(xp.version || 0) < VERSION && Number(saved) === legacyDefaults[kind][key] ? DEFAULTS[kind][key] : saved;
+      return [key, Math.max(0, Math.min(100000, Math.floor(Number(migrated ?? DEFAULTS[kind][key]) || 0)))];
+    }))]));
     const actions = xp.actions && typeof xp.actions === 'object' ? xp.actions : {};
     const history = Array.isArray(xp.history) ? xp.history.filter((item) => item && typeof item === 'object') : [];
+    const rawSessions = xp.sessions && typeof xp.sessions === 'object' && !Array.isArray(xp.sessions) ? xp.sessions : {};
+    const sessions = Object.fromEntries(Object.entries(rawSessions).map(([key, session]) => [String(key), {
+      kind: session?.kind === 'habit' ? 'habit' : 'task', day: dateOnly(session?.day), refId: String(session?.refId || ''), title: String(session?.title || ''),
+      elapsedSec: Math.max(0, Number(session?.elapsedSec) || 0), earnedRaw: Math.max(0, Number(session?.earnedRaw) || 0),
+      ratePerHour: safeRate(session?.ratePerHour), plannedMin: safeMinutes(session?.plannedMin), running: !!session?.running,
+      startedAt: Math.max(0, Number(session?.startedAt) || 0), status: session?.status === 'done' ? 'done' : 'pending', completedAt: Math.max(0, Number(session?.completedAt) || 0),
+      segments: Array.isArray(session?.segments) ? session.segments.filter((segment) => segment && Number(segment.to) >= Number(segment.from)).map((segment) => ({ from: Math.max(0, Number(segment.from) || 0), to: Math.max(0, Number(segment.to) || 0), ratePerHour: safeRate(segment.ratePerHour) })) : [],
+    }]));
+    const activeTimerKey = String(xp.activeTimerKey || '');
     return {
       mode: value.mode === 'xp' ? 'xp' : value.mode === 'clean' ? 'clean' : '',
       timeline: (Array.isArray(value.timeline) ? value.timeline : []).filter((entry) => entry && ['clean', 'xp'].includes(entry.mode) && /^\d{4}-\d{2}-\d{2}$/.test(String(entry.fromDay || ''))).map((entry) => ({ mode: entry.mode, fromDay: String(entry.fromDay) })).sort((a, b) => a.fromDay.localeCompare(b.fromDay)),
@@ -41,9 +55,11 @@
         total: Math.max(0, clampXp(xp.total)),
         history,
         actions,
+        sessions,
+        activeTimerKey: sessions[activeTimerKey]?.running ? activeTimerKey : '',
         defaults: {
-          habits: Object.fromEntries(Object.keys(DEFAULTS.habits).map((key) => [key, Math.max(0, Math.min(100000, Math.floor(Number(defaults.habits?.[key] ?? DEFAULTS.habits[key]) || 0)))])),
-          tasks: Object.fromEntries(Object.keys(DEFAULTS.tasks).map((key) => [key, Math.max(0, Math.min(100000, Math.floor(Number(defaults.tasks?.[key] ?? DEFAULTS.tasks[key]) || 0)))])),
+          habits: rateDefaults.habits,
+          tasks: rateDefaults.tasks,
         },
       },
     };
@@ -69,6 +85,10 @@
   const pct = (value, limit) => limit > 0 ? Math.max(0, Math.min(100, value / limit * 100)) : 100;
   const dateOnly = (value) => String(value || '').slice(0, 10);
   const sumHistory = (history, predicate) => history.reduce((sum, row) => sum + (predicate(row) ? clampXp(row.delta) : 0), 0);
+  const timerKey = (kind, day, id) => `${kind}:${dateOnly(day)}:${String(id)}`;
+  const localDay = (timestamp) => { const date = new Date(timestamp); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; };
+  const safeRate = (value) => Math.max(0, Math.min(100000, Math.floor(Number(value) || 0)));
+  const safeMinutes = (value) => Math.max(0, Math.min(1000000, Math.floor(Number(value) || 0)));
   const modeForDay = (motivation, day) => {
     let mode = 'clean';
     (motivation.timeline || []).forEach((entry) => { if (entry.fromDay <= day) mode = entry.mode; });
@@ -106,6 +126,160 @@
     return null;
   }
 
+  function sessionFor(xp, kind, day, id) {
+    return xp.sessions?.[timerKey(kind, day, id)] || null;
+  }
+
+  function sessionTotals(session, now = Date.now()) {
+    if (!session) return { seconds: 0, rawXp: 0 };
+    const runningSeconds = session.running ? Math.max(0, now - Number(session.startedAt || now)) / 1000 : 0;
+    return {
+      seconds: Math.max(0, Number(session.elapsedSec) || 0) + runningSeconds,
+      rawXp: Math.max(0, Number(session.earnedRaw) || 0) + runningSeconds * safeRate(session.ratePerHour) / 3600,
+    };
+  }
+
+  function addSessionSegment(session, now = Date.now()) {
+    if (!session?.running) return;
+    const from = Math.max(0, Number(session.startedAt) || now), to = Math.max(from, now);
+    const seconds = (to - from) / 1000;
+    if (seconds > 0) {
+      session.elapsedSec = Math.max(0, Number(session.elapsedSec) || 0) + seconds;
+      session.earnedRaw = Math.max(0, Number(session.earnedRaw) || 0) + seconds * safeRate(session.ratePerHour) / 3600;
+      session.segments = Array.isArray(session.segments) ? session.segments : [];
+      session.segments.push({ from, to, ratePerHour: safeRate(session.ratePerHour) });
+    }
+    session.running = false;
+    session.startedAt = 0;
+  }
+
+  function secondsByDayForSession(session, now = Date.now()) {
+    const segments = Array.isArray(session?.segments) ? session.segments.slice() : [];
+    if (session?.running && Number(session.startedAt) > 0) segments.push({ from: Number(session.startedAt), to: now });
+    const totals = {};
+    segments.forEach((segment) => {
+      let cursor = Math.max(0, Number(segment.from) || 0), end = Math.max(cursor, Number(segment.to) || cursor);
+      while (cursor < end) {
+        const day = localDay(cursor), date = new Date(cursor);
+        const midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
+        const boundary = Math.min(end, midnight > cursor ? midnight : end);
+        totals[day] = (totals[day] || 0) + (boundary - cursor) / 1000;
+        cursor = boundary;
+      }
+    });
+    return totals;
+  }
+
+  function pauseActiveTimer(xp, now = Date.now()) {
+    const key = String(xp.activeTimerKey || ''), session = xp.sessions?.[key];
+    if (session?.running) addSessionSegment(session, now);
+    xp.activeTimerKey = '';
+    return session || null;
+  }
+
+  function finishSessionDraft(xp, kind, day, id) {
+    const key = timerKey(kind, day, id), session = xp.sessions?.[key];
+    if (!session) return null;
+    if (session.running) {
+      addSessionSegment(session, Date.now());
+      if (xp.activeTimerKey === key) xp.activeTimerKey = '';
+    }
+    const totals = sessionTotals(session), result = {
+      seconds: totals.seconds,
+      xp: clampXp(Math.round(totals.rawXp)),
+      xpPerHour: totals.seconds > 0 ? totals.rawXp * 3600 / totals.seconds : safeRate(session.ratePerHour),
+      plannedMin: safeMinutes(session.plannedMin),
+      timeByDay: secondsByDayForSession(session),
+    };
+    session.status = 'done';
+    session.completedAt = Date.now();
+    return result;
+  }
+
+  function attachTimeDetails(row, details) {
+    if (!row || !details) return;
+    row.activeSec = Math.max(0, Number(details.seconds) || 0);
+    row.timeByDay = details.timeByDay || {};
+    row.xpPerHour = safeRate(details.xpPerHour);
+    row.plannedMin = safeMinutes(details.plannedMin);
+  }
+
+  function formatElapsed(seconds) {
+    const total = Math.max(0, Math.floor(Number(seconds) || 0)), hours = Math.floor(total / 3600), minutes = Math.floor((total % 3600) / 60), secs = total % 60;
+    return hours ? `${hours}:${String(minutes).padStart(2, '0')}` : `${minutes}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function timerNotice(message) {
+    const notify = bridge()?.invoke?.('notify');
+    if (typeof notify === 'function') notify(message);
+    else bridge()?.purposePanelNotify?.(message);
+  }
+
+  function toggleTimer(button) {
+    const kind = button.dataset.timeKind === 'habit' ? 'habit' : 'task';
+    const day = dateOnly(button.dataset.timeDay || today()), id = String(button.dataset.timeId || ''), state = read();
+    if (!id || !state) return;
+    const motivation = normalize(state.v54?.motivation);
+    if (motivation.mode !== 'xp' || modeForDay(motivation, day) !== 'xp' || day > today()) {
+      timerNotice('Таймер XP доступен только для текущих и прошедших дней режима XP');
+      return;
+    }
+    let item = null;
+    if (kind === 'habit') {
+      item = state.habits?.find((habit) => String(habit.id) === id);
+      if (!item) return;
+      if (item.slipDays?.includes(day)) { timerNotice('За день со срывом XP за привычку не начисляется'); return; }
+      if (motivation.xp.actions[`habit:${day}:${id}`]?.state === 'active') { timerNotice('Сначала отмени выполнение привычки, затем запусти таймер'); return; }
+      if (Number(item.activationAt || 0) > new Date(`${day}T23:59:59.999`).getTime()) { timerNotice('Эта привычка ещё не активна'); return; }
+    } else {
+      item = locateTask(state, day, id)?.node;
+      if (!item) return;
+      if (item.done) { timerNotice('Сначала верни дело в активный список, затем запусти таймер'); return; }
+    }
+    const key = timerKey(kind, day, id), now = Date.now();
+    let pausedTitle = '', action = 'started';
+    mutate((next) => {
+      const xp = next.xp; xp.sessions = xp.sessions && typeof xp.sessions === 'object' ? xp.sessions : {};
+      if (xp.activeTimerKey && xp.activeTimerKey !== key) {
+        const old = pauseActiveTimer(xp, now);
+        if (old) pausedTitle = old.title || 'другое дело';
+      }
+      let session = xp.sessions[key];
+      if (session?.running) {
+        addSessionSegment(session, now); xp.activeTimerKey = ''; action = 'paused';
+      } else {
+        if (!session || session.status === 'done') {
+          session = xp.sessions[key] = { kind, day, refId: id, title: item.title || (kind === 'habit' ? 'Привычка' : 'Дело'), elapsedSec: 0, earnedRaw: 0, ratePerHour: 0, plannedMin: 0, segments: [], running: false, startedAt: 0, status: 'pending', completedAt: 0 };
+        }
+        session.kind = kind; session.day = day; session.refId = id; session.title = item.title || session.title;
+        session.ratePerHour = safeRate(item.xpPerHour ?? 60); session.plannedMin = safeMinutes(item.plannedMin);
+        session.startedAt = now; session.running = true; session.status = 'pending'; xp.activeTimerKey = key;
+      }
+    }, false);
+    repaint();
+    if (pausedTitle) timerNotice(`Предыдущий таймер поставлен на паузу · ${pausedTitle}`);
+    else if (action === 'paused') timerNotice('Таймер на паузе · время сохранено');
+    else timerNotice(`Таймер запущен · ${safeRate(item.xpPerHour ?? 60)} XP/ч`);
+  }
+
+  function pauseCurrentTimer() {
+    let title = '';
+    mutate((motivation) => { const session = pauseActiveTimer(motivation.xp, Date.now()); title = session?.title || ''; }, false);
+    repaint();
+    timerNotice(title ? `Таймер на паузе · ${title}` : 'Активного таймера нет');
+  }
+
+  function taskIndexForDay(state, day) {
+    const index = new Map(), store = state?.tasksByDay?.[dateOnly(day)] || {};
+    const visit = (task) => {
+      if (!task || typeof task !== 'object') return;
+      index.set(String(task.id), task);
+      (Array.isArray(task.children) ? task.children : []).forEach(visit);
+    };
+    Object.values(store).filter(Array.isArray).forEach((tasks) => tasks.forEach(visit));
+    return index;
+  }
+
   function locateTask(state, day, id) {
     const store = state?.tasksByDay?.[day];
     if (!store || typeof store !== 'object') return null;
@@ -136,13 +310,16 @@
       if (nodeChanged && !nodeIsDone) addIds(clicked);
       if (!candidates.some((id) => before.value.xp.actions[`task:${id}`]?.state === 'active')) return;
     }
-    let rankNotice = null;
+    let rankNotice = null, earned = 0, completedSeconds = 0, timedActions = 0;
     const oldRank = rankAt(before.state, before.xp.total).current;
     let projectedTotal = before.xp.total;
     mutate((motivation) => {
       if (rootChanged && (allowCredit || !rootIsDone)) {
         const key = `task:${String(rootId)}`;
-        const row = pushLedger(motivation, key, 'task', cleanDay, rootId, rootAmount, root.title || 'Дело', rootIsDone ? 'complete' : 'undo');
+        const time = rootIsDone ? finishSessionDraft(motivation.xp, 'task', cleanDay, rootId) : null;
+        const row = rootIsDone ? (time ? pushLedger(motivation, key, 'task', cleanDay, rootId, time.xp, root.title || 'Дело', 'complete') : null) : pushLedger(motivation, key, 'task', cleanDay, rootId, rootAmount, root.title || 'Дело', 'undo');
+        if (time) { completedSeconds += time.seconds; timedActions += 1; }
+        if (row && time) { attachTimeDetails(row, time); earned += row.delta; }
         if (row && row.delta > 0) {
           projectedTotal += row.delta;
           const nextRank = rankAt(before.state, projectedTotal).current;
@@ -163,11 +340,16 @@
           candidates.forEach((item) => {
             if (String(item.id) === String(rootId)) return;
             const info = locateTask(before.state, cleanDay, item.id);
-            if (!info || info.path.slice(0, -1).some((ancestor) => Number(ancestor.xpValue || 0) > 0)) return;
-            const amount = String(item.id) === String(nodeId) ? nodeAmount : Number(item.xpValue || 0);
-            if (amount <= 0) return;
+            if (!info || info.path.slice(0, -1).some((ancestor) => {
+              if (safeRate(ancestor.xpPerHour ?? 0) <= 0) return false;
+              return sessionTotals(sessionFor(motivation.xp, 'task', cleanDay, ancestor.id)).seconds > 0;
+            })) return;
             const key = `task:${String(item.id)}`;
-            const row = pushLedger(motivation, key, 'task', cleanDay, item.id, amount, item.title || 'Дело', 'complete');
+            const time = finishSessionDraft(motivation.xp, 'task', cleanDay, item.id);
+            if (!time) return;
+            const row = pushLedger(motivation, key, 'task', cleanDay, item.id, time.xp, item.title || 'Дело', 'complete');
+            if (time) { completedSeconds += time.seconds; timedActions += 1; }
+            if (row) { attachTimeDetails(row, time); earned += row.delta; }
             if (row && row.delta > 0) {
               projectedTotal += row.delta;
               const nextRank = rankAt(before.state, projectedTotal).current;
@@ -183,6 +365,8 @@
       }
     }, false);
     if (!reconcilingUndo) repaint();
+    if (earned > 0) setTimeout(() => timerNotice(`Дело выполнено · ${Math.max(1, Math.round(completedSeconds / 60))} мин · +${fmt(earned)} XP`), 0);
+    else if (nodeIsDone && allowCredit && timedActions === 0) setTimeout(() => timerNotice('XP не начислен · сначала запусти таймер и затем заверши дело'), 0);
     if (rankNotice) bridge()?.purposePanelNotify?.(`Новое звание · ${rankNotice.fullName || rankNotice.name} · XP ${fmt(rankNotice.xpThreshold)}`);
   }
 
@@ -207,11 +391,14 @@
       bridge()?.purposePanelNotify?.('В этот день уже отмечено нарушение · XP не начисляется');
       return;
     }
-    const amount = Math.max(0, Number(habit.xpValue ?? 4) || 0);
-    let rankNotice = null;
+    let rankNotice = null, timeAward = null;
     const oldRank = rankAt(state, normalize(state.v54?.motivation).xp.total).current;
     mutate((motivation) => {
-      const row = pushLedger(motivation, key, 'habit', day, habit.id, amount, habit.title || 'Привычка', complete ? 'complete' : 'undo');
+      const time = complete ? finishSessionDraft(motivation.xp, 'habit', day, habit.id) : null;
+      if (complete && !time) { timeAward = { missing: true }; return; }
+      const row = complete ? pushLedger(motivation, key, 'habit', day, habit.id, time.xp, habit.title || 'Привычка', 'complete') : pushLedger(motivation, key, 'habit', day, habit.id, 0, habit.title || 'Привычка', 'undo');
+      if (time) timeAward = { xp: row?.delta || 0, seconds: time.seconds };
+      if (row && time) attachTimeDetails(row, time);
       if (row && row.delta > 0) {
         const after = normalize(motivation).xp.total;
         const nextRank = rankAt(state, after).current;
@@ -219,6 +406,8 @@
       }
     }, false);
     repaint();
+    if (timeAward?.missing) timerNotice('XP не начислен · сначала запусти таймер и затем отметь привычку');
+    else if (timeAward) timerNotice(`Привычка выполнена · ${Math.max(1, Math.round(timeAward.seconds / 60))} мин · +${fmt(timeAward.xp)} XP`);
     if (rankNotice) bridge()?.purposePanelNotify?.(`Новое звание · ${rankNotice.fullName || rankNotice.name} · XP ${fmt(rankNotice.xpThreshold)}`);
   }
 
@@ -271,11 +460,115 @@
       const habit = state?.habits?.find((item) => String(item.id) === String(button.dataset.xpHabit));
       button.textContent = active ? '✓' : '';
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
-      button.setAttribute('aria-label', active ? 'Отменить выполнение · скорректировать XP' : `Выполнить · +${Number(habit?.xpValue ?? 4)} XP`);
-      button.title = active ? 'Отменить выполнение' : `Отметить выполнение · +${Number(habit?.xpValue ?? 4)} XP`;
+      button.setAttribute('aria-label', active ? 'Отменить выполнение · скорректировать XP' : `Отметить после таймера · ${safeRate(habit?.xpPerHour ?? 60)} XP/ч`);
+      button.title = active ? 'Отменить выполнение' : `Отметить выполнение · ${safeRate(habit?.xpPerHour ?? 60)} XP за час активной работы`;
       button.classList.toggle('xpDone', active);
       button.closest('.battleRow')?.classList.toggle('xpDoneRow', active);
     });
+  }
+
+  function makeTimeWidget(kind, id, day) {
+    const widget = document.createElement('div');
+    widget.className = `arimaTimeWidget ${kind === 'task' ? 'taskTimeWidget' : 'habitTimeWidget'}`;
+    widget.dataset.timeWidget = kind;
+    const button = document.createElement('button');
+    button.type = 'button'; button.dataset.timeToggle = '1'; button.dataset.timeKind = kind; button.dataset.timeId = String(id); button.dataset.timeDay = dateOnly(day);
+    const label = document.createElement('span'); label.className = 'arimaTimeLabel';
+    widget.append(button, label);
+    return widget;
+  }
+
+  function updateTimeWidget(widget, motivation, item) {
+    const kind = widget.dataset.timeWidget, button = widget.querySelector('[data-time-toggle]');
+    const day = dateOnly(button?.dataset.timeDay), id = String(button?.dataset.timeId || ''), session = sessionFor(motivation.xp, kind, day, id);
+    const totals = sessionTotals(session), running = !!session?.running;
+    const actionKey = kind === 'habit' ? `habit:${day}:${id}` : `task:${id}`;
+    const actionActive = motivation.xp.actions[actionKey]?.state === 'active';
+    const alreadyDone = kind === 'task' ? !!item?.done || actionActive : actionActive;
+    const rate = safeRate(item?.xpPerHour ?? 60), planned = safeMinutes(item?.plannedMin), elapsedMinutes = totals.seconds / 60;
+    const label = widget.querySelector('.arimaTimeLabel');
+    if (button) {
+      button.textContent = running ? 'Ⅱ' : alreadyDone ? '✓' : '▶';
+      button.disabled = alreadyDone;
+      button.title = running ? 'Поставить таймер на паузу' : alreadyDone ? 'Сначала отмени выполнение' : totals.seconds > 0 ? 'Продолжить таймер' : 'Запустить таймер';
+      button.setAttribute('aria-label', button.title);
+    }
+    if (label) {
+      const stateLabel = alreadyDone ? ' · ГОТОВО' : session?.status === 'done' ? ' · ПОВТОР' : '';
+      const planLabel = planned > 0 && elapsedMinutes >= planned * 2 ? ' · ПРОВЕРЬ ПЛАН' : '';
+      label.textContent = `${formatElapsed(totals.seconds)} · ${fmt(rate)} XP/ч${stateLabel}${planLabel}`;
+      label.title = `${Math.floor(totals.seconds)} секунд активной работы${planned ? ` · план ${planned} мин` : ''}`;
+      label.classList.toggle('overPlan', !!planLabel);
+    }
+    if (kind === 'habit') {
+      const row = widget.closest('.battleRow'), count = row?.querySelector('.battleCount'), progress = row?.querySelector('.battleProgress i');
+      if (count) count.textContent = alreadyDone ? '1/1' : '0/1';
+      if (progress) {
+        const target = planned || 60, fill = alreadyDone ? 100 : Math.min(100, elapsedMinutes / target * 100);
+        progress.style.width = `${fill}%`; row?.style.setProperty('--elapsed', `${fill}%`);
+      }
+    }
+  }
+
+  function paintTimeControls() {
+    const state = read();
+    if (!state) return;
+    const motivation = normalize(state.v54?.motivation), enabled = motivation.mode === 'xp';
+    document.querySelectorAll('.arimaTimeWidget').forEach((widget) => { if (!enabled) widget.remove(); });
+    if (!enabled) return;
+    const taskDay = dateOnly($('taskContent')?.dataset.taskDay || today()), taskIndex = taskIndexForDay(state, taskDay);
+    document.querySelectorAll('#taskContent [data-task-row]').forEach((row) => {
+      const id = String(row.dataset.taskRow || ''), task = taskIndex.get(id);
+      if (!task) return;
+      let widget = row.querySelector('.taskTimeWidget');
+      if (!widget) {
+        widget = makeTimeWidget('task', id, taskDay);
+        row.querySelector('.taskMain')?.insertAdjacentElement('afterend', widget) || row.append(widget);
+      }
+      const toggle = widget.querySelector('[data-time-toggle]');
+      if (toggle) { toggle.dataset.timeId = id; toggle.dataset.timeDay = taskDay; }
+      row.classList.toggle('timeTrackable', !task.done);
+      updateTimeWidget(widget, motivation, task);
+    });
+    const habitBox = $('dayModeHabits'), day = dateOnly(habitBox?.dataset.trackerDay || today());
+    document.querySelectorAll('#dayModeHabits .battleRow').forEach((row) => {
+      const id = String(row.querySelector('[data-xp-habit]')?.dataset.xpHabit || row.querySelector('[data-habit-toggle]')?.dataset.habitToggle || '');
+      const habit = state.habits?.find((item) => String(item.id) === id);
+      if (!habit) return;
+      let widget = row.querySelector('.habitTimeWidget');
+      if (!widget) { widget = makeTimeWidget('habit', id, day); row.append(widget); }
+      const toggle = widget.querySelector('[data-time-toggle]');
+      if (toggle) { toggle.dataset.timeId = id; toggle.dataset.timeDay = day; }
+      updateTimeWidget(widget, motivation, habit);
+    });
+  }
+
+  function refreshTimeWidgets() {
+    const state = read();
+    if (!state) return;
+    const motivation = normalize(state.v54?.motivation);
+    if (motivation.mode !== 'xp') return;
+    document.querySelectorAll('.arimaTimeWidget').forEach((widget) => {
+      const button = widget.querySelector('[data-time-toggle]');
+      if (!button) return;
+      const kind = button.dataset.timeKind, day = dateOnly(button.dataset.timeDay), id = String(button.dataset.timeId || '');
+      const item = kind === 'habit' ? state.habits?.find((habit) => String(habit.id) === id) : locateTask(state, day, id)?.node;
+      if (item) updateTimeWidget(widget, motivation, item);
+    });
+    const active = motivation.xp.sessions[motivation.xp.activeTimerKey];
+    const status = active ? `${active.title || 'Дело'} · ${formatElapsed(sessionTotals(active).seconds)} · ${fmt(safeRate(active.ratePerHour))} XP/ч` : 'Нет активного таймера';
+    document.querySelectorAll('.arimaXpTimerStatus b').forEach((node) => { node.textContent = status; });
+    document.querySelectorAll('.arimaXpActiveTimer > span').forEach((node) => { node.textContent = active ? `${active.title || 'Дело'} · ${formatElapsed(sessionTotals(active).seconds)}` : 'Таймер не запущен'; });
+  }
+
+  function secondsForDay(xp, day, kind = '') {
+    return (xp.history || []).reduce((total, row) => total + (!kind || row.kind === kind ? Math.max(0, Number(row.timeByDay?.[day]) || 0) : 0), 0);
+  }
+
+  function activeSecondsForDay(xp, day) {
+    const stored = secondsForDay(xp, day);
+    const sessions = Object.values(xp.sessions || {}).reduce((sum, session) => sum + (session.status !== 'done' ? Number(secondsByDayForSession(session)[day] || 0) : 0), 0);
+    return stored + sessions;
   }
 
   function mainDashboard(state, motivation) {
@@ -291,7 +584,8 @@
     const todayHabits = sumHistory(todayRows, (row) => row.kind === 'habit');
     const current = rankAt(state, xp.total), from = Number(current.current?.xpThreshold || 0), to = Number(current.next?.xpThreshold || 0);
     const progress = current.next ? pct(xp.total - from, to - from) : 100;
-    host.innerHTML = `<section class="arimaXpSummary"><div class="arimaXpTitle"><span>СИСТЕМА ПРОГРЕССА</span><b>XP</b></div><div class="arimaXpMain"><div><small>НАКОПЛЕНО</small><strong>${fmt(xp.total)} XP</strong></div><div><small>ТЕКУЩЕЕ ЗВАНИЕ</small><strong>${escapeHtml(current.current?.name || 'Новичок')}</strong></div><div><small>СЕГОДНЯ</small><strong>${fmtSigned(todayTasks + todayHabits)} XP</strong></div></div><div class="arimaXpNext"><div><span>${current.next ? `ДО ЗВАНИЯ · ${escapeHtml(current.next.name)}` : 'ДОСТИГНУТ ВЕРХНИЙ РАНГ'}</span><b>${current.next ? `${fmt(Math.max(0, to - xp.total))} XP` : `${fmt(xp.total)} XP`}</b></div><i><em style="width:${progress}%"></em></i><small>${fmt(xp.total)} / ${current.next ? fmt(to) : fmt(xp.total)} XP</small></div><div class="arimaXpSplit"><span>Привычки <b>${fmtSigned(todayHabits)}</b></span><span>Задачи <b>${fmtSigned(todayTasks)}</b></span><span>Всего <b>${fmtSigned(todayTasks + todayHabits)}</b></span></div></section><details class="arimaXpStats"><summary>СТАТИСТИКА XP</summary><div id="arima-xp-stats"></div></details>`;
+    const activeSession = xp.sessions[xp.activeTimerKey], activeTimerText = activeSession ? `${escapeHtml(activeSession.title || 'Дело')} · ${formatElapsed(sessionTotals(activeSession).seconds)}` : 'Таймер не запущен';
+    host.innerHTML = `<section class="arimaXpSummary"><div class="arimaXpTitle"><span>СИСТЕМА ПРОГРЕССА</span><b>TIME XP</b></div><div class="arimaXpMain"><div><small>НАКОПЛЕНО</small><strong>${fmt(xp.total)} XP</strong></div><div><small>ТЕКУЩЕЕ ЗВАНИЕ</small><strong>${escapeHtml(current.current?.name || 'Новичок')}</strong></div><div><small>XP СЕГОДНЯ</small><strong>${fmtSigned(todayTasks + todayHabits)} XP</strong></div><div><small>АКТИВНОЕ ВРЕМЯ СЕГОДНЯ</small><strong>${formatElapsed(activeSecondsForDay(xp, currentDay))}</strong></div></div><div class="arimaXpActiveTimer"><span>${activeTimerText}</span>${activeSession ? '<button type="button" data-time-pause-active>ПАУЗА</button>' : ''}</div><div class="arimaXpNext"><div><span>${current.next ? `ДО ЗВАНИЯ · ${escapeHtml(current.next.name)}` : 'ДОСТИГНУТ ВЕРХНИЙ РАНГ'}</span><b>${current.next ? `${fmt(Math.max(0, to - xp.total))} XP` : `${fmt(xp.total)} XP`}</b></div><i><em style="width:${progress}%"></em></i><small>${fmt(xp.total)} / ${current.next ? fmt(to) : fmt(xp.total)} XP</small></div><div class="arimaXpSplit"><span>Привычки <b>${fmtSigned(todayHabits)}</b></span><span>Задачи <b>${fmtSigned(todayTasks)}</b></span><span>Всего <b>${fmtSigned(todayTasks + todayHabits)}</b></span></div></section><details class="arimaXpStats"><summary>СТАТИСТИКА XP И ВРЕМЕНИ</summary><div id="arima-xp-stats"></div></details>`;
     host.querySelector('.arimaXpStats').open = statsOpen;
     renderStats(state, xp);
   }
@@ -307,7 +601,15 @@
     const tasks = sumHistory(xp.history, (row) => row.kind === 'task');
     const habits = sumHistory(xp.history, (row) => row.kind === 'habit');
     const recent = xp.history.slice().reverse().slice(0, 12);
-    host.innerHTML = `<div class="arimaXpStatGrid"><span>За неделю <b>${fmtSigned(week)} XP</b></span><span>За месяц <b>${fmtSigned(monthTotal)} XP</b></span><span>За задачи <b>${fmtSigned(tasks)} XP</b></span><span>За привычки <b>${fmtSigned(habits)} XP</b></span></div><div class="arimaXpHistory">${recent.length ? recent.map((row) => `<div><span>${escapeHtml(row.title || (row.kind === 'task' ? 'Дело' : 'Привычка'))}<small>${escapeHtml(row.day || '')}${row.correction ? ' · корректировка' : ''}</small></span><b class="${row.delta < 0 ? 'negative' : ''}">${fmtSigned(row.delta)} XP</b></div>`).join('') : '<p>Начислений пока нет.</p>'}</div>`;
+    const allTimeSeconds = xp.history.reduce((total, row) => total + Object.values(row.timeByDay || {}).reduce((sum, value) => sum + Math.max(0, Number(value) || 0), 0), 0);
+    const taskSeconds = xp.history.filter((row) => row.kind === 'task').reduce((total, row) => total + Object.values(row.timeByDay || {}).reduce((sum, value) => sum + Math.max(0, Number(value) || 0), 0), 0);
+    const habitSeconds = xp.history.filter((row) => row.kind === 'habit').reduce((total, row) => total + Object.values(row.timeByDay || {}).reduce((sum, value) => sum + Math.max(0, Number(value) || 0), 0), 0);
+    const completed = xp.history.filter((row) => row.delta > 0);
+    const secondsInRange = (start, end) => xp.history.reduce((total, row) => total + Object.entries(row.timeByDay || {}).reduce((sum, [day, value]) => sum + (day >= start && day <= end ? Math.max(0, Number(value) || 0) : 0), 0), 0);
+    const weekSeconds = secondsInRange(weekStart, currentDay), monthSeconds = secondsInRange(`${month}-01`, currentDay);
+    const plannedSeconds = completed.reduce((total, row) => total + Math.max(0, Number(row.plannedMin) || 0) * 60, 0);
+    const averageSeconds = completed.length ? allTimeSeconds / completed.length : 0;
+    host.innerHTML = `<div class="arimaXpStatGrid"><span>За неделю <b>${fmtSigned(week)} XP</b></span><span>За месяц <b>${fmtSigned(monthTotal)} XP</b></span><span>За задачи <b>${fmtSigned(tasks)} XP</b></span><span>За привычки <b>${fmtSigned(habits)} XP</b></span><span>Активное время сегодня <b>${formatElapsed(activeSecondsForDay(xp, currentDay))}</b></span><span>Активное время за неделю <b>${formatElapsed(weekSeconds)}</b></span><span>Активное время за месяц <b>${formatElapsed(monthSeconds)}</b></span><span>За всё время <b>${formatElapsed(allTimeSeconds)}</b></span><span>Время задач <b>${formatElapsed(taskSeconds)}</b></span><span>Время привычек <b>${formatElapsed(habitSeconds)}</b></span><span>Среднее за дело <b>${formatElapsed(averageSeconds)}</b></span><span>План / факт <b>${formatElapsed(plannedSeconds)} / ${formatElapsed(allTimeSeconds)}</b></span><span>Завершено действий <b>${fmt(completed.length)}</b></span></div><div class="arimaXpHistory">${recent.length ? recent.map((row) => `<div><span>${escapeHtml(row.title || (row.kind === 'task' ? 'Дело' : 'Привычка'))}<small>${escapeHtml(row.day || '')}${row.activeSec ? ` · ${formatElapsed(row.activeSec)} активно` : ''}${row.correction ? ' · корректировка' : ''}</small></span><b class="${row.delta < 0 ? 'negative' : ''}">${fmtSigned(row.delta)} XP</b></div>`).join('') : '<p>Начислений пока нет.</p>'}</div>`;
   }
 
   function renderXpRankView(state, motivation) {
@@ -327,9 +629,11 @@
     if (!host) return;
     if (!host.closest('.view.active')) return;
     const xp = motivation.xp;
-    const table = (kind, label) => `<div class="arimaXpDefaults"><strong>${label}</strong>${Object.entries(xp.defaults[kind]).map(([key, value]) => `<label>${({ easy: 'Лёгкая', normal: 'Обычная', hard: 'Сложная', extreme: 'Очень сложная', small: 'Маленькая', major: 'Масштабная' })[key]}<input type="number" min="0" max="100000" step="1" data-xp-default="${kind}:${key}" value="${value}"></label>`).join('')}</div>`;
+    const table = (kind, label) => `<div class="arimaXpDefaults"><strong>${label}</strong>${Object.entries(xp.defaults[kind]).map(([key, value]) => `<label>${({ easy: 'Лёгкая', normal: 'Обычная', hard: 'Сложная', extreme: 'Очень сложная', small: 'Маленькая', major: 'Масштабная' })[key]}<span class="arimaXpRateInput"><input type="number" min="0" max="100000" step="1" data-xp-default="${kind}:${key}" value="${value}"><small>XP/ч</small></span></label>`).join('')}</div>`;
     const recent = xp.history.slice().reverse().slice(0, 8);
-    host.innerHTML = `<div class="settingsHead">Система мотивации</div><div class="settingsBody"><div class="arimaXpModeRow"><div><b>ТЕКУЩИЙ РЕЖИМ</b><span>${motivation.mode === 'xp' ? 'XP · опыт за выполненные действия' : 'CLEAN DAYS · последовательность чистых дней'}</span></div><button type="button" class="secondaryBtn" data-xp-switch="${motivation.mode === 'xp' ? 'clean' : 'xp'}">ПЕРЕКЛЮЧИТЬ</button></div><p class="settingsNote">Переключение не стирает и не конвертирует данные. Чистые дни и XP сохраняются отдельно для этого аккаунта и синхронизируются вместе с профилем.</p><div class="arimaXpSettingsGrid">${table('habits', 'Награда за привычки')}${table('tasks', 'Награда за задачи')}</div><div class="arimaXpSettingFoot"><span>Текущее начисление XP за задачи</span><b>${fmt(xp.total)} XP</b></div><div class="arimaXpHistoryTitle">Последние начисления и корректировки</div><div class="arimaXpHistory">${recent.length ? recent.map((row) => `<div><span>${escapeHtml(row.title || 'Действие')}<small>${escapeHtml(row.day || '')}${row.correction ? ' · отмена' : ` · ${row.kind === 'task' ? 'задача' : 'привычка'}`}</small></span><b class="${row.delta < 0 ? 'negative' : ''}">${fmtSigned(row.delta)} XP</b></div>`).join('') : '<p>История пока пустая.</p>'}</div></div>`;
+    const active = xp.sessions[xp.activeTimerKey];
+    const activeSummary = active ? `${escapeHtml(active.title || 'Дело')} · ${formatElapsed(sessionTotals(active).seconds)} · ${fmt(safeRate(active.ratePerHour))} XP/ч` : 'Нет активного таймера';
+    host.innerHTML = `<div class="settingsHead">Система мотивации</div><div class="settingsBody"><div class="arimaXpModeRow"><div><b>ТЕКУЩИЙ РЕЖИМ</b><span>${motivation.mode === 'xp' ? 'TIME XP · опыт за активное время' : 'CLEAN DAYS · последовательность чистых дней'}</span></div><button type="button" class="secondaryBtn" data-xp-switch="${motivation.mode === 'xp' ? 'clean' : 'xp'}">ПЕРЕКЛЮЧИТЬ</button></div><p class="settingsNote">XP зачисляется только при завершении дела. Паузы не считаются; ставки и таймеры сохраняются в данных аккаунта и синхронизируются между устройствами.</p><div class="arimaXpTimerStatus"><span>ТАЙМЕР</span><b>${activeSummary}</b>${active ? '<button type="button" data-time-pause-active>ПАУЗА</button>' : ''}</div><div class="arimaXpSettingsGrid">${table('habits', 'XP за час привычки')}${table('tasks', 'XP за час задачи')}</div><div class="arimaXpSettingFoot"><span>Общий баланс XP</span><b>${fmt(xp.total)} XP</b></div><div class="arimaXpHistoryTitle">Последние начисления и корректировки</div><div class="arimaXpHistory">${recent.length ? recent.map((row) => `<div><span>${escapeHtml(row.title || 'Действие')}<small>${escapeHtml(row.day || '')}${row.activeSec ? ` · ${formatElapsed(row.activeSec)} активно` : ''}${row.correction ? ' · отмена' : ` · ${row.kind === 'task' ? 'задача' : 'привычка'}`}</small></span><b class="${row.delta < 0 ? 'negative' : ''}">${fmtSigned(row.delta)} XP</b></div>`).join('') : '<p>История пока пустая.</p>'}</div></div>`;
   }
 
   function decorateRankSettings(state) {
@@ -360,7 +664,7 @@
       wrap.className = 'xpPresetRow';
       wrap.append(document.createTextNode('Шаблон сложности'));
       const select = document.createElement('select');
-      select.innerHTML = `<option value="">Выбрать готовое значение</option>${Object.entries(data.xp.defaults[kind]).map(([key, value]) => `<option value="${key}">${({ easy: 'Лёгкая', small: 'Маленькая', normal: 'Обычная', hard: 'Сложная', extreme: 'Очень сложная', major: 'Масштабная' })[key]} · ${value} XP</option>`).join('')}`;
+      select.innerHTML = `<option value="">Выбрать готовое значение</option>${Object.entries(data.xp.defaults[kind]).map(([key, value]) => `<option value="${key}">${({ easy: 'Лёгкая', small: 'Маленькая', normal: 'Обычная', hard: 'Сложная', extreme: 'Очень сложная', major: 'Масштабная' })[key]} · ${value} XP/ч</option>`).join('')}`;
       select.addEventListener('change', () => {
         const value = data.xp.defaults[kind][select.value];
         if (value !== undefined) input.value = String(value);
@@ -383,6 +687,7 @@
     renderSettings(state, motivation);
     decorateRankSettings(state);
     paintHabitChecks();
+    paintTimeControls();
   }
 
   function setMode(mode) {
@@ -390,6 +695,7 @@
     const old = model()?.value.mode;
     if (old && old !== mode && !window.confirm(`Переключить систему на ${mode === 'xp' ? 'XP' : 'CLEAN DAYS'}? Прогресс обеих систем сохранится отдельно.`)) return;
     mutate((motivation) => {
+      if (old === 'xp' && mode !== 'xp') pauseActiveTimer(motivation.xp, Date.now());
       if (mode === 'xp') sealCompletedActions(read(), motivation, today());
       motivation.mode = mode;
       const day = today(), last = motivation.timeline[motivation.timeline.length - 1];
@@ -424,7 +730,7 @@
       layer = document.createElement('div');
       layer.id = 'arimaMotivationChooser';
       layer.className = 'arimaMotivationChooser';
-      layer.innerHTML = `<section class="arimaMotivationDialog" role="dialog" aria-modal="true" aria-labelledby="arimaMotivationTitle"><header><small>ARIMA · ПЕРВЫЙ ЗАПУСК</small><h1 id="arimaMotivationTitle">ВЫБЕРИ СВОЮ СИСТЕМУ ПРОГРЕССА</h1><p>Выбор сохранится в аккаунте. Его можно изменить в настройках.</p></header><div class="arimaMotivationOptions"><button type="button" data-pick-mode="clean"><b>CLEAN DAYS</b><span>Оценивай устойчивость дня. Система чистых дней и текущая механика ARIMA останутся прежними.</span><i>Прогресс зависит от выполнения дневных требований и последовательности успешных дней.</i></button><button type="button" data-pick-mode="xp"><b>XP SYSTEM</b><span>Получай опыт за выполненные задачи и привычки.</span><i>Для каждого действия задаётся награда. XP накапливается и открывает звания, даже если день пропущен.</i></button></div><footer><span>Чистые дни сохраняются при любом выборе.</span><button type="button" data-pick-confirm disabled>ПОДТВЕРДИТЬ ВЫБОР</button></footer></section>`;
+      layer.innerHTML = `<section class="arimaMotivationDialog" role="dialog" aria-modal="true" aria-labelledby="arimaMotivationTitle"><header><small>ARIMA · ПЕРВЫЙ ЗАПУСК</small><h1 id="arimaMotivationTitle">ВЫБЕРИ СВОЮ СИСТЕМУ ПРОГРЕССА</h1><p>Выбор сохранится в аккаунте. Его можно изменить в настройках.</p></header><div class="arimaMotivationOptions"><button type="button" data-pick-mode="clean"><b>CLEAN DAYS</b><span>Оценивай устойчивость дня. Система чистых дней и текущая механика ARIMA останутся прежними.</span><i>Прогресс зависит от выполнения дневных требований и последовательности успешных дней.</i></button><button type="button" data-pick-mode="xp"><b>TIME XP</b><span>Получай опыт за время, которое действительно потратил на дело.</span><i>Запусти таймер, поставь его на паузу во время отдыха и заверши дело, чтобы получить XP.</i></button></div><footer><span>Чистые дни сохраняются при любом выборе.</span><button type="button" data-pick-confirm disabled>ПОДТВЕРДИТЬ ВЫБОР</button></footer></section>`;
       document.body.appendChild(layer);
     }
     layer.hidden = false;
@@ -434,6 +740,10 @@
   function hideChooser() { const layer = $('arimaMotivationChooser'); if (layer) layer.hidden = true; pendingMode = ''; }
 
   document.addEventListener('click', (event) => {
+    const pauseActive = event.target.closest?.('[data-time-pause-active]');
+    if (pauseActive) { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); pauseCurrentTimer(); return; }
+    const timer = event.target.closest?.('[data-time-toggle]');
+    if (timer) { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); toggleTimer(timer); return; }
     const habit = event.target.closest?.('[data-xp-habit]');
     if (habit) { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); habitAction(habit); return; }
     const pick = event.target.closest?.('[data-pick-mode]');
@@ -469,10 +779,12 @@
       .arimaXpModeRow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:5px 0 12px;border-bottom:1px solid #252932}.arimaXpModeRow>div{display:grid;gap:6px}.arimaXpModeRow b,.arimaXpHistoryTitle{font-size:10px;font-weight:900;letter-spacing:.1em}.arimaXpModeRow span{color:#a1a7b2;font-size:11px}.arimaXpSettingsGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.arimaXpDefaults{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border:1px solid #282c34;border-radius:10px;background:#0b0d11}.arimaXpDefaults>strong{grid-column:1/-1;font-size:10px}.arimaXpDefaults label{display:grid;gap:5px;color:#969ca8;font-size:9px}.arimaXpDefaults input{width:100%;height:34px;padding:0 9px;border:1px solid #2a2e37;border-radius:7px;background:#101319;color:#f3f4f6}.arimaXpSettingFoot{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #22252c;color:#959ba6;font-size:10px}.arimaXpSettingFoot b{color:#d7e2ff}.arimaXpHistoryTitle{margin:12px 0 7px}.rankSettingRow{grid-template-columns:52px 72px minmax(160px,1fr) repeat(4,92px) auto!important}.arimaXpRankSetting b{color:#c3d4ff!important}
       .xpPresetRow{display:grid;gap:5px;margin-top:8px;color:#818995;font-size:9px}.xpPresetRow select{width:100%;height:32px;padding:0 8px;border:1px solid #2a2e37;border-radius:7px;background:#101319;color:#dce1ea;font-size:10px}
       .arimaXpRankSummary{margin-bottom:12px}.arimaXpRankNext{justify-content:flex-start}.arimaXpRankNext img{width:52px;height:60px;border:1px solid #343a45;border-radius:8px;background:#050609;object-fit:cover}.arimaXpRankNext>div{display:grid;gap:4px;min-width:0}.arimaXpRankNext strong{overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}.arimaXpRankNext span{color:#9ba2af;font-size:10px}.arimaXpRankNext>b{margin-left:auto;color:var(--acc-l,#9ab9ff);font-size:15px}.arimaXpArc{margin:0 0 12px;padding:12px;border:2px solid rgba(var(--acc-rgb,120,150,230),.5);border-radius:14px;background:rgba(5,7,10,.95)}.arimaXpArc>header{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(var(--acc-rgb,120,150,230),.35);font-size:11px;font-weight:1000;letter-spacing:.14em}.arimaXpArc>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.arimaXpRankCard{overflow:hidden;border:1px solid #323640;border-radius:13px;background:#0b0d12}.arimaXpRankCard.unlocked{border-color:rgba(var(--acc-rgb,120,150,230),.54)}.arimaXpRankCard.locked{opacity:.62;filter:saturate(.6)}.arimaXpRankArt{height:clamp(100px,14vw,170px);background:#08090d}.arimaXpRankArt img{width:100%;height:100%;object-fit:cover;filter:grayscale(.25)}.arimaXpRankBody{display:grid;gap:6px;padding:10px}.arimaXpRankCode{display:flex;justify-content:space-between;font-size:16px;font-weight:1000}.arimaXpRankCode small{align-self:center;color:#8f98a6;font-size:7px;letter-spacing:.08em}.arimaXpRarity{color:#8e96a4;font-size:7px;letter-spacing:.08em}.arimaXpRankBody>b{overflow:hidden;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.arimaXpRankBody>span{padding-top:6px;border-top:1px solid #242832;color:#b6c8f1;font-size:8px;font-weight:900}
+      .arimaTimeWidget{z-index:5;display:flex;align-items:center;gap:5px;max-width:145px;color:#aab1bf;font-size:8px;line-height:1;white-space:nowrap}.arimaTimeWidget button{display:grid;place-items:center;flex:none;width:25px;height:25px;padding:0;border:1px solid rgba(var(--acc-rgb,120,150,230),.42);border-radius:50%;background:rgba(10,12,17,.96);color:var(--acc-l,#a9c5ff);font-size:10px;font-weight:900;cursor:pointer;touch-action:manipulation}.arimaTimeWidget button:active{transform:scale(.92)}.arimaTimeWidget button:disabled{opacity:.6;cursor:default}.arimaTimeLabel{overflow:hidden;text-overflow:ellipsis}.arimaTimeLabel.overPlan{color:#e6c27a}.taskTimeWidget{position:absolute;top:50%;right:9px;transform:translateY(-50%);padding:4px 5px;border:1px solid #292e37;border-radius:9px;background:rgba(8,10,14,.96)}body[data-motivation-mode="xp"] #taskContent .taskMain{padding-right:150px!important}.task.editMode .taskTimeWidget{display:none!important}.habitTimeWidget{position:absolute;top:50%;right:8px;transform:translateY(-50%);padding:3px 4px;border:1px solid rgba(220,230,245,.16);border-radius:9px;background:rgba(8,10,14,.96)}body[data-motivation-mode="xp"] #dayModeHabits .battleRow{position:relative!important;padding-right:116px!important}body[data-motivation-mode="xp"] #dayModeHabits .battleMid{min-width:0;padding-right:2px!important}.arimaXpRateInput{display:flex;align-items:center;gap:5px}.arimaXpRateInput input{min-width:0}.arimaXpRateInput small{color:#8992a1;font-size:8px}.arimaXpTimerStatus{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:10px;border:1px solid #292e37;border-radius:9px;background:#0b0d11}.arimaXpTimerStatus span{color:#9198a5;font-size:8px;font-weight:900;letter-spacing:.1em}.arimaXpTimerStatus b{overflow:hidden;color:#d9e3f7;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.xpTimePlan input{width:100%}
+      .arimaXpActiveTimer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:7px 10px;border:1px solid rgba(var(--acc-rgb,120,150,230),.25);border-radius:9px;background:rgba(5,7,10,.94)}.arimaXpActiveTimer span{overflow:hidden;color:#d9e3f7;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.arimaXpTimerStatus button,.arimaXpActiveTimer button{flex:none;padding:6px 9px;border:1px solid #444d5c;border-radius:7px;background:#151921;color:#e1e6ef;font-size:8px;font-weight:900;cursor:pointer}body[data-motivation-mode="xp"] #dayModeHabits .battleStreak{display:none!important}body[data-motivation-mode="xp"] #dayModeHabits .battleCount{position:absolute!important;right:126px!important;top:50%!important;transform:translateY(-50%)!important;z-index:4!important;color:#b9c3d4!important;font-size:8px!important;font-variant-numeric:tabular-nums!important}.habitTimeWidget{max-width:112px!important}.habitTimeWidget .arimaTimeLabel{max-width:70px!important}
       body[data-motivation-mode="xp"] #campaignBar{display:none!important}body[data-motivation-mode="xp"] #view-ranks .rankHeroFinal,body[data-motivation-mode="xp"] #view-ranks .rankFreezeRankBlock,body[data-motivation-mode="xp"] #view-ranks .rankArcSwitcher,body[data-motivation-mode="xp"] #view-ranks .todayBox{display:none!important}
       .xpHabitCheck{display:none!important;grid-column:2!important;grid-row:1!important}body[data-motivation-mode="xp"] #dayModeHabits [data-habit-toggle]{display:none!important}body[data-motivation-mode="xp"] #dayModeHabits [data-xp-habit]{display:inline-flex!important;align-items:center;justify-content:center;border-color:rgba(var(--acc-rgb,120,150,230),.5);color:#dce7ff}body[data-motivation-mode="xp"] #dayModeHabits [data-xp-habit].xpDone{border-color:#5dbd83;background:rgba(42,120,71,.35);color:#c6f5d6}body[data-motivation-mode="xp"] #dayModeHabits .battleRow.xpDoneRow{border-color:rgba(93,190,125,.42)}
       @keyframes arimaMotivationIn{from{opacity:0;transform:translateY(7px) scale(.99)}to{opacity:1;transform:none}}
-      @media(max-width:760px){.arimaMotivationChooser{padding:12px}.arimaMotivationDialog{max-height:calc(100dvh - 24px);padding:21px;border-radius:17px}.arimaMotivationOptions{grid-template-columns:1fr;gap:8px;margin:16px 0}.arimaMotivationOptions button{min-height:0;padding:14px;gap:7px}.arimaMotivationDialog footer{align-items:stretch;flex-direction:column}.arimaMotivationDialog footer button{width:100%}.arimaXpMain{gap:8px}.arimaXpMain>div{min-width:92px;padding-right:8px}.arimaXpMain strong{font-size:14px}.arimaXpStatGrid{grid-template-columns:1fr 1fr}.arimaXpSettingsGrid{grid-template-columns:1fr}.arimaXpArc>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.arimaXpRankArt{height:128px}.rankSettingRow{grid-template-columns:52px 58px minmax(130px,1fr) repeat(4,66px) 86px auto!important}}
+      @media(max-width:760px){.arimaMotivationChooser{padding:12px}.arimaMotivationDialog{max-height:calc(100dvh - 24px);padding:21px;border-radius:17px}.arimaMotivationOptions{grid-template-columns:1fr;gap:8px;margin:16px 0}.arimaMotivationOptions button{min-height:0;padding:14px;gap:7px}.arimaMotivationDialog footer{align-items:stretch;flex-direction:column}.arimaMotivationDialog footer button{width:100%}.arimaXpMain{gap:8px}.arimaXpMain>div{min-width:92px;padding-right:8px}.arimaXpMain strong{font-size:14px}.arimaXpStatGrid{grid-template-columns:1fr 1fr}.arimaXpSettingsGrid{grid-template-columns:1fr}.arimaXpArc>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.arimaXpRankArt{height:128px}.rankSettingRow{grid-template-columns:52px 58px minmax(130px,1fr) repeat(4,66px) 86px auto!important}.arimaTimeWidget{max-width:124px}.taskTimeWidget{right:4px;gap:3px}.taskTimeWidget .arimaTimeLabel{max-width:91px;font-size:7px}body[data-motivation-mode="xp"] #taskContent .taskMain{padding-right:123px!important}.habitTimeWidget{right:5px;gap:3px;max-width:94px!important}.habitTimeWidget .arimaTimeLabel{max-width:56px!important;font-size:7px}body[data-motivation-mode="xp"] #dayModeHabits .battleRow{padding-right:98px!important}body[data-motivation-mode="xp"] #dayModeHabits .battleCount{right:103px!important}}
       @media(prefers-reduced-motion:reduce){.arimaMotivationDialog{animation:none}.arimaXpNext em,.arimaXpRankTrack em{transition:none}}
     `;
     document.head.appendChild(style);
@@ -511,7 +823,8 @@
       repaint(); ensureChooser();
     });
     window.addEventListener('arima:state-saved', repaint);
-    window.arimaMotivation = { mode: () => normalize(read()?.v54?.motivation).mode, taskTransition, reconcileTaskUndo };
+    window.arimaMotivation = { mode: () => normalize(read()?.v54?.motivation).mode, taskTransition, reconcileTaskUndo, toggleTimer };
+    setInterval(refreshTimeWidgets, 1000);
     let last = '';
     setInterval(() => {
       const owner = String(window.__arimaUserId || '');
