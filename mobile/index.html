@@ -1673,7 +1673,7 @@ body .app #dayModeHabits .battleDays{display:none!important}
   </aside>
 
   <main class="main">
-    <section class="view active" id="view-tasks"><section id="arima-motivation-home" class="arimaXpDashboard" hidden></section>
+    <section class="view active" id="view-tasks">
       <section class="sideDayPicker" aria-label="Выбор дня">
         <div class="sideDayNav">
           <button class="sideDayArrow" data-day-shift="-1" type="button" aria-label="Предыдущий день">‹</button>
@@ -1683,20 +1683,21 @@ body .app #dayModeHabits .battleDays{display:none!important}
         <div class="sideDayDate" id="sideDayDate">Сегодня</div>
         <button class="taskAddCompact dayAddTask" data-modal="task" type="button" title="Добавить дело" aria-label="Добавить дело"><span aria-hidden="true">＋</span><span>Добавить дело</span></button>
       </section>
+      <div class="taskQuickBar"><div class="taskTools"><button class="taskToolsToggle" type="button" data-task-tools-toggle aria-expanded="false"><span>＋</span><b>Действия</b><i>⌃</i></button><div class="taskToolsPanel" hidden><button class="taskEditModeToggle focusToggle" id="focusToggle" data-focus-toggle="1" type="button" aria-pressed="false"><span>◎</span><b>Фокус</b></button><button class="taskEditModeToggle" id="taskEditModeToggle" data-task-edit-mode="1" type="button" aria-pressed="false"><span>✎</span><b>Редактировать</b></button><button class="taskEditModeToggle bulkTaskMoveBtn" id="bulkTaskMoveBtn" type="button" hidden title="Перенести все подзадачи между блоками"><span>⇄</span><b>Дела между блоками</b></button></div></div></div>
+      <div class="taskPanel"><div id="taskContent"></div></div>
       <section class="campaignBar rehabBar" id="campaignBar" aria-label="Реабилитация">
         <div class="campaignMain"><div class="campaignTop"><div><div class="campaignTitle" id="campaignTitle">РЕАБИЛИТАЦИЯ - ВОССТАНОВЛЕНИЕ (ТОЧКА ВОЗРОЖДЕНИЯ)</div></div><div class="campaignCounter"><b id="campaignDaysLeft">0,00%</b><span id="campaignDayCounter">ДЕНЬ 0 / 350</span></div></div><div class="campaignTrack rehabTrack"><i id="campaignProgress" style="width:0%"></i></div></div>
       </section>
-      <div class="taskQuickBar"><div class="taskTools"><button class="taskToolsToggle" type="button" data-task-tools-toggle aria-expanded="false"><span>＋</span><b>Действия</b><i>⌃</i></button><div class="taskToolsPanel" hidden><button class="taskEditModeToggle focusToggle" id="focusToggle" data-focus-toggle="1" type="button" aria-pressed="false"><span>◎</span><b>Фокус</b></button><button class="taskEditModeToggle" id="taskEditModeToggle" data-task-edit-mode="1" type="button" aria-pressed="false"><span>✎</span><b>Редактировать</b></button><button class="taskEditModeToggle bulkTaskMoveBtn" id="bulkTaskMoveBtn" type="button" hidden title="Перенести все подзадачи между блоками"><span>⇄</span><b>Дела между блоками</b></button></div></div></div>
-      <div class="taskPanel"><div id="taskContent"></div></div>
       <section class="dayModeStrip" id="dayModeStrip" aria-label="Режим дня">
         <button class="dayModeCard massCard" id="dayModeMeals" data-day-mode="meals" type="button"><span><span class="dayModeKicker">Получение массы силы</span><b class="dayModeMain">Расписание питания</b><span class="dayModeMeta">Текущий приём пищи и режим набора</span></span><span class="dayModeStatus">Открыть</span></button>
         <section class="battle" id="dayModeHabits" aria-label="Получение свободы"></section>
       </section>
+      <section id="arima-motivation-home" class="arimaXpDashboard" hidden></section>
     </section>
 
     <section class="view" id="view-ranks">
       <div class="pageHead ranksOverviewHead">
-        <div><div class="eyebrow">Линия развития</div><div class="pageTitle">Допуски</div></div>
+        <div><div class="pageTitle">Допуски</div></div>
         <div class="headStats ranksLifetimeStats ranksCleanStats">
 
         </div>
@@ -1705,7 +1706,7 @@ body .app #dayModeHabits .battleDays{display:none!important}
       <section class="rankFreezeRankBlock" id="rankFreezeRankBlock"></section>
       <div class="rankArcSwitcher"><button type="button" data-rank-arc="1" class="active">АРКА I</button><button type="button" data-rank-arc="2" class="arc2" id="rankArc2Tab">АРКА II</button><small id="rankArcStatus">АРКА I · ОСНОВНОЙ ЦИКЛ</small></div>
       <div class="rankHero rankHeroFinal"><div class="rankHeroArt"><img id="rankHeroAvatar" src="assets/rank-01.png" alt="Текущее звание" onerror="this.onerror=null;this.src='assets/arima-profile.png'"></div><div class="rankHeroInfo"><div class="rankHeroTop"><div class="rankHeroIdentity"><div class="eyebrow">Текущее звание</div><div class="rankHeroRarity" id="rankHeroRarity">БАЗОВОЕ</div><div class="rankHeroIdentityLine"><div class="rankHeroCode" id="rankHeroCode">I</div><div class="rankHeroName" id="rankHeroName">Новичок</div></div></div><div class="rankHeroStreak"><span>Серия</span><b id="rankHeroDays">0 / 0 дн.</b><div class="rankHeroStreakTitle" id="rankHeroStreakTitle">НУЛЕВАЯ ТОЧКА</div></div></div><div class="rankHeroProgressBlock"><div class="rankProgressBar"><i id="rankHeroProgress" style="width:0%"></i></div><div class="rankProgressText"><span id="rankProgressFrom">0</span><span id="rankProgressTo">0</span></div></div><div class="rankHeroBottom"><div class="rankHeroNext"><span>Следующее звание</span><b id="rankHeroNext">—</b></div></div></div></div>
-      <section class="rankIncomeHost" id="rankIncomeHost" aria-label="Учёт дохода"></section><details class="rankPurposeCard" id="rankPurposeCard"><summary><b>РАДИ ЧЕГО Я ЭТО ДЕЛАЮ</b><span>ТОЧКА НАЗНАЧЕНИЯ</span></summary><div class="rankPurposeGrid"><div class="rankPurposeItem"><em>ЦЕЛЬ</em><strong id="rankPurposeGoal">—</strong></div><div class="rankPurposeItem"><em>ПОЧЕМУ ЭТО ВАЖНО</em><strong id="rankPurposeWhy">—</strong></div><div class="rankPurposeItem"><em>ЧТО Я ПОЛУЧУ В КОНЦЕ</em><strong id="rankPurposeResult">—</strong></div></div><section class="rankCustomPanelSection" aria-label="Личные текстовые блоки"><div class="rankCustomPanelToolbar"><div><strong>Личные блоки</strong><small>Широкие карточки в общей колонке</small></div><button type="button" class="rankCustomPanelButton" data-purpose-add>＋ Добавить блок</button></div><div class="rankCustomPanelList" id="rankCustomPanels"></div><div class="rankCustomEditor" id="rankCustomEditor" hidden></div></section></details>
+      <section class="rankIncomeHost" id="rankIncomeHost" aria-label="Учёт дохода"></section><details class="rankPurposeCard" id="rankPurposeCard"><summary><b>РАДИ ЧЕГО Я ЭТО ДЕЛАЮ</b></summary><div class="rankPurposeGrid"><div class="rankPurposeItem"><em>ЦЕЛЬ</em><strong id="rankPurposeGoal">—</strong></div><div class="rankPurposeItem"><em>ПОЧЕМУ ЭТО ВАЖНО</em><strong id="rankPurposeWhy">—</strong></div><div class="rankPurposeItem"><em>ЧТО Я ПОЛУЧУ В КОНЦЕ</em><strong id="rankPurposeResult">—</strong></div></div><section class="rankCustomPanelSection" aria-label="Личные текстовые блоки"><div class="rankCustomPanelToolbar"><div><strong>Личные блоки</strong><small>Широкие карточки в общей колонке</small></div><button type="button" class="rankCustomPanelButton" data-purpose-add>＋ Добавить блок</button></div><div class="rankCustomPanelList" id="rankCustomPanels"></div><div class="rankCustomEditor" id="rankCustomEditor" hidden></div></section></details>
       <div class="rankGrid" id="rankGrid"></div>
     </section>
 
