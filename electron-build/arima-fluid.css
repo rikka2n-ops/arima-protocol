@@ -194,12 +194,10 @@ html body .app #dayModeHabits .battleGoalText {
 @media(max-width:820px){
   .app,.main,.view,#taskContent,.taskList,.taskBrowserList,
   .settingsGroups,.settingsGroup,.settingsGroupGrid,.settingsCard,.settingsBody,
-
+  .settingsGroupTitle,.settingsGroupTitle b,.settingsGroupTitle span,.settingsNote {
     box-sizing:border-box;min-width:0;max-width:100%;
   }
   .settingsGroupGrid>*,.settingsBody>* {min-width:0;max-width:100%}
-  .settingsGroupTitle,.settingsGroupTitle b,.settingsGroupTitle span,.settingsNote,
-
 }
 
 /* Quick tactile feedback without painting filters or delaying touch clicks. */
