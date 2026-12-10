@@ -59,10 +59,12 @@
     const stages = milestones(target).map(step => `<i class="soStage ${current >= step ? 'done' : ''}" title="Этап ${step}/${target}"></i>`).join('');
     const history = (quota.history || []).slice().sort((a, b) => Number(b.at || 0) - Number(a.at || 0));
     const historyHTML = history.length ? `<details class="soQuotaHistory"><summary>История · ${history.length}</summary><div>${history.slice(0, 8).map(item => `<span><b>${item.delta > 0 ? '+' : ''}${item.delta}</b> · ${item.before} → ${item.after}<time>${new Date(item.at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time></span>`).join('')}${history.length > 8 ? `<small>Показаны последние 8 изменений; все ${history.length} записей сохранены.</small>` : ''}</div></details>` : '';
+    const rewards = String(quota.reward || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const rewardHTML = rewards.length ? `<div class="soQuotaReward ${current >= target ? 'earned' : ''}"><span>${current >= target ? 'НАГРАДА ЗА КВОТУ ПОЛУЧЕНА' : 'НАГРАДА ЗА ВЫПОЛНЕНИЕ КВОТЫ'}</span><ul>${rewards.map(reward => `<li>${esc(reward)}</li>`).join('')}</ul></div>` : '';
     return `<article class="soQuota" data-quota="${esc(quota.id)}">
       <div class="soQuotaTop"><div class="soQuotaName">${esc(quota.title)}${quota.unit ? `<small>${esc(quota.unit)}</small>` : ''}</div><div class="soQuotaCount"><b>${current}</b><span> / ${target}</span></div></div>
       <div class="soQuotaBar" role="progressbar" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${percent}%"></i></div>
-      <div class="soQuotaBottom"><span>${percent >= 100 ? 'ЦЕЛЬ ДОСТИГНУТА' : `ЭТАПЫ · ${current}/${target}`}</span><div class="soQuotaStages">${stages}</div><div class="soQuotaActions"><button type="button" data-specialops-progress="-1" data-op-id="${esc(op.id)}" data-quota-id="${esc(quota.id)}" aria-label="Уменьшить прогресс" ${current <= 0 ? 'disabled' : ''}>−</button><button type="button" data-specialops-progress="1" data-op-id="${esc(op.id)}" data-quota-id="${esc(quota.id)}" aria-label="Добавить прогресс">+</button></div></div>${historyHTML}
+      <div class="soQuotaBottom"><span>${percent >= 100 ? 'ЦЕЛЬ ДОСТИГНУТА' : `ЭТАПЫ · ${current}/${target}`}</span><div class="soQuotaStages">${stages}</div><div class="soQuotaActions"><button type="button" data-specialops-progress="-1" data-op-id="${esc(op.id)}" data-quota-id="${esc(quota.id)}" aria-label="Уменьшить прогресс" ${current <= 0 ? 'disabled' : ''}>−</button><button type="button" data-specialops-progress="1" data-op-id="${esc(op.id)}" data-quota-id="${esc(quota.id)}" aria-label="Добавить прогресс">+</button></div></div>${rewardHTML}${historyHTML}
     </article>`;
   }
 
@@ -115,6 +117,7 @@
       <label><span>Единица</span><input data-so-field="unit" maxlength="32" value="${esc(unit)}" placeholder="логов"></label>
       <label><span>Цель</span><input data-so-field="target" type="number" min="1" max="1000000000" step="1" value="${target}"></label>
       <div class="soEditQuotaCurrent">Уже выполнено <b>${current}</b>. Изменение цели не сбросит историю.</div>
+      <label class="soEditQuotaReward"><span>Награда за выполнение <small>по одной награде в строке</small></span><textarea data-so-field="reward" maxlength="500" rows="2" placeholder="Например: купить новую книгу">${esc(quota.reward || '')}</textarea></label>
       <button type="button" class="soRemoveQuota" data-specialops-quota-remove aria-label="Удалить результат">×</button>
     </div>`;
   }
@@ -159,6 +162,7 @@
       return normalizeSpecialOperation({ ...existing, quotas: [{
         ...(old || {}), id: old?.id || uid(), title: quotaTitle,
         unit: row.querySelector('[data-so-field="unit"]').value.trim(), target,
+        reward: row.querySelector('[data-so-field="reward"]').value.trim(),
         current: old?.current || 0, history: old?.history || []
       }] }).quotas[0];
     }).filter(Boolean);
