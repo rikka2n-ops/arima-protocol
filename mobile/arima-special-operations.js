@@ -1,9 +1,18 @@
+
 /* ARIMA Special Operations 2.0 — independent, portable operation tracking. */
 (() => {
   'use strict';
 
   const DAY_MS = 86400000;
-  let filter = 'current';
+   // The app is wrapped in a closure; read its state and helpers through the explicit bridge.
+  const core = window.arimaSpecialOperationsCore;
+  if (!core) {
+    console.error('ARIMA Special Operations: application bridge is unavailable');
+    return;
+  }
+  const state = { get v54() { return core.getState().v54; } };
+  const { specialOperation, normalizeSpecialOperation, TODAY, shiftDay, validDayString, esc, uid, save, closeModal, renderAll, notify } = core;
+ let filter = 'current';
   const byId = id => document.getElementById(id);
 
   function operations() {
@@ -281,16 +290,12 @@
     if (button.hasAttribute('data-specialops-editor-cancel')) closeModal();
   }
 
-  const originalRenderVisibleView = renderVisibleView;
-  renderVisibleView = function(view = currentView) {
-    const result = originalRenderVisibleView.apply(this, arguments);
-    if (view === 'specialops') renderPage();
-    return result;
-  };
+  window.arimaSpecialOperationsRender = renderPage;
 
   // Capture before the app-wide click delegate. The shared delegate handles
   // many controls and may stop propagation while switching views or closing panels.
   document.addEventListener('click', handleClick, true);
+
   document.addEventListener('submit', event => {
     const form = event.target.closest('[data-specialops-form]');
     if (!form) return;
