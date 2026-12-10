@@ -1,5 +1,5 @@
 window.ARIMA_SUPABASE_CONFIG = {
- url: 'https://milqaoipteylbctohcuw.supabase.co',
- publishableKey: 'sb_publishable_CaX3_JMIDnwrE4yIDfKAFQ_IwymGuNH',
- redirectTo: 'https://arima-protocol.pages.dev/'
+ url: 'https://ygawvakhyyluccymcutr.supabase.co',
+ publishableKey: 'sb_publishable_FcJOHcAEYF14mlH9WRAiIQ_KGyQ1jkr',
+ redirectTo: 'https://arima-protocol-v2.pages.dev/'
 };

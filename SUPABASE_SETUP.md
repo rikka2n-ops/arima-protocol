@@ -37,11 +37,13 @@ with check ((select auth.uid()) = user_id);
 
 Политика проверяет владельца на чтении, вставке, изменении и удалении. У каждой строки один владелец `user_id`; пользователь не может прочитать строки другого аккаунта. Не добавляйте публичные (`anon`) права на эту таблицу.
 
+Для нового проекта вместо ручного SQL выше можно выполнить миграцию `supabase/migrations/202611290001_arima_user_state.sql`. Она создаёт ту же закрытую таблицу, политики доступа и подключает её к `supabase_realtime`, если публикация доступна.
+
 ## 3. Включите email-вход и безопасные письма
 
 1. В **Authentication → Sign In / Providers** включите Email и email+password.
 2. Включите подтверждение email.
-3. В **Authentication → URL Configuration** поставьте Site URL — точный адрес опубликованного PWA-сайта (например `https://ваш-домен/`). Добавьте этот же адрес в Redirect URLs. После появления домена обновите настройки на production-адрес.
+3. В **Authentication → URL Configuration** поставьте Site URL `https://arima-protocol-v2.pages.dev/`. Добавьте этот же адрес в Redirect URLs.
 4. Для production настройте свой SMTP в **Authentication → SMTP Settings**. Встроенная отправка подходит только для разработки и имеет ограничения.
 5. Оставьте защиту от слабых/утекших паролей включённой. Пользовательские пароли хранит и проверяет Supabase Auth; приложение их не сохраняет.
 
@@ -53,12 +55,12 @@ with check ((select auth.uid()) = user_id);
 
 ## 5. Привяжите приложение к вашему проекту
 
-В `mobile/arima-config.js`, `electron/resources/app/arima-config.js` и `electron-build/arima-config.js` замените:
+Для веб-сайта меняйте только `mobile/arima-config.js`:
 
-- `https://milqaoipteylbctohcuw.supabase.co` на Project URL;
-- `sb_publishable_CaX3_JMIDnwrE4yIDfKAFQ_IwymGuNH` на Publishable key.
+- Project URL: `https://ygawvakhyyluccymcutr.supabase.co`;
+- Publishable key: `sb_publishable_FcJOHcAEYF14mlH9WRAiIQ_KGyQ1jkr`.
 
-Это настройки владельца для сборки сайта и программы. Пользовательского пункта «Настроить Supabase» в интерфейсе нет. Изменённые файлы нужно развернуть/собрать заново.
+Это публичные настройки клиента сайта. Пользовательского пункта «Настроить Supabase» в интерфейсе нет. Изменения нужно опубликовать через GitHub, чтобы Cloudflare Pages развернул сайт заново.
 
 **Не вставляйте `sb_secret_...`, `service_role`, JWT-секрет или пароль базы в `arima-config.js`, HTML, GitHub или Electron-программу.** Публичный Publishable key сам по себе не разрешает читать пользовательские данные: доступ ограничивают RLS и токен текущего аккаунта. Никогда не отключайте RLS для `user_state`.
 
@@ -77,7 +79,7 @@ with check ((select auth.uid()) = user_id);
 
 ## Проект ARIMA Protocol
 
-Project URL и Publishable key уже записаны в arima-config.js для PWA и двух сборок Electron. Secret key в клиентский код не добавлен. Email-вход и подтверждение почты включены. Таблица user_state создана с RLS, отдельными политиками чтения, вставки и изменения только своей строки и включена в Realtime публикацию. После публикации папки mobile на HTTPS добавьте адрес сайта в Authentication → URL Configuration: Site URL и Redirect URLs. Затем задайте этот адрес в redirectTo во всех трёх arima-config.js и перепубликуйте приложение.
+Для веб-сайта Project URL и Publishable key находятся в `mobile/arima-config.js`. Secret key в клиентский код не добавлен. Таблица `user_state` защищена RLS и включена в Realtime публикацию; файлы хранятся в закрытом Storage bucket. Supabase Auth должен использовать `https://arima-protocol-v2.pages.dev/` как Site URL и Redirect URL. Сайт публикуется из GitHub через Cloudflare Pages; локальные аккаунты и данные старого Supabase автоматически не переносятся.
 
 
 ## 7. Включите ARIMA ALLIANCE
