@@ -1,0 +1,294 @@
+/* ARIMA Special Operations 2.0 — independent, portable operation tracking. */
+(() => {
+  'use strict';
+
+  const DAY_MS = 86400000;
+  let filter = 'current';
+  const byId = id => document.getElementById(id);
+
+  function operations() {
+    specialOperation();
+    state.v54.specialOperations = (state.v54.specialOperations || []).map(normalizeSpecialOperation);
+    return state.v54.specialOperations;
+  }
+
+  function goals(op) {
+    const quotas = (op.quotas || []).map(q => ({
+      ratio: Math.min(1, Math.max(0, Number(q.current) || 0) / Math.max(1, Number(q.target) || 1)),
+      done: Number(q.current) >= Number(q.target)
+    }));
+    const tasks = (op.tasks || []).map(t => ({ ratio: t.done ? 1 : 0, done: !!t.done }));
+    return [...quotas, ...tasks];
+  }
+
+  function status(op) {
+    if (op.archived) return ['archived', 'АРХИВ'];
+    const items = goals(op);
+    if (op.manualCompleted || (items.length > 0 && items.every(x => x.done))) return ['completed', 'ВЫПОЛНЕНА'];
+    const today = TODAY();
+    if (today < op.startDay) return ['waiting', 'ОЖИДАЕТ'];
+    if (today > op.endDay) return ['failed', 'СРОК ИСТЁК'];
+    return ['active', 'АКТИВНА'];
+  }
+
+  function operationProgress(op) {
+    const items = goals(op);
+    if (!items.length) return { done: 0, total: 0, ratio: 0 };
+    return {
+      done: items.filter(item => item.done).length,
+      total: items.length,
+      ratio: items.reduce((sum, item) => sum + item.ratio, 0) / items.length
+    };
+  }
+
+  function operationDate(day) {
+    const d = new Date(`${day}T00:00:00`);
+    return Number.isNaN(d.getTime()) ? day : d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+
+  function milestones(target) {
+    const n = Math.max(1, Math.round(Number(target) || 1));
+    if (n <= 8) return Array.from({ length: n }, (_, i) => i + 1);
+    return [...new Set([1, Math.ceil(n / 4), Math.ceil(n / 2), Math.ceil(3 * n / 4), n])];
+  }
+
+  function quotaHTML(op, quota) {
+    const target = Math.max(1, Number(quota.target) || 1);
+    const current = Math.max(0, Number(quota.current) || 0);
+    const percent = Math.min(100, Math.round(current / target * 100));
+    const stages = milestones(target).map(step => `<i class="soStage ${current >= step ? 'done' : ''}" title="Этап ${step}/${target}"></i>`).join('');
+    const history = (quota.history || []).slice().sort((a, b) => Number(b.at || 0) - Number(a.at || 0));
+    const historyHTML = history.length ? `<details class="soQuotaHistory"><summary>История · ${history.length}</summary><div>${history.slice(0, 8).map(item => `<span><b>${item.delta > 0 ? '+' : ''}${item.delta}</b> · ${item.before} → ${item.after}<time>${new Date(item.at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time></span>`).join('')}${history.length > 8 ? `<small>Показаны последние 8 изменений; все ${history.length} записей сохранены.</small>` : ''}</div></details>` : '';
+    return `<article class="soQuota" data-quota="${esc(quota.id)}">
+      <div class="soQuotaTop"><div class="soQuotaName">${esc(quota.title)}${quota.unit ? `<small>${esc(quota.unit)}</small>` : ''}</div><div class="soQuotaCount"><b>${current}</b><span> / ${target}</span></div></div>
+      <div class="soQuotaBar" role="progressbar" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${percent}%"></i></div>
+      <div class="soQuotaBottom"><span>${percent >= 100 ? 'ЦЕЛЬ ДОСТИГНУТА' : `ЭТАПЫ · ${current}/${target}`}</span><div class="soQuotaStages">${stages}</div><div class="soQuotaActions"><button type="button" data-specialops-progress="-1" data-op-id="${esc(op.id)}" data-quota-id="${esc(quota.id)}" aria-label="Уменьшить прогресс" ${current <= 0 ? 'disabled' : ''}>−</button><button type="button" data-specialops-progress="1" data-op-id="${esc(op.id)}" data-quota-id="${esc(quota.id)}" aria-label="Добавить прогресс">+</button></div></div>${historyHTML}
+    </article>`;
+  }
+
+  function operationCard(op, index) {
+    const [statusKey, statusLabel] = status(op);
+    const progress = operationProgress(op);
+    const percent = Math.round(progress.ratio * 100);
+    const quotas = (op.quotas || []).map(q => quotaHTML(op, q)).join('');
+    const legacyTasks = (op.tasks || []).map(t => `<button type="button" class="soLegacyTask ${t.done ? 'done' : ''}" data-specialops-task="${esc(t.id)}" data-op-id="${esc(op.id)}"><span>${t.done ? '✓' : ''}</span><b>${esc(t.title)}</b></button>`).join('');
+    return `<article class="soOperation ${statusKey}" data-operation="${esc(op.id)}">
+      <header class="soOperationHeader"><div class="soOperationIdentity"><span class="soOperationIndex">${String(index + 1).padStart(2, '0')}</span><div><h2>${esc(op.title)}</h2><div class="soOperationDates">${operationDate(op.startDay)} <span>→</span> ${operationDate(op.endDay)}</div></div></div><span class="soStatus ${statusKey}">${statusLabel}</span></header>
+      ${op.description ? `<p class="soDescription">${esc(op.description)}</p>` : ''}
+      <div class="soOperationSummary"><div><b>${progress.done} / ${progress.total}</b><span>результатов</span></div><strong>${percent}%</strong></div><div class="soOperationBar"><i style="width:${percent}%"></i></div>
+      ${quotas ? `<div class="soQuotaList">${quotas}</div>` : '<div class="soNoQuota">Пока нет количественных целей. Добавь их через «Редактировать».</div>'}
+      ${legacyTasks ? `<section class="soLegacy"><div class="soSectionLabel">Сохранённые обязательные задачи <span>${(op.tasks || []).filter(t => t.done).length}/${(op.tasks || []).length}</span></div>${legacyTasks}</section>` : ''}
+      <footer class="soOperationFooter"><div class="soOperationHint">${op.manualCompleted ? 'Завершена вручную' : statusKey === 'waiting' ? `Начнётся через ${Math.max(1, Math.ceil((new Date(`${op.startDay}T00:00:00`).getTime() - new Date(`${TODAY()}T00:00:00`).getTime()) / DAY_MS))} дн.` : statusKey === 'failed' ? 'Операция просрочена и сохранена' : statusKey === 'completed' ? 'Все заданные результаты выполнены' : 'История прогресса сохраняется отдельно'}</div><div class="soOperationActions">
+        ${statusKey !== 'archived' ? `<button type="button" class="secondaryBtn" data-specialops-edit="${esc(op.id)}">Редактировать</button>` : ''}
+        ${statusKey !== 'completed' && statusKey !== 'archived' ? `<button type="button" class="secondaryBtn" data-specialops-complete="${esc(op.id)}">Завершить</button>` : op.manualCompleted ? `<button type="button" class="secondaryBtn" data-specialops-reopen="${esc(op.id)}">Снять завершение</button>` : ''}
+        ${statusKey === 'archived' ? `<button type="button" class="secondaryBtn" data-specialops-restore="${esc(op.id)}">Вернуть</button>` : `<button type="button" class="secondaryBtn" data-specialops-archive="${esc(op.id)}">В архив</button>`}
+        <button type="button" class="soDeleteBtn" data-specialops-delete="${esc(op.id)}">Удалить</button>
+      </div></footer>
+    </article>`;
+  }
+
+  function renderPage() {
+    const host = byId('specialOperationsList');
+    if (!host) return;
+    const all = operations();
+    const visible = all.filter(op => filter === 'archived' ? op.archived : !op.archived).filter(op => op.enabled || op.title !== 'СПЕЦОПЕРАЦИЯ' || op.description || op.wallpaperData || op.quotas.length || op.tasks.length);
+    document.querySelectorAll('[data-specialops-filter]').forEach(button => {
+      const active = button.dataset.specialopsFilter === filter;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    if (!visible.length) {
+      host.innerHTML = `<div class="soEmpty"><span>◇</span><h2>${filter === 'archived' ? 'Архив пуст' : 'Пока нет спецопераций'}</h2><p>${filter === 'archived' ? 'Операции появятся здесь после архивации.' : 'Создай независимую цель со сроком, квотами и своим счётчиком прогресса.'}</p>${filter === 'current' ? '<button type="button" class="primaryBtn" data-specialops-create>＋ Создать спецоперацию</button>' : ''}</div>`;
+      return;
+    }
+    host.innerHTML = visible.map((op, index) => operationCard(op, index)).join('');
+  }
+
+  function quotaRow(quota = {}) {
+    const id = quota.id || '';
+    const title = quota.title || '';
+    const unit = quota.unit || '';
+    const target = Math.max(1, Number(quota.target) || 1);
+    const current = Math.max(0, Number(quota.current) || 0);
+    return `<div class="soEditQuota" data-specialops-quota-row="${esc(id)}">
+      <label><span>Результат</span><input data-so-field="title" maxlength="100" value="${esc(title)}" placeholder="Например, Логирование"></label>
+      <label><span>Единица</span><input data-so-field="unit" maxlength="32" value="${esc(unit)}" placeholder="логов"></label>
+      <label><span>Цель</span><input data-so-field="target" type="number" min="1" max="1000000000" step="1" value="${target}"></label>
+      <div class="soEditQuotaCurrent">Уже выполнено <b>${current}</b>. Изменение цели не сбросит историю.</div>
+      <button type="button" class="soRemoveQuota" data-specialops-quota-remove aria-label="Удалить результат">×</button>
+    </div>`;
+  }
+
+  function openEditor(id = '') {
+    const op = id ? operations().find(item => item.id === id) : null;
+    if (id && !op) return;
+    const start = op?.startDay || TODAY();
+    const end = op?.endDay || shiftDay(start, 30);
+    const modal = byId('modalLayer').querySelector('.modal');
+    modal?.classList.remove('taskDetailMode', 'moneyProtocolMode', 'builderMode', 'repeatBuilderMode');
+    byId('modalTitle').textContent = op ? 'Редактировать спецоперацию' : 'Новая спецоперация';
+    byId('modalBody').innerHTML = `<form class="soEditor" data-specialops-form="${esc(op?.id || '')}">
+      <label class="soField"><span>Название</span><input data-so-operation-title maxlength="90" required value="${esc(op?.title || '')}" placeholder="Например, SPECIAL OPERATION: LOGGING"></label>
+      <label class="soField"><span>Описание <small>необязательно</small></span><textarea data-so-operation-description maxlength="500" rows="3" placeholder="Что нужно получить за этот период">${esc(op?.description || '')}</textarea></label>
+      <div class="soDateFields"><label class="soField"><span>Начало</span><input data-so-operation-start type="date" value="${esc(start)}" required></label><label class="soField"><span>Окончание</span><input data-so-operation-end type="date" value="${esc(end)}" required></label></div>
+      <div class="soEditorSection"><div class="soEditorSectionHead"><div><b>Количественные цели</b><span>Одна строка — одна квота. Этапы прогресса считаются автоматически.</span></div><button type="button" class="secondaryBtn" data-specialops-quota-add>＋ Результат</button></div><div class="soEditQuotaList" data-specialops-quota-list>${(op?.quotas || []).map(quotaRow).join('')}</div><div class="soEditorNote">Например: «Логирование», единица «лога», цель 4. Счётчик будет показывать 0/4, затем 1/4, 2/4 и так далее.</div></div>
+      ${op?.tasks?.length ? `<div class="soEditorNote">Старые обязательные задачи сохранены отдельно и не смешиваются с количественными квотами.</div>` : ''}
+      <div class="soEditorActions"><button type="button" class="secondaryBtn" data-specialops-editor-cancel>Отмена</button><button type="submit" class="primaryBtn">${op ? 'Сохранить изменения' : 'Создать операцию'}</button></div>
+    </form>`;
+    byId('modalLayer').classList.add('show');
+    setTimeout(() => byId('modalBody').querySelector('[data-so-operation-title]')?.focus(), 30);
+  }
+
+  function saveEditor(form) {
+    const id = form.dataset.specialopsForm || '';
+    const list = operations();
+    const existing = list.find(item => item.id === id);
+    const title = form.querySelector('[data-so-operation-title]').value.trim();
+    const startDay = form.querySelector('[data-so-operation-start]').value;
+    const endDay = form.querySelector('[data-so-operation-end]').value;
+    if (!title) return notify('Укажи название операции');
+    if (!validDayString(startDay) || !validDayString(endDay) || endDay < startDay) return notify('Проверь даты: окончание не может быть раньше начала');
+    const oldQuotas = new Map((existing?.quotas || []).map(q => [q.id, q]));
+    const quotaRows = [...form.querySelectorAll('[data-specialops-quota-row]')];
+    if (quotaRows.some(row => row.dataset.specialopsQuotaRow && !row.querySelector('[data-so-field="title"]').value.trim())) return notify('Укажи название квоты или удали её кнопкой ×');
+    const quotas = quotaRows.map(row => {
+      const old = oldQuotas.get(row.dataset.specialopsQuotaRow);
+      const quotaTitle = row.querySelector('[data-so-field="title"]').value.trim();
+      if (!quotaTitle) return null;
+      const target = Math.max(1, Math.round(Number(row.querySelector('[data-so-field="target"]').value) || 1));
+      return normalizeSpecialOperation({ ...existing, quotas: [{
+        ...(old || {}), id: old?.id || uid(), title: quotaTitle,
+        unit: row.querySelector('[data-so-field="unit"]').value.trim(), target,
+        current: old?.current || 0, history: old?.history || []
+      }] }).quotas[0];
+    }).filter(Boolean);
+    const result = normalizeSpecialOperation({
+      ...(existing || {}), id: existing?.id || uid(), enabled: existing?.enabled ?? true,
+      title, description: form.querySelector('[data-so-operation-description]').value.trim(),
+      startDay, endDay, quotas, tasks: existing?.tasks || [], archived: existing?.archived || false,
+      manualCompleted: existing?.manualCompleted || false, createdAt: existing?.createdAt || Date.now(), updatedAt: Date.now()
+    });
+    if (existing) list[list.indexOf(existing)] = result;
+    else list.push(result);
+    state.v54.specialOperations = list;
+    state.v54.specialOperationId = result.id;
+    specialOperation();
+    save();
+    closeModal();
+    renderAll();
+    notify(existing ? 'Спецоперация сохранена' : 'Спецоперация создана');
+  }
+
+  function addProgress(opId, quotaId, delta) {
+    const op = operations().find(item => item.id === opId);
+    const quota = op?.quotas?.find(item => item.id === quotaId);
+    if (!op || !quota || op.archived) return;
+    const wasComplete = status(op)[0] === 'completed';
+    const before = Math.max(0, Number(quota.current) || 0);
+    const after = Math.max(0, before + Number(delta));
+    if (after === before) return;
+    quota.current = after;
+    quota.history.push({ id: uid(), delta: after - before, before, after, at: Date.now(), source: 'manual' });
+    op.updatedAt = Date.now();
+    save();
+    renderAll();
+    if (delta > 0) {
+      if (after >= Number(quota.target) && before < Number(quota.target)) notify(`Квота выполнена: ${quota.title} · ${after}/${quota.target}`);
+      else if (after > before) notify(`Этап ${after}/${quota.target} · ${quota.title}`);
+    } else notify(`Прогресс изменён: ${after}/${quota.target} · ${quota.title}`);
+    if (!wasComplete && status(op)[0] === 'completed') notify(`Спецоперация «${op.title}» выполнена`);
+  }
+
+  function changeLegacyTask(opId, taskId) {
+    const op = operations().find(item => item.id === opId);
+    const task = op?.tasks?.find(item => item.id === taskId);
+    if (!task || op.archived) return;
+    task.done = !task.done;
+    op.updatedAt = Date.now();
+    save();
+    renderAll();
+    notify(task.done ? 'Условие операции выполнено' : 'Отметка снята');
+  }
+
+  function archiveOperation(id, archived) {
+    const op = operations().find(item => item.id === id);
+    if (!op) return;
+    op.archived = archived;
+    op.updatedAt = Date.now();
+    save();
+    renderAll();
+    notify(archived ? 'Операция помещена в архив' : 'Операция возвращена из архива');
+  }
+
+  function completeOperation(id, complete) {
+    const op = operations().find(item => item.id === id);
+    if (!op) return;
+    op.manualCompleted = complete;
+    op.completedAt = complete ? Date.now() : null;
+    op.updatedAt = Date.now();
+    save();
+    renderAll();
+    notify(complete ? `Операция «${op.title}» завершена вручную` : 'Ручное завершение снято');
+  }
+
+  function deleteOperation(id) {
+    const op = operations().find(item => item.id === id);
+    if (!op || !confirm(`Удалить «${op.title}» вместе с историей прогресса? Это действие нельзя отменить.`)) return;
+    const list = operations().filter(item => item.id !== id);
+    state.v54.specialOperations = list;
+    if (state.v54.specialOperationId === id) state.v54.specialOperationId = list[0]?.id || '';
+    if (!list.length) state.v54.specialOperation = normalizeSpecialOperation({ title: 'СПЕЦОПЕРАЦИЯ', startDay: TODAY(), endDay: shiftDay(TODAY(), 30), tasks: [] });
+    specialOperation();
+    save();
+    renderAll();
+    notify('Операция удалена');
+  }
+
+  function handleClick(event) {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.specialopsCreate !== undefined) openEditor();
+    if (button.dataset.specialopsEdit) openEditor(button.dataset.specialopsEdit);
+    if (button.dataset.specialopsFilter) { filter = button.dataset.specialopsFilter === 'archived' ? 'archived' : 'current'; renderPage(); }
+    if (button.dataset.specialopsProgress) addProgress(button.dataset.opId, button.dataset.quotaId, Number(button.dataset.specialopsProgress));
+    if (button.dataset.specialopsTask) changeLegacyTask(button.dataset.opId, button.dataset.specialopsTask);
+    if (button.dataset.specialopsArchive) archiveOperation(button.dataset.specialopsArchive, true);
+    if (button.dataset.specialopsRestore) archiveOperation(button.dataset.specialopsRestore, false);
+    if (button.dataset.specialopsComplete) completeOperation(button.dataset.specialopsComplete, true);
+    if (button.dataset.specialopsReopen) completeOperation(button.dataset.specialopsReopen, false);
+    if (button.dataset.specialopsDelete) deleteOperation(button.dataset.specialopsDelete);
+    if (button.hasAttribute('data-specialops-quota-add')) {
+      const list = document.querySelector('[data-specialops-quota-list]');
+      list?.insertAdjacentHTML('beforeend', quotaRow());
+      list?.lastElementChild?.querySelector('[data-so-field="title"]')?.focus();
+    }
+    if (button.hasAttribute('data-specialops-quota-remove')) {
+      const row = button.closest('[data-specialops-quota-row]');
+      if (row && (!row.dataset.specialopsQuotaRow || confirm('Удалить эту квоту? Её история тоже будет удалена.'))) row.remove();
+    }
+    if (button.hasAttribute('data-specialops-editor-cancel')) closeModal();
+  }
+
+  const originalRenderVisibleView = renderVisibleView;
+  renderVisibleView = function(view = currentView) {
+    const result = originalRenderVisibleView.apply(this, arguments);
+    if (view === 'specialops') renderPage();
+    return result;
+  };
+
+  document.addEventListener('click', handleClick);
+  document.addEventListener('submit', event => {
+    const form = event.target.closest('[data-specialops-form]');
+    if (!form) return;
+    event.preventDefault();
+    saveEditor(form);
+  });
+
+  if (state?.v54) {
+    state.v54.specialOperations = (state.v54.specialOperations || []).map(normalizeSpecialOperation);
+    if (!state.v54.specialOperations.length) state.v54.specialOperations = [normalizeSpecialOperation(state.v54.specialOperation)];
+    const selected = state.v54.specialOperations.find(op => op.id === state.v54.specialOperationId) || state.v54.specialOperations[0];
+    state.v54.specialOperationId = selected.id;
+    state.v54.specialOperation = selected;
+  }
+})();
