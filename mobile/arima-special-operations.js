@@ -125,12 +125,20 @@
   function openEditor(id = '') {
     const op = id ? operations().find(item => item.id === id) : null;
     if (id && !op) return;
+    const layer = byId('modalLayer');
+    const titleNode = byId('modalTitle');
+    const bodyNode = byId('modalBody');
+    if (!layer || !titleNode || !bodyNode) {
+      console.error('ARIMA Special Operations: shared editor modal is missing');
+      notify('Не удалось открыть форму спецоперации. Обнови страницу.');
+      return;
+    }
     const start = op?.startDay || TODAY();
     const end = op?.endDay || shiftDay(start, 30);
-    const modal = byId('modalLayer').querySelector('.modal');
+    const modal = layer.querySelector('.modal');
     modal?.classList.remove('taskDetailMode', 'moneyProtocolMode', 'builderMode', 'repeatBuilderMode');
-    byId('modalTitle').textContent = op ? 'Редактировать спецоперацию' : 'Новая спецоперация';
-    byId('modalBody').innerHTML = `<form class="soEditor" data-specialops-form="${esc(op?.id || '')}">
+    titleNode.textContent = op ? 'Редактировать спецоперацию' : 'Новая спецоперация';
+    bodyNode.innerHTML = `<form class="soEditor" data-specialops-form="${esc(op?.id || '')}">
       <label class="soField"><span>Название</span><input data-so-operation-title maxlength="90" required value="${esc(op?.title || '')}" placeholder="Например, SPECIAL OPERATION: LOGGING"></label>
       <label class="soField"><span>Описание <small>необязательно</small></span><textarea data-so-operation-description maxlength="500" rows="3" placeholder="Что нужно получить за этот период">${esc(op?.description || '')}</textarea></label>
       <div class="soDateFields"><label class="soField"><span>Начало</span><input data-so-operation-start type="date" value="${esc(start)}" required></label><label class="soField"><span>Окончание</span><input data-so-operation-end type="date" value="${esc(end)}" required></label></div>
@@ -138,8 +146,8 @@
       ${op?.tasks?.length ? `<div class="soEditorNote">Старые обязательные задачи сохранены отдельно и не смешиваются с количественными квотами.</div>` : ''}
       <div class="soEditorActions"><button type="button" class="secondaryBtn" data-specialops-editor-cancel>Отмена</button><button type="submit" class="primaryBtn">${op ? 'Сохранить изменения' : 'Создать операцию'}</button></div>
     </form>`;
-    byId('modalLayer').classList.add('show');
-    setTimeout(() => byId('modalBody').querySelector('[data-so-operation-title]')?.focus(), 30);
+    layer.classList.add('show');
+    setTimeout(() => bodyNode.querySelector('[data-so-operation-title]')?.focus(), 30);
   }
 
   function saveEditor(form) {
@@ -280,7 +288,9 @@
     return result;
   };
 
-  document.addEventListener('click', handleClick);
+  // Capture before the app-wide click delegate. The shared delegate handles
+  // many controls and may stop propagation while switching views or closing panels.
+  document.addEventListener('click', handleClick, true);
   document.addEventListener('submit', event => {
     const form = event.target.closest('[data-specialops-form]');
     if (!form) return;
