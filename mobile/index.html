@@ -1689,6 +1689,7 @@ body .app #dayModeHabits .battleDays{display:none!important}
 
     <section class="view" id="view-settings">
       <div class="pageHead"><div><div class="eyebrow">Конфигурация</div><div class="pageTitle">Настройки</div><div class="pageSub">Система сгруппирована по смыслу и приоритету</div></div><button class="primaryBtn" id="saveSettings">Сохранить</button></div>
+      <section class="settingsCard mobileDayPickerSetting" id="mobileDayPickerSetting" aria-label="Выбор дня"><div class="settingsHead">Выбор дня на телефоне</div><div class="settingsBody" id="mobileDayPickerHost"></div></section>
       <div class="settingsGroups">
         <details class="settingsGroup"><summary><span class="settingsGroupIcon">✦</span><span class="settingsGroupTitle"><b>Интерфейс</b><span>Звания и первая настройка</span></span><span class="settingsGroupArrow">›</span></summary><div class="settingsGroupGrid"><section class="settingsCard"><div class="settingsHead">Интерфейс</div><div class="settingsBody" id="v65SetBody"></div></section></div></details>
 
@@ -2194,7 +2195,7 @@ const FEATS=[
 ['v68-grain','Плёночное зерно','Тонкая текстура поверх интерфейса',0],
 ['v68-amoled','AMOLED-чёрный','Абсолютно чёрный фон, экономит батарею',0],
 ['v68-nocaps','Обычный регистр','Заголовки не капсом',0],
-['round','Скруглённые углы','Выключить — острые края',1]]]];
+['round','Форма рамок','Включено — скруглённые, выключено — острые рамки во всём интерфейсе',1]]]];
 const BEH=[['sound','Звуки','Сигналы при действиях'],['motion','Анимации','Плавные переходы и эффекты'],['compact','Компактный режим','Плотнее списки']];
 const PRESETS={full:['Полный',{}],min:['Минимал',{off:['campaign','daymode','stats','brand','pagesub','eyebrow','todaybox','purpose'],on:{'v68-grain':0,'v68-glow':0}}],focus:['Только дела',{off:['campaign','daymode','specops','rankcard','stats','brand','clock','tabranks','pagesub','eyebrow']}]};
 const DEF={theme:'sapphire',design:'classic',off:[],on:{'v68-glow':1,'v68-glass':1,'v68-ambient':1,'v68-grain':0,'v68-amoled':0,'v68-nocaps':0,'round':1}};
@@ -2421,6 +2422,12 @@ body .app #taskContent .taskList>.task .taskTitle,body .app #taskContent .taskBr
 body .app #taskContent .taskList>.task .taskSubCount,body .app #taskContent .taskBrowserList>.task .taskSubCount{grid-column:2!important;align-self:center!important;justify-self:end!important;flex:none!important;margin:0!important;padding:0 5px!important;text-align:center!important;white-space:nowrap!important;font-size:9px!important;line-height:1.2!important}
 }
 </style>
+
+<style id="arima-mobile-day-picker-settings">
+#mobileDayPickerSetting{display:none!important}
+@media(max-width:820px){#mobileDayPickerSetting{display:block!important;margin:0 12px 12px!important;border-radius:14px!important;background:rgba(12,14,17,.94)!important}#mobileDayPickerSetting .settingsHead{padding:12px 14px!important}#mobileDayPickerSetting .settingsBody{padding:8px 10px 10px!important}#view-settings #mobileDayPickerHost .sideDayPicker{display:block!important;box-sizing:border-box!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}#view-settings #mobileDayPickerHost .sideDayNav{grid-template-columns:42px minmax(0,1fr) 42px!important;gap:7px!important;padding:3px!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:12px!important;background:rgba(255,255,255,.025)!important}#view-settings #mobileDayPickerHost .sideDayArrow{height:36px!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:10px!important;background:rgba(255,255,255,.045)!important}#view-settings #mobileDayPickerHost .sideDayLabel{height:38px!important;border:0!important;text-align:center!important}}
+</style>
+<script id="arima-mobile-day-picker-location">(()=>{const picker=document.querySelector('#view-tasks > .sideDayPicker'),host=document.getElementById('mobileDayPickerHost'),view=document.getElementById('view-tasks'),campaign=document.getElementById('campaignBar');if(!picker||!host||!view)return;const media=window.matchMedia('(max-width: 820px)'),place=()=>{if(media.matches){if(picker.parentElement!==host)host.appendChild(picker)}else if(picker.parentElement!==view){if(campaign?.parentElement===view)view.insertBefore(picker,campaign);else view.insertBefore(picker,view.firstChild)}};place();media.addEventListener?.('change',place);window.addEventListener('resize',place,{passive:true})})();</script>
 </body>
 </html>
 
