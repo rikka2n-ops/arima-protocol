@@ -55,6 +55,53 @@
     return Number.isNaN(d.getTime()) ? day : d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 
+  function dateOrdinal(day) {
+    const time = new Date(`${day}T00:00:00Z`).getTime();
+    return Number.isFinite(time) ? Math.floor(time / DAY_MS) : 0;
+  }
+
+  function dayWord(value) {
+    const n = Math.abs(Number(value) || 0) % 100;
+    const last = n % 10;
+    if (n > 10 && n < 20) return 'дней';
+    if (last === 1) return 'день';
+    if (last >= 2 && last <= 4) return 'дня';
+    return 'дней';
+  }
+
+  function deadlineInfo(op, statusKey) {
+    const today = dateOrdinal(TODAY());
+    const start = dateOrdinal(op.startDay);
+    const end = dateOrdinal(op.endDay);
+    const span = Math.max(1, end - start + 1);
+    const elapsed = Math.max(0, Math.min(span, today - start + 1));
+    const left = Math.max(0, end - today);
+    let value;
+    let fill = Math.max(0, Math.min(100, Math.round(elapsed / span * 100)));
+
+    if (statusKey === 'archived') {
+      value = 'В АРХИВЕ';
+    } else if (statusKey === 'completed') {
+      value = 'ВЫПОЛНЕНА';
+      fill = 100;
+    } else if (statusKey === 'failed') {
+      const late = Math.max(1, today - end);
+      value = `СРОК ИСТЁК ${late} ${dayWord(late)} НАЗАД`;
+      fill = 100;
+    } else if (statusKey === 'waiting' || today < start) {
+      const untilStart = Math.max(1, start - today);
+      value = `СТАРТ ЧЕРЕЗ ${untilStart} ${dayWord(untilStart)}`;
+      fill = 0;
+    } else if (today >= end) {
+      value = 'ПОСЛЕДНИЙ ДЕНЬ';
+      fill = 100;
+    } else {
+      value = `ОСТАЛОСЬ ${left} ${dayWord(left)}`;
+    }
+
+    return { value, fill, elapsed, span };
+  }
+
   function milestones(target) {
     const n = Math.max(1, Math.round(Number(target) || 1));
     if (n <= 8) return Array.from({ length: n }, (_, i) => i + 1);
@@ -81,10 +128,12 @@
     const [statusKey, statusLabel] = status(op);
     const progress = operationProgress(op);
     const percent = Math.round(progress.ratio * 100);
+    const deadline = deadlineInfo(op, statusKey);
     const quotas = (op.quotas || []).map(q => quotaHTML(op, q)).join('');
     const legacyTasks = (op.tasks || []).map(t => `<button type="button" class="soLegacyTask ${t.done ? 'done' : ''}" data-specialops-task="${esc(t.id)}" data-op-id="${esc(op.id)}"><span>${t.done ? '✓' : ''}</span><b>${esc(t.title)}</b></button>`).join('');
     return `<article class="soOperation ${statusKey}" data-operation="${esc(op.id)}">
       <header class="soOperationHeader"><div class="soOperationIdentity"><span class="soOperationIndex">${String(index + 1).padStart(2, '0')}</span><div><h2>${esc(op.title)}</h2><div class="soOperationDates">${operationDate(op.startDay)} <span>→</span> ${operationDate(op.endDay)}</div></div></div><span class="soStatus ${statusKey}">${statusLabel}</span></header>
+      <div class="soDeadline ${statusKey}" aria-label="Срок спецоперации"><div class="soDeadlineHead"><span>ДО ЗАВЕРШЕНИЯ</span><strong>${deadline.value}</strong></div><div class="soDeadlineBar" role="progressbar" aria-label="Прошедшая часть срока" aria-valuenow="${deadline.fill}" aria-valuemin="0" aria-valuemax="100"><i style="width:${deadline.fill}%"></i></div><div class="soDeadlineMeta"><span>Срок операции</span><b>${deadline.elapsed} / ${deadline.span} ${dayWord(deadline.span)}</b></div></div>
       ${op.description ? `<p class="soDescription">${esc(op.description)}</p>` : ''}
       <div class="soOperationSummary"><div><b>${progress.done} / ${progress.total}</b><span>результатов</span></div><strong>${percent}%</strong></div><div class="soOperationBar"><i style="width:${percent}%"></i></div>
       ${quotas ? `<div class="soQuotaList">${quotas}</div>` : '<div class="soNoQuota">Пока нет количественных целей. Добавь их через «Редактировать».</div>'}
