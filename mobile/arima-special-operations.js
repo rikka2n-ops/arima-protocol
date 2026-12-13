@@ -199,11 +199,11 @@
 
   function weekHeaderHTML(week, rolling = false) {
     const weekLabel = rolling
-      ? `ЛИЧНАЯ НЕДЕЛЯ ${String(week.index + 1).padStart(2, '0')}`
+      ? 'ТЕКУЩАЯ НЕДЕЛЯ'
       : `НЕДЕЛЯ ${String(week.index + 1).padStart(2, '0')} / ${String(week.count).padStart(2, '0')}`;
     const period = `${shortOperationDate(week.startDay)} — ${shortOperationDate(week.endDay)}`;
     const periodLabel = rolling
-      ? `СБРОС ${shortOperationDate(week.resetDay)} · ${week.daysUntilReset} ${dayWord(week.daysUntilReset)}`
+      ? `СБРОС ЧЕРЕЗ ${week.daysUntilReset} ${dayWord(week.daysUntilReset)}`
       : week.days < 7 ? `КОРОТКИЙ ОТРЕЗОК · ${week.days} ${dayWord(week.days)}` : `${week.days} ${dayWord(week.days)}`;
     return `<div class="soWeekHeader"><div class="soWeekIdentity"><span>НЕДЕЛЬНЫЙ ПЛАН</span><b>${weekLabel}</b></div><div class="soWeekPeriod"><b>${period}</b><span>${periodLabel}</span></div></div>`;
   }
@@ -241,12 +241,13 @@
     const mode = weeklyQuotaMode();
     const week = mode === 'operation' ? weekWindow(op) : null;
     const quotas = (op.quotas || []).map(q => quotaHTML(op, q, mode === 'rolling' ? rollingWeekWindow(op, q) : week, mode)).join('');
+    const operationSummary = mode === 'rolling' ? '' : `<div class="soOperationSummary"><div><b>${progress.done} / ${progress.total}</b><span>результатов</span></div><strong>${percent}%</strong></div><div class="soOperationBar"><i style="width:${percent}%"></i></div>`;
     const legacyTasks = (op.tasks || []).map(t => `<button type="button" class="soLegacyTask ${t.done ? 'done' : ''}" data-specialops-task="${esc(t.id)}" data-op-id="${esc(op.id)}"><span>${t.done ? '✓' : ''}</span><b>${esc(t.title)}</b></button>`).join('');
     return `<article class="soOperation ${statusKey}" data-operation="${esc(op.id)}">
       <header class="soOperationHeader"><div class="soOperationIdentity"><span class="soOperationIndex">${String(index + 1).padStart(2, '0')}</span><div><h2>${esc(op.title)}</h2><div class="soOperationDates">${operationDate(op.startDay)} <span>→</span> ${operationDate(op.endDay)}</div></div></div><span class="soStatus ${statusKey}">${statusLabel}</span></header>
       <div class="soDeadline ${statusKey}" aria-label="Срок спецоперации"><div class="soDeadlineHead"><span>ДО ЗАВЕРШЕНИЯ</span><strong>${deadline.value}</strong></div><div class="soDeadlineBar" role="progressbar" aria-label="Прошедшая часть срока" aria-valuenow="${deadline.fill}" aria-valuemin="0" aria-valuemax="100"><i style="width:${deadline.fill}%"></i></div><div class="soDeadlineMeta"><span>Срок операции</span><b>${deadline.elapsed} / ${deadline.span} ${dayWord(deadline.span)}</b></div></div>
       ${op.description ? `<p class="soDescription">${esc(op.description)}</p>` : ''}
-      <div class="soOperationSummary"><div><b>${progress.done} / ${progress.total}</b><span>результатов</span></div><strong>${percent}%</strong></div><div class="soOperationBar"><i style="width:${percent}%"></i></div>
+      ${operationSummary}
       ${quotas ? `${week ? weekHeaderHTML(week) : ''}<div class="soQuotaList">${quotas}</div>` : '<div class="soNoQuota">Пока нет количественных целей. Добавь их через «Редактировать».</div>'}
       ${legacyTasks ? `<section class="soLegacy"><div class="soSectionLabel">Сохранённые обязательные задачи <span>${(op.tasks || []).filter(t => t.done).length}/${(op.tasks || []).length}</span></div>${legacyTasks}</section>` : ''}
       <footer class="soOperationFooter"><div class="soOperationHint">${op.manualCompleted ? 'Завершена вручную' : statusKey === 'waiting' ? `Начнётся через ${Math.max(1, Math.ceil((new Date(`${op.startDay}T00:00:00`).getTime() - new Date(`${TODAY()}T00:00:00`).getTime()) / DAY_MS))} дн.` : statusKey === 'failed' ? 'Операция просрочена и сохранена' : statusKey === 'completed' ? 'Все заданные результаты выполнены' : 'История прогресса сохраняется отдельно'}</div><div class="soOperationActions">
