@@ -102,12 +102,6 @@
     return { value, fill, elapsed, span };
   }
 
-  function milestones(target) {
-    const n = Math.max(1, Math.round(Number(target) || 1));
-    if (n <= 8) return Array.from({ length: n }, (_, i) => i + 1);
-    return [...new Set([1, Math.ceil(n / 4), Math.ceil(n / 2), Math.ceil(3 * n / 4), n])];
-  }
-
   function weeklyQuotaMode() {
     const mode = state.v54.weeklyQuotaMode;
     if (['off', 'operation', 'rolling'].includes(mode)) return mode;
@@ -222,20 +216,20 @@
     const shownCurrent = weeklyOnly ? weekly.done : current;
     const shownTarget = weeklyOnly ? weekly.target : target;
     const percent = Math.min(100, Math.round(shownCurrent / Math.max(1, shownTarget) * 100));
-    const stages = milestones(shownTarget).map(step => `<i class="soStage ${shownCurrent >= step ? 'done' : ''}" title="Этап ${step}/${shownTarget}"></i>`).join('');
     const history = (quota.history || []).slice().sort((a, b) => Number(b.at || 0) - Number(a.at || 0));
     const historyHTML = !weeklyOnly && history.length ? `<details class="soQuotaHistory"><summary>История · ${history.length}</summary><div>${history.slice(0, 8).map(item => `<span><b>${item.delta > 0 ? '+' : ''}${item.delta}</b> · ${item.before} → ${item.after}<time>${new Date(item.at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time></span>`).join('')}${history.length > 8 ? `<small>Показаны последние 8 изменений; все ${history.length} записей сохранены.</small>` : ''}</div></details>` : '';
     const rewards = String(quota.reward || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     const rewardHTML = rewards.length ? `<div class="soQuotaReward ${current >= target ? 'earned' : ''}"><span>${current >= target ? 'НАГРАДА ЗА КВОТУ ПОЛУЧЕНА' : 'НАГРАДА ЗА ВЫПОЛНЕНИЕ КВОТЫ'}</span><ul>${rewards.map(reward => `<li>${esc(reward)}</li>`).join('')}</ul></div>` : '';
     const weeklyHTML = weekly && !weeklyOnly ? `<div class="soWeekQuota ${weekly.target ? '' : 'empty'}"><div class="soWeekQuotaHead"><span>ЭТА НЕДЕЛЯ</span><b>${weekly.target ? `${weekly.done} / ${weekly.target}${quota.unit ? ` ${esc(quota.unit)}` : ''}` : 'КВОТА НЕ ЗАПЛАНИРОВАНА'}</b></div>${weekly.target ? `<div class="soWeekQuotaBar" role="progressbar" aria-label="Прогресс квоты за неделю" aria-valuenow="${weekly.percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${weekly.percent}%"></i></div>` : ''}</div>` : '';
     const weeklyHeader = weeklyOnly ? weekHeaderHTML(week, true) : '';
-    const progressLabel = weeklyOnly
-      ? (weekly.percent >= 100 ? 'НЕДЕЛЬНАЯ ЦЕЛЬ ЗАКРЫТА' : `ТЕКУЩАЯ НЕДЕЛЯ · ${weekly.done}/${weekly.target}`)
-      : percent >= 100 ? 'ЦЕЛЬ ДОСТИГНУТА' : `ЭТАПЫ · ${current}/${target}`;
+    const remaining = Math.max(0, shownTarget - shownCurrent);
+    const progressLabel = remaining
+      ? (weeklyOnly ? `ОСТАЛОСЬ ${remaining} · НА ЭТУ НЕДЕЛЮ` : `ОСТАЛОСЬ ${remaining} ДО ЦЕЛИ`)
+      : weeklyOnly ? 'НЕДЕЛЬНАЯ ЦЕЛЬ ЗАКРЫТА' : 'ЦЕЛЬ ДОСТИГНУТА';
     return `<article class="soQuota" data-quota="${esc(quota.id)}">
       ${weeklyHeader}<div class="soQuotaTop"><div class="soQuotaName">${esc(quota.title)}${quota.unit ? `<small>${esc(quota.unit)}</small>` : ''}</div><div class="soQuotaCount"><b>${shownCurrent}</b><span> / ${shownTarget}</span></div></div>
       <div class="soQuotaBar" role="progressbar" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${percent}%"></i></div>${weeklyHTML}
-      <div class="soQuotaBottom"><span>${progressLabel}</span><div class="soQuotaStages">${stages}</div><div class="soQuotaActions"><button type="button" data-specialops-progress="-1" data-op-id="${esc(op.id)}" data-quota-id="${esc(quota.id)}" aria-label="Уменьшить прогресс" ${current <= 0 ? 'disabled' : ''}>−</button><button type="button" data-specialops-progress="1" data-op-id="${esc(op.id)}" data-quota-id="${esc(quota.id)}" aria-label="Добавить прогресс">+</button></div></div>${rewardHTML}${historyHTML}
+      <div class="soQuotaBottom"><span>${progressLabel}</span><div class="soQuotaActions"><button type="button" data-specialops-progress="-1" data-op-id="${esc(op.id)}" data-quota-id="${esc(quota.id)}" aria-label="Уменьшить прогресс" ${current <= 0 ? 'disabled' : ''}>−</button><button type="button" data-specialops-progress="1" data-op-id="${esc(op.id)}" data-quota-id="${esc(quota.id)}" aria-label="Добавить прогресс">+</button></div></div>${rewardHTML}${historyHTML}
     </article>`;
   }
 
