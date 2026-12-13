@@ -108,8 +108,10 @@
     return [...new Set([1, Math.ceil(n / 4), Math.ceil(n / 2), Math.ceil(3 * n / 4), n])];
   }
 
-  function weeklyViewEnabled() {
-    return state.v54.weeklyQuotaView !== false;
+  function weeklyQuotaMode() {
+    const mode = state.v54.weeklyQuotaMode;
+    if (['off', 'operation', 'rolling'].includes(mode)) return mode;
+    return state.v54.weeklyQuotaView === false ? 'off' : 'operation';
   }
 
   function weekWindow(op) {
@@ -161,28 +163,79 @@
     return { done, target: weekTarget, percent: weekTarget ? Math.min(100, Math.round(done / weekTarget * 100)) : 0 };
   }
 
-  function weekHeaderHTML(week) {
-    const weekLabel = `НЕДЕЛЯ ${String(week.index + 1).padStart(2, '0')} / ${String(week.count).padStart(2, '0')}`;
+  function rollingWeekWindow(op, quota) {
+    const anchorDay = validDayString(quota.weeklyAnchorDay) ? quota.weeklyAnchorDay : op.startDay;
+    const today = dateOrdinal(TODAY());
+    const passed = Math.max(0, today - dateOrdinal(anchorDay));
+    const index = Math.floor(passed / 7);
+    const startDay = shiftDay(anchorDay, index * 7);
+    const resetDay = shiftDay(startDay, 7);
+    return {
+      index,
+      days: 7,
+      startDay,
+      endDay: shiftDay(startDay, 6),
+      resetDay,
+      daysUntilReset: Math.max(0, dateOrdinal(resetDay) - today),
+      operationSpan: Math.max(1, dateOrdinal(op.endDay) - dateOrdinal(op.startDay) + 1)
+    };
+  }
+
+  function rollingQuotaProgress(op, quota, week) {
+    const target = Math.max(1, Math.round(Number(quota.target) || 1));
+    const periodWeeks = Math.max(1, Math.ceil(week.operationSpan / 7));
+    const weekTarget = Math.max(1, Math.ceil(target / periodWeeks));
+    const current = Math.max(0, Math.round(Number(quota.current) || 0));
+    const history = Array.isArray(quota.history) ? quota.history : [];
+    const changes = history.map(item => {
+      const timestamp = new Date(item?.at).getTime();
+      if (!Number.isFinite(timestamp)) return null;
+      const date = new Date(timestamp);
+      const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      const delta = Number(item.delta);
+      return { day, delta: Number.isFinite(delta) ? delta : (Number(item.after) || 0) - (Number(item.before) || 0) };
+    }).filter(Boolean);
+    const thisWeekChanges = changes.filter(item => item.day >= week.startDay && item.day <= week.endDay);
+    const recorded = thisWeekChanges.reduce((sum, item) => sum + item.delta, 0);
+    const done = !thisWeekChanges.length && !history.length && week.index === 0
+      ? Math.min(weekTarget, current)
+      : Math.max(0, Math.min(weekTarget, recorded));
+    return { done, target: weekTarget, percent: Math.min(100, Math.round(done / weekTarget * 100)) };
+  }
+
+  function weekHeaderHTML(week, rolling = false) {
+    const weekLabel = rolling
+      ? `ЛИЧНАЯ НЕДЕЛЯ ${String(week.index + 1).padStart(2, '0')}`
+      : `НЕДЕЛЯ ${String(week.index + 1).padStart(2, '0')} / ${String(week.count).padStart(2, '0')}`;
     const period = `${shortOperationDate(week.startDay)} — ${shortOperationDate(week.endDay)}`;
-    const periodLabel = week.days < 7 ? `КОРОТКИЙ ОТРЕЗОК · ${week.days} ${dayWord(week.days)}` : `${week.days} ${dayWord(week.days)}`;
+    const periodLabel = rolling
+      ? `СБРОС ${shortOperationDate(week.resetDay)} · ${week.daysUntilReset} ${dayWord(week.daysUntilReset)}`
+      : week.days < 7 ? `КОРОТКИЙ ОТРЕЗОК · ${week.days} ${dayWord(week.days)}` : `${week.days} ${dayWord(week.days)}`;
     return `<div class="soWeekHeader"><div class="soWeekIdentity"><span>НЕДЕЛЬНЫЙ ПЛАН</span><b>${weekLabel}</b></div><div class="soWeekPeriod"><b>${period}</b><span>${periodLabel}</span></div></div>`;
   }
 
-  function quotaHTML(op, quota, week = null) {
+  function quotaHTML(op, quota, week = null, mode = 'operation') {
     const target = Math.max(1, Number(quota.target) || 1);
     const current = Math.max(0, Number(quota.current) || 0);
-    const percent = Math.min(100, Math.round(current / target * 100));
-    const stages = milestones(target).map(step => `<i class="soStage ${current >= step ? 'done' : ''}" title="Этап ${step}/${target}"></i>`).join('');
+    const weeklyOnly = mode === 'rolling' && !!week;
+    const weekly = week ? weeklyOnly ? rollingQuotaProgress(op, quota, week) : weekQuotaProgress(quota, week) : null;
+    const shownCurrent = weeklyOnly ? weekly.done : current;
+    const shownTarget = weeklyOnly ? weekly.target : target;
+    const percent = Math.min(100, Math.round(shownCurrent / Math.max(1, shownTarget) * 100));
+    const stages = milestones(shownTarget).map(step => `<i class="soStage ${shownCurrent >= step ? 'done' : ''}" title="Этап ${step}/${shownTarget}"></i>`).join('');
     const history = (quota.history || []).slice().sort((a, b) => Number(b.at || 0) - Number(a.at || 0));
-    const historyHTML = history.length ? `<details class="soQuotaHistory"><summary>История · ${history.length}</summary><div>${history.slice(0, 8).map(item => `<span><b>${item.delta > 0 ? '+' : ''}${item.delta}</b> · ${item.before} → ${item.after}<time>${new Date(item.at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time></span>`).join('')}${history.length > 8 ? `<small>Показаны последние 8 изменений; все ${history.length} записей сохранены.</small>` : ''}</div></details>` : '';
+    const historyHTML = !weeklyOnly && history.length ? `<details class="soQuotaHistory"><summary>История · ${history.length}</summary><div>${history.slice(0, 8).map(item => `<span><b>${item.delta > 0 ? '+' : ''}${item.delta}</b> · ${item.before} → ${item.after}<time>${new Date(item.at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time></span>`).join('')}${history.length > 8 ? `<small>Показаны последние 8 изменений; все ${history.length} записей сохранены.</small>` : ''}</div></details>` : '';
     const rewards = String(quota.reward || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     const rewardHTML = rewards.length ? `<div class="soQuotaReward ${current >= target ? 'earned' : ''}"><span>${current >= target ? 'НАГРАДА ЗА КВОТУ ПОЛУЧЕНА' : 'НАГРАДА ЗА ВЫПОЛНЕНИЕ КВОТЫ'}</span><ul>${rewards.map(reward => `<li>${esc(reward)}</li>`).join('')}</ul></div>` : '';
-    const weekly = week ? weekQuotaProgress(quota, week) : null;
-    const weeklyHTML = weekly ? `<div class="soWeekQuota ${weekly.target ? '' : 'empty'}"><div class="soWeekQuotaHead"><span>ЭТА НЕДЕЛЯ</span><b>${weekly.target ? `${weekly.done} / ${weekly.target}${quota.unit ? ` ${esc(quota.unit)}` : ''}` : 'КВОТА НЕ ЗАПЛАНИРОВАНА'}</b></div>${weekly.target ? `<div class="soWeekQuotaBar" role="progressbar" aria-label="Прогресс квоты за неделю" aria-valuenow="${weekly.percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${weekly.percent}%"></i></div>` : ''}</div>` : '';
+    const weeklyHTML = weekly && !weeklyOnly ? `<div class="soWeekQuota ${weekly.target ? '' : 'empty'}"><div class="soWeekQuotaHead"><span>ЭТА НЕДЕЛЯ</span><b>${weekly.target ? `${weekly.done} / ${weekly.target}${quota.unit ? ` ${esc(quota.unit)}` : ''}` : 'КВОТА НЕ ЗАПЛАНИРОВАНА'}</b></div>${weekly.target ? `<div class="soWeekQuotaBar" role="progressbar" aria-label="Прогресс квоты за неделю" aria-valuenow="${weekly.percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${weekly.percent}%"></i></div>` : ''}</div>` : '';
+    const weeklyHeader = weeklyOnly ? weekHeaderHTML(week, true) : '';
+    const progressLabel = weeklyOnly
+      ? (weekly.percent >= 100 ? 'НЕДЕЛЬНАЯ ЦЕЛЬ ЗАКРЫТА' : `ТЕКУЩАЯ НЕДЕЛЯ · ${weekly.done}/${weekly.target}`)
+      : percent >= 100 ? 'ЦЕЛЬ ДОСТИГНУТА' : `ЭТАПЫ · ${current}/${target}`;
     return `<article class="soQuota" data-quota="${esc(quota.id)}">
-      <div class="soQuotaTop"><div class="soQuotaName">${esc(quota.title)}${quota.unit ? `<small>${esc(quota.unit)}</small>` : ''}</div><div class="soQuotaCount"><b>${current}</b><span> / ${target}</span></div></div>
+      ${weeklyHeader}<div class="soQuotaTop"><div class="soQuotaName">${esc(quota.title)}${quota.unit ? `<small>${esc(quota.unit)}</small>` : ''}</div><div class="soQuotaCount"><b>${shownCurrent}</b><span> / ${shownTarget}</span></div></div>
       <div class="soQuotaBar" role="progressbar" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${percent}%"></i></div>${weeklyHTML}
-      <div class="soQuotaBottom"><span>${percent >= 100 ? 'ЦЕЛЬ ДОСТИГНУТА' : `ЭТАПЫ · ${current}/${target}`}</span><div class="soQuotaStages">${stages}</div><div class="soQuotaActions"><button type="button" data-specialops-progress="-1" data-op-id="${esc(op.id)}" data-quota-id="${esc(quota.id)}" aria-label="Уменьшить прогресс" ${current <= 0 ? 'disabled' : ''}>−</button><button type="button" data-specialops-progress="1" data-op-id="${esc(op.id)}" data-quota-id="${esc(quota.id)}" aria-label="Добавить прогресс">+</button></div></div>${rewardHTML}${historyHTML}
+      <div class="soQuotaBottom"><span>${progressLabel}</span><div class="soQuotaStages">${stages}</div><div class="soQuotaActions"><button type="button" data-specialops-progress="-1" data-op-id="${esc(op.id)}" data-quota-id="${esc(quota.id)}" aria-label="Уменьшить прогресс" ${current <= 0 ? 'disabled' : ''}>−</button><button type="button" data-specialops-progress="1" data-op-id="${esc(op.id)}" data-quota-id="${esc(quota.id)}" aria-label="Добавить прогресс">+</button></div></div>${rewardHTML}${historyHTML}
     </article>`;
   }
 
@@ -191,9 +244,9 @@
     const progress = operationProgress(op);
     const percent = Math.round(progress.ratio * 100);
     const deadline = deadlineInfo(op, statusKey);
-    const weeklyMode = weeklyViewEnabled();
-    const week = weeklyMode ? weekWindow(op) : null;
-    const quotas = (op.quotas || []).map(q => quotaHTML(op, q, week)).join('');
+    const mode = weeklyQuotaMode();
+    const week = mode === 'operation' ? weekWindow(op) : null;
+    const quotas = (op.quotas || []).map(q => quotaHTML(op, q, mode === 'rolling' ? rollingWeekWindow(op, q) : week, mode)).join('');
     const legacyTasks = (op.tasks || []).map(t => `<button type="button" class="soLegacyTask ${t.done ? 'done' : ''}" data-specialops-task="${esc(t.id)}" data-op-id="${esc(op.id)}"><span>${t.done ? '✓' : ''}</span><b>${esc(t.title)}</b></button>`).join('');
     return `<article class="soOperation ${statusKey}" data-operation="${esc(op.id)}">
       <header class="soOperationHeader"><div class="soOperationIdentity"><span class="soOperationIndex">${String(index + 1).padStart(2, '0')}</span><div><h2>${esc(op.title)}</h2><div class="soOperationDates">${operationDate(op.startDay)} <span>→</span> ${operationDate(op.endDay)}</div></div></div><span class="soStatus ${statusKey}">${statusLabel}</span></header>
@@ -292,6 +345,7 @@
       return normalizeSpecialOperation({ ...existing, quotas: [{
         ...(old || {}), id: old?.id || uid(), title: quotaTitle,
         unit: row.querySelector('[data-so-field="unit"]').value.trim(), target,
+        weeklyAnchorDay: old?.weeklyAnchorDay || TODAY(),
         reward: row.querySelector('[data-so-field="reward"]').value.trim(),
         current: old?.current || 0, history: old?.history || []
       }] }).quotas[0];
