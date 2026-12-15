@@ -37,25 +37,21 @@
     return !!source.manualCompleted || (items.length > 0 && items.every(item => item.done));
   }
 
-  function ladderStepComplete(op, index) {
+  function ladderStepStates(op) {
     const steps = op.steps || [];
-    const step = steps[index];
-    if (!step || steps.slice(0, index).some((_, previous) => !ladderStepComplete(op, previous))) return false;
-    return step.dependsOnOperationId ? prerequisiteClosed(step.dependsOnOperationId) : !!step.done;
-  }
-
-  function ladderStepUnlocked(op, index) {
-    const steps = op.steps || [];
-    const step = steps[index];
-    return !!step && !step.dependsOnOperationId && steps.slice(0, index).every((_, previous) => ladderStepComplete(op, previous));
+    let previousComplete = true;
+    return steps.map(step => {
+      const linked = !!step.dependsOnOperationId;
+      const unlocked = previousComplete && !linked;
+      const done = previousComplete && (linked ? prerequisiteClosed(step.dependsOnOperationId) : !!step.done);
+      previousComplete = done;
+      return { done, unlocked };
+    });
   }
 
   function goals(op) {
     if (op.style !== 'ladder') return standardGoals(op);
-    const steps = (op.steps || []).map((step, index) => {
-      const done = ladderStepComplete(op, index);
-      return { ratio: done ? 1 : 0, done };
-    });
+    const steps = ladderStepStates(op).map(step => ({ ratio: step.done ? 1 : 0, done: step.done }));
     const legacy = (op.tasks || []).map(task => ({ ratio: task.done ? 1 : 0, done: !!task.done }));
     return [...steps, ...legacy];
   }
@@ -272,8 +268,7 @@
     const week = mode === 'operation' && op.style !== 'ladder' ? weekWindow(op) : null;
     const quotas = op.style === 'ladder' ? '' : (op.quotas || []).map(q => quotaHTML(op, q, mode === 'rolling' ? rollingWeekWindow(op, q) : week, mode)).join('');
     const ladder = op.style === 'ladder' ? ladderHTML(op) : '';
-    const progressUnit = op.style === 'ladder' ? 'этапов' : 'результатов';
-    const operationSummary = mode === 'rolling' && op.style !== 'ladder' ? '' : `<div class="soOperationSummary"><div><b>${progress.done} / ${progress.total}</b><span>${progressUnit}</span></div><strong>${percent}%</strong></div><div class="soOperationBar"><i style="width:${percent}%"></i></div>`;
+    const operationSummary = op.style === 'ladder' || mode === 'rolling' ? '' : `<div class="soOperationSummary"><div><b>${progress.done} / ${progress.total}</b><span>результатов</span></div><strong>${percent}%</strong></div><div class="soOperationBar"><i style="width:${percent}%"></i></div>`;
     const legacyTasks = (op.tasks || []).map(t => `<button type="button" class="soLegacyTask ${t.done ? 'done' : ''}" data-specialops-task="${esc(t.id)}" data-op-id="${esc(op.id)}"><span>${t.done ? '✓' : ''}</span><b>${esc(t.title)}</b></button>`).join('');
     return `<article class="soOperation ${statusKey}" data-operation="${esc(op.id)}">
       <header class="soOperationHeader"><div class="soOperationIdentity"><span class="soOperationIndex">${String(index + 1).padStart(2, '0')}</span><div><h2>${esc(op.title)}</h2><div class="soOperationDates">${operationDate(op.startDay)} <span>→</span> ${operationDate(op.endDay)}</div></div></div><span class="soStatus ${statusKey}">${statusLabel}</span></header>
@@ -284,7 +279,7 @@
       ${legacyTasks ? `<section class="soLegacy"><div class="soSectionLabel">Сохранённые обязательные задачи <span>${(op.tasks || []).filter(t => t.done).length}/${(op.tasks || []).length}</span></div>${legacyTasks}</section>` : ''}
       <footer class="soOperationFooter"><div class="soOperationHint">${op.manualCompleted ? 'Завершена вручную' : statusKey === 'waiting' ? `Начнётся через ${Math.max(1, Math.ceil((new Date(`${op.startDay}T00:00:00`).getTime() - new Date(`${TODAY()}T00:00:00`).getTime()) / DAY_MS))} дн.` : statusKey === 'failed' ? 'Операция просрочена и сохранена' : statusKey === 'completed' ? 'Все заданные результаты выполнены' : 'История прогресса сохраняется отдельно'}</div><div class="soOperationActions">
         ${statusKey !== 'archived' ? `<button type="button" class="secondaryBtn" data-specialops-edit="${esc(op.id)}">Редактировать</button>` : ''}
-        ${statusKey !== 'completed' && statusKey !== 'archived' ? `<button type="button" class="secondaryBtn" data-specialops-complete="${esc(op.id)}">Завершить</button>` : op.manualCompleted ? `<button type="button" class="secondaryBtn" data-specialops-reopen="${esc(op.id)}">Снять завершение</button>` : ''}
+        ${op.style !== 'ladder' && statusKey !== 'completed' && statusKey !== 'archived' ? `<button type="button" class="secondaryBtn" data-specialops-complete="${esc(op.id)}">Завершить</button>` : op.style !== 'ladder' && op.manualCompleted ? `<button type="button" class="secondaryBtn" data-specialops-reopen="${esc(op.id)}">Снять завершение</button>` : ''}
         ${statusKey === 'archived' ? `<button type="button" class="secondaryBtn" data-specialops-restore="${esc(op.id)}">Вернуть</button>` : `<button type="button" class="secondaryBtn" data-specialops-archive="${esc(op.id)}">В архив</button>`}
         <button type="button" class="soDeleteBtn" data-specialops-delete="${esc(op.id)}">Удалить</button>
       </div></footer>
@@ -325,7 +320,7 @@
   }
 
   function prerequisiteOptions(selectedId = '', currentId = '') {
-    const eligible = operations().filter(item => item.id !== currentId && item.style !== 'ladder' && standardGoals(item).length > 0);
+    const eligible = operations().filter(item => item.id !== currentId && !item.archived && item.style !== 'ladder' && standardGoals(item).length > 0);
     const selectedExists = eligible.some(item => item.id === selectedId);
     const missing = selectedId && !selectedExists ? operations().find(item => item.id === selectedId) : null;
     return `<option value="">Вручную · после предыдущего шага</option>${missing ? `<option value="${esc(selectedId)}" selected>Недоступная операция · ${esc(missing.title)}</option>` : ''}${eligible.map(item => `<option value="${esc(item.id)}" ${item.id === selectedId ? 'selected' : ''}>${esc(item.title)}${item.archived ? ' · архив' : ''}</option>`).join('')}`;
@@ -342,17 +337,19 @@
   function ladderHTML(op) {
     const steps = op.steps || [];
     if (!steps.length) return '<section class="soLadder"><div class="soLadderEmpty">Добавь этапы через «Редактировать», чтобы собрать лестницу.</div></section>';
-    const doneCount = steps.filter((_, index) => ladderStepComplete(op, index)).length;
+    const statuses = ladderStepStates(op);
+    const doneCount = statuses.filter(step => step.done).length;
     const rows = steps.map((step, index) => {
-      const complete = ladderStepComplete(op, index);
-      const unlocked = ladderStepUnlocked(op, index);
+      const complete = statuses[index].done;
+      const unlocked = statuses[index].unlocked;
       const source = step.dependsOnOperationId ? operations().find(item => item.id === step.dependsOnOperationId) : null;
       const note = step.dependsOnOperationId
-        ? complete ? 'УСЛОВИЕ ЗАКРЫТО' : source ? `ЖДЁТ ЗАВЕРШЕНИЯ · ${source.title}` : 'СВЯЗАННАЯ ОПЕРАЦИЯ НЕ НАЙДЕНА'
+        ? complete ? 'УСЛОВИЕ ЗАКРЫТО' : !source ? 'СВЯЗАННАЯ ОПЕРАЦИЯ НЕ НАЙДЕНА' : source.archived ? 'ОПЕРАЦИЯ В АРХИВЕ · ВЕРНИ ЕЁ' : `ЖДЁТ ЗАВЕРШЕНИЯ · ${source.title}`
         : complete ? 'ШАГ ВЫПОЛНЕН' : unlocked ? 'СЛЕДУЮЩИЙ ШАГ' : 'ОТКРОЕТСЯ ПОСЛЕ ПРЕДЫДУЩЕГО';
       return `<li class="soLadderItem ${complete ? 'done' : ''} ${!complete && !unlocked ? 'locked' : ''}"><button type="button" class="soLadderStep" data-specialops-step="${esc(step.id)}" data-op-id="${esc(op.id)}" aria-pressed="${complete}" ${unlocked ? '' : 'disabled'}><span class="soLadderIndex">${String(index + 1).padStart(2, '0')}</span><span class="soLadderCheck" aria-hidden="true">${complete ? '✓' : ''}</span><span class="soLadderCopy"><b>${esc(step.title)}</b><small>${esc(note)}</small></span><span class="soLadderArrow" aria-hidden="true">${complete ? '✓' : unlocked ? '›' : '·'}</span></button></li>`;
     }).join('');
-    return `<section class="soLadder"><header class="soLadderHeader"><div><b>ЛЕСТНИЦА ДОСТИЖЕНИЙ</b><span>Иди последовательно: следующий шаг откроется после предыдущего</span></div><strong>${doneCount}<i>/</i>${steps.length}</strong></header><ol class="soLadderList">${rows}</ol></section>`;
+    const percent = Math.round(doneCount / Math.max(1, steps.length) * 100);
+    return `<section class="soLadder"><header class="soLadderHeader"><div><b>ЛЕСТНИЦА БИЗНЕСА</b><span>Иди последовательно: следующий шаг откроется после предыдущего</span></div><strong>${doneCount}<i>/</i>${steps.length}</strong></header><div class="soLadderProgress" role="progressbar" aria-label="Прогресс лестницы достижений" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${percent}%"></i></div><ol class="soLadderList">${rows}</ol></section>`;
   }
   function openEditor(id = '') {
     const op = id ? operations().find(item => item.id === id) : null;
@@ -376,7 +373,7 @@
       <label class="soField"><span>Название</span><input data-so-operation-title maxlength="90" required value="${esc(op?.title || '')}" placeholder="Например, SPECIAL OPERATION: LOGGING"></label>
       <label class="soField"><span>Описание <small>необязательно</small></span><textarea data-so-operation-description maxlength="500" rows="3" placeholder="Что нужно получить за этот период">${esc(op?.description || '')}</textarea></label>
       <div class="soDateFields"><label class="soField"><span>Начало</span><input data-so-operation-start type="date" value="${esc(start)}" required></label><label class="soField"><span>Окончание</span><input data-so-operation-end type="date" value="${esc(end)}" required></label></div>
-      <label class="soField soStyleField"><span>Формат спецоперации</span><select data-so-operation-style><option value="quota" ${style === 'quota' ? 'selected' : ''}>Количественные квоты</option><option value="ladder" ${style === 'ladder' ? 'selected' : ''}>Лестница достижений · шаги по порядку</option></select></label>
+      <label class="soField soStyleField"><span>Формат спецоперации</span><select data-so-operation-style><option value="quota" ${style === 'quota' ? 'selected' : ''}>Количественные квоты</option><option value="ladder" ${style === 'ladder' ? 'selected' : ''}>Лестница бизнеса · шаги по порядку</option></select></label>
       <div class="soEditorSection" data-so-style-section="quota" ${style === 'ladder' ? 'hidden' : ''}><div class="soEditorSectionHead"><div><b>Количественные цели</b><span>Одна строка — одна квота. Этапы прогресса считаются автоматически.</span></div><button type="button" class="secondaryBtn" data-specialops-quota-add>＋ Результат</button></div><div class="soEditQuotaList" data-specialops-quota-list>${(op?.quotas || []).map(quotaRow).join('')}</div><div class="soEditorNote">Например: «Логирование», единица «лога», цель 4. Счётчик будет показывать 0/4, затем 1/4, 2/4 и так далее.</div></div>
       <div class="soEditorSection soLadderEditor" data-so-style-section="ladder" ${style !== 'ladder' ? 'hidden' : ''}><div class="soEditorSectionHead"><div><b>Последовательность шагов</b><span>Свяжи шаг с обычной спецоперацией — он отметится сам после её завершения.</span></div><button type="button" class="secondaryBtn" data-specialops-step-add>＋ Добавить шаг</button></div><div class="soEditStepList" data-specialops-step-list>${steps.map(step => ladderStepRow(step, op?.id || '')).join('')}</div><div class="soEditorNote">Шаги открываются по порядку. Если для шага выбрана операция, поставить галочку вручную нельзя — дождись её завершения.</div></div>
       ${op?.tasks?.length ? `<div class="soEditorNote">Старые обязательные задачи сохранены отдельно и не смешиваются с квотами или шагами лестницы.</div>` : ''}
@@ -397,7 +394,7 @@
     if (!validDayString(startDay) || !validDayString(endDay) || endDay < startDay) return notify('Проверь даты: окончание не может быть раньше начала');
     const oldQuotas = new Map((existing?.quotas || []).map(q => [q.id, q]));
     const quotaRows = [...form.querySelectorAll('[data-specialops-quota-row]')];
-    if (quotaRows.some(row => row.dataset.specialopsQuotaRow && !row.querySelector('[data-so-field="title"]').value.trim())) return notify('Укажи название квоты или удали её кнопкой ×');
+    if (style === 'quota' && quotaRows.some(row => row.dataset.specialopsQuotaRow && !row.querySelector('[data-so-field="title"]').value.trim())) return notify('Укажи название квоты или удали её кнопкой ×');
     const quotas = quotaRows.map(row => {
       const old = oldQuotas.get(row.dataset.specialopsQuotaRow);
       const quotaTitle = row.querySelector('[data-so-field="title"]').value.trim();
@@ -462,10 +459,12 @@
     if (!op || op.archived || op.style !== 'ladder') return;
     const index = (op.steps || []).findIndex(step => step.id === stepId);
     const step = op.steps[index];
-    if (!step || step.dependsOnOperationId || !ladderStepUnlocked(op, index)) return;
+    if (!step) return;
+    const statuses = ladderStepStates(op);
+    if (step.dependsOnOperationId || !statuses[index]?.unlocked) return;
     if (step.done) {
       const downstream = (op.steps || []).slice(index + 1);
-      if (downstream.some((_, offset) => ladderStepComplete(op, index + offset + 1)) && !confirm('Снять этот шаг и сбросить выполненные следующие шаги?')) return;
+      if (statuses.slice(index + 1).some(item => item.done) && !confirm('Снять этот шаг и сбросить выполненные следующие шаги?')) return;
       downstream.forEach(next => { if (!next.dependsOnOperationId) next.done = false; });
     }
     step.done = !step.done;
@@ -499,6 +498,7 @@
   function completeOperation(id, complete) {
     const op = operations().find(item => item.id === id);
     if (!op) return;
+    if (op.style === 'ladder' && complete) return notify('Закрой все шаги лестницы по порядку');
     op.manualCompleted = complete;
     op.completedAt = complete ? Date.now() : null;
     op.updatedAt = Date.now();
