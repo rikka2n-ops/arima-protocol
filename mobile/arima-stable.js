@@ -30,7 +30,7 @@ window.createArimaStable = function createArimaStable(app) {
     <div class="stPref"><div><h3>На главном экране</h3>${Object.entries(sections).map(([k,v])=>`<label>${v}<input type="checkbox" data-st-pref="${k}"></label>`).join('')}
     <label>Сначала после задач<select data-st-pref="first" aria-label="Порядок блоков"><option value="habits">Привычки</option><option value="meals">Питание</option></select></label></div>
     <div><h3>Инструменты</h3>${Object.entries({search:'Найти в ARIMA',templates:'Шаблоны дел',history:'История изменений',health:'Диагностика'}).map(([k,v])=>`<button data-st-action="${k}">${v}<span>›</span></button>`).join('')}
-    <small>ARIMA STABLE · 1.0</small></div></div>`;
+    <small>ARIMA STABLE · 1.0.1</small></div></div>`;
   root.querySelector('.rankGroup').after(group);
   const quick=document.createElement('button');
   quick.type='button';quick.id='stFind';quick.title='Поиск · Ctrl K';quick.setAttribute('aria-label','Поиск по приложению');
@@ -257,7 +257,7 @@ window.createArimaStable = function createArimaStable(app) {
   });
   calls.set('health',async()=>{
     const id=app.user;
-    show('Диагностика',`<p>ARIMA STABLE · 1.0</p><div id="stReport" aria-live="polite"></div><button data-history>История и копии ›</button>`,()=>invoke('history'));
+    show('Диагностика',`<p>ARIMA STABLE · 1.0.1</p><div id="stReport" aria-live="polite"></div><button data-history>История и копии ›</button>`,()=>invoke('history'));
     const report=$('stReport');
     const storage=await navigator.storage?.estimate?.().catch(()=>null);
     let ok=false;

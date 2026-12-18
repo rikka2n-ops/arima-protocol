@@ -11,9 +11,15 @@ async function run(s){
  assert(await anon.evaluate(()=>!!window.supabase?.createClient));
  console.log('Bundled SDK and signed-out screen OK');
  if(!touch){
-   await anon.evaluate(async()=>{await navigator.serviceWorker.ready});
-   await anon.waitForFunction(()=>navigator.serviceWorker.controller);
-   await ctx.setOffline(true);await anon.reload({waitUntil:'domcontentloaded'});
+   await anon.waitForFunction(()=>navigator.serviceWorker.controller,null,{timeout:30000});
+   const cached=await anon.evaluate(async()=>{
+     const hit=await caches.match(new URL('./',location.href));
+     return !!hit && hit.ok && !hit.redirected;
+   });
+   assert(cached,'Pages must cache the canonical URL without a redirect');
+   await ctx.setOffline(true);
+   const response=await anon.reload({waitUntil:'domcontentloaded'});
+   assert(response.ok() && response.fromServiceWorker(),'Offline navigation must be served from the service worker');
    await anon.waitForSelector('#arima-cloud-email');console.log('PWA offline shell OK');
  }
  await ctx.close();
