@@ -1,5 +1,5 @@
 // Every shell has one version. A failed install keeps the previous build.
-const CACHE = 'arima-stable-1.0.1';
+const CACHE = 'arima-stable-1.1.0';
 const FILES = [
   './','manifest.webmanifest','arima-config.js','arima-media.js','arima-cloud.js',
   'arima-tutorial.js','arima-product-pass.js','rank-purpose-panels.js','arima-training-progress.js',
@@ -31,9 +31,9 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
     const hit=await cache.match(key);
-    if(hit)return hit;
-    const response=await fetch(req);
-    if(response.ok&&response.type==='basic')await cache.put(key,response.clone()).catch(()=>{});
+    if(hit && !hit.redirected)return hit;
+    const response=await fetch(key===self.registration.scope?key:req);
+    if(response.ok&&!response.redirected&&response.type==='basic')await cache.put(key,response.clone()).catch(()=>{});
     return response;
   })());
 });

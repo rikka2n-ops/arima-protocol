@@ -21,7 +21,27 @@ window.createArimaStable = function createArimaStable(app) {
   document.addEventListener('DOMContentLoaded',()=>{for(const button of document.querySelectorAll('.navBtn[data-view],.arimaMenuItem[data-menu-view]')){
     const d=navigation[button.dataset.view||button.dataset.menuView];
     if(d&&button.firstElementChild)button.firstElementChild.innerHTML=icon(d);
-  }},{once:true});
+  }
+    // Move the existing button, so there is only one portrait, one focus target and one set of IDs.
+    const compact=matchMedia('(max-width:820px)');
+    const rail=document.querySelector('.railBottom'), head=document.querySelector('.arimaMenuHead');
+    const card=$('rankRailCard'), drawer=$('arima-mobile-menu');
+    const place=()=>{
+      card.toggleAttribute('data-menu-close',compact.matches);
+      if(compact.matches) head.after(card);
+      else {
+        rail.append(card);
+        if(drawer.classList.contains('open'))head.querySelector('[data-menu-close]').click();
+      }
+    };
+    place();compact.addEventListener('change',place);
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape' && drawer.classList.contains('open')){
+        head.querySelector('[data-menu-close]').click();
+        document.querySelector('[data-menu-open]').focus();
+      }
+    });
+  },{once:true});
   const sections = {progress:'Прогресс дня',arc:'Путь к званию',habits:'Трекер привычек',meals:'Питание'};
   const root = document.querySelector('#view-settings .settingsGroups');
   const group = document.createElement('details');
@@ -30,11 +50,11 @@ window.createArimaStable = function createArimaStable(app) {
     <div class="stPref"><div><h3>На главном экране</h3>${Object.entries(sections).map(([k,v])=>`<label>${v}<input type="checkbox" data-st-pref="${k}"></label>`).join('')}
     <label>Сначала после задач<select data-st-pref="first" aria-label="Порядок блоков"><option value="habits">Привычки</option><option value="meals">Питание</option></select></label></div>
     <div><h3>Инструменты</h3>${Object.entries({search:'Найти в ARIMA',templates:'Шаблоны дел',history:'История изменений',health:'Диагностика'}).map(([k,v])=>`<button data-st-action="${k}">${v}<span>›</span></button>`).join('')}
-    <small>ARIMA STABLE · 1.0.1</small></div></div>`;
+    <small>ARIMA STABLE · 1.1</small></div></div>`;
   root.querySelector('.rankGroup').after(group);
   const quick=document.createElement('button');
   quick.type='button';quick.id='stFind';quick.title='Поиск · Ctrl K';quick.setAttribute('aria-label','Поиск по приложению');
-  quick.dataset.stAction='search';quick.innerHTML=lens;
+  quick.dataset.stAction='search';quick.innerHTML=lens+'<span>Поиск</span><kbd>Ctrl K</kbd>';
   document.querySelector('.arimaMobileMenuButton').after(quick);
   const dialog=document.createElement('dialog');
   dialog.id='stDialog';dialog.setAttribute('aria-labelledby','stTitle');
@@ -67,6 +87,10 @@ window.createArimaStable = function createArimaStable(app) {
   const preferences=()=>app.state.v54?.homeLayout||{};
   function layout(){
     const pref=preferences(), home=$('view-tasks');
+    for(const entry of document.querySelectorAll('.arimaMenuItem[data-menu-view],.navBtn[data-view]')){
+      if((entry.dataset.menuView||entry.dataset.view)===app.view)entry.setAttribute('aria-current','page');
+      else entry.removeAttribute('aria-current');
+    }
     for(const k of Object.keys(sections))home.classList.toggle('stNo-'+k,pref[k]===false);
     home.classList.toggle('stMealsFirst',pref.first==='meals');
     for(const el of group.querySelectorAll('[data-st-pref]')){
@@ -257,7 +281,7 @@ window.createArimaStable = function createArimaStable(app) {
   });
   calls.set('health',async()=>{
     const id=app.user;
-    show('Диагностика',`<p>ARIMA STABLE · 1.0.1</p><div id="stReport" aria-live="polite"></div><button data-history>История и копии ›</button>`,()=>invoke('history'));
+    show('Диагностика',`<p>ARIMA STABLE · 1.1</p><div id="stReport" aria-live="polite"></div><button data-history>История и копии ›</button>`,()=>invoke('history'));
     const report=$('stReport');
     const storage=await navigator.storage?.estimate?.().catch(()=>null);
     let ok=false;

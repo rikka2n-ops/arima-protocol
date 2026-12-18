@@ -173,3 +173,175 @@ html body .app #view-tasks #campaignBar #campaignDayCounter{font-variant-numeric
 html body:is(.protocol-minimal,.total-black) .app #view-tasks #taskContent .taskList>.task.done{opacity:1!important;filter:none!important}
 html body:is(.protocol-minimal,.total-black) .app #view-tasks #taskContent .taskList>.task.done .taskTitle{opacity:1!important;color:#a6a8ad!important}
 html.v68-light body .app #view-tasks #taskContent .taskList>.task.done .taskTitle{color:#555!important}
+
+/* Shared web shell and character. Only the frame and the progress line take the rank colour. */
+body {
+  --ui-face: -apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",sans-serif;
+  --ui-display: -apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI",sans-serif;
+  --ui-panel:#13161c; --ui-dim:#a2aab8; --ui-rail:#0e1015; --ui-ink:#f2f4f9;
+  --ui-line:#b4c6e21c; --ui-hover:#e3ecff0a; --ui-mark:var(--st-accent);
+  --ui-soft:color-mix(in srgb,var(--ui-mark) 12%,transparent);
+  --ui-fill:color-mix(in srgb,var(--ui-panel) 96%,transparent);
+  --ui-good:#83dbb2; --ui-r:min(12px,var(--st-radius));
+  --ui-outer:min(18px,calc(var(--st-radius) * 1.3));
+}
+body.total-black {
+  --ui-rail:#070707;--ui-panel:#111;--ui-dim:#a5a5a5;--ui-line:#ffffff16;
+  --ui-mark:#f4f4f4;--ui-good:#eee;--ui-ink:#f8f8f8;--ui-hover:#ffffff08;
+}
+html.v68-light body {
+  --ui-panel:#fff;--ui-rail:#f6f7fa;--ui-dim:#526073;--ui-line:#16244120;
+  --ui-ink:#151a22;--ui-mark:#235ba2;--ui-good:#15745b;--ui-hover:#24375f09;
+}
+@media(min-width:821px){
+  html body:not(.focusMode) .app:not(.subtaskMode){grid-template-columns:clamp(258px,21.5vw,314px) minmax(0,1fr)!important;grid-template-rows:58px minmax(0,1fr)!important}
+  html body .app .topbar{padding:0 24px!important}
+  html body .app .rail{padding:clamp(14px,1.35vw,22px)!important;background:color-mix(in srgb,var(--ui-rail) 96%,transparent)!important;border-inline-end:1px solid var(--ui-line)!important;gap:0!important;overflow-y:auto!important;scrollbar-width:thin}
+  html body .app .rail .railBottom{order:-1!important;flex:none;margin:0!important;width:100%!important;padding:0!important;min-width:0}
+  html body .app .rail .nav{display:grid;grid-template-columns:minmax(0,1fr);padding:0!important;gap:5px!important;width:100%;margin:22px 0 0!important;align-content:start}
+  html body .app .rail .navBtn{min-height:46px!important;display:flex!important;align-items:center!important;gap:13px!important;padding:0 15px!important}
+  html body.off-tabranks .app .rail .navBtn[data-view="ranks"]{display:none!important}
+  html body .app .rail .navBtn .ico svg{width:19px;height:19px}
+  html body .app .rail .navBtn::before,html body .app .rail .navBtn::after{display:none!important}
+  html body .app .topbar #stFind{display:flex;align-items:center;gap:10px;width:auto;min-width:172px;padding:0 8px 0 12px!important;height:34px!important;min-height:0!important;border:1px solid var(--ui-line)!important;border-radius:var(--ui-r)!important;background:var(--ui-hover)!important;font:500 13px var(--ui-face)!important;text-transform:none!important;color:var(--ui-dim)!important;letter-spacing:normal!important;box-shadow:none!important}
+  #stFind kbd{font:500 11px var(--ui-face);margin-left:auto;border:1px solid var(--ui-line);padding:2px 6px;border-radius:min(5px,var(--ui-r))}
+  html body .app .topbar .clock{font:600 15px var(--ui-face)!important;letter-spacing:.02em!important;font-variant-numeric:tabular-nums!important}
+}
+html body .app .topbar{background:color-mix(in srgb,var(--ui-rail) 96%,transparent)!important;border-bottom:1px solid var(--ui-line)!important;box-shadow:none!important}
+html body .app .topbar .brand strong{font:730 17px/1 var(--ui-display)!important;letter-spacing:.255em!important;color:var(--ui-ink)!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+html body:not(.classic) .app .topbar .brandOps,html body .app .topbar #opsLiveDot,.arimaMenuHead small{display:none!important}
+html body .app .rail .navBtn,html body #arima-mobile-menu .arimaMenuItem{
+  background:transparent!important;color:var(--ui-dim)!important;font:550 15px/1.3 var(--ui-face)!important;letter-spacing:0!important;
+  border:1px solid transparent!important;box-shadow:none!important;border-radius:var(--ui-r)!important;text-transform:none!important;clip-path:none!important
+}
+html body .app .rail .navBtn.active,html body #arima-mobile-menu .arimaMenuItem[aria-current]{
+  background:var(--ui-soft)!important;color:var(--ui-ink)!important
+}
+html body #arima-mobile-menu .arimaMenuItem>span{color:inherit!important}
+html body #arima-mobile-menu .arimaMenuItem[aria-current]>span,html body .app .rail .navBtn.active .ico{color:var(--ui-mark)!important}
+html body #arima-mobile-menu .arimaMenuPanel{
+  width:min(84vw,338px);min-width:0;background:var(--ui-rail)!important;
+  padding:calc(12px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain
+}
+html body #arima-mobile-menu .arimaMenuHead{margin:0 0 14px;padding-left:4px;color:var(--ui-ink)!important;letter-spacing:.23em}
+html body #arima-mobile-menu .arimaMenuHead button{width:40px;height:40px;background:var(--ui-hover);color:inherit}
+html body #arima-mobile-menu .arimaMenuBackdrop{backdrop-filter:none;-webkit-backdrop-filter:none;background:#0009}
+@media(max-width:820px){
+  html body .app .topbar #stFind :is(span,kbd){display:none!important}
+  html body .app .topbar #stFind{margin-left:2px!important;order:1!important;min-height:40px!important}
+  html body .app .topbar .brand{margin-left:auto!important}
+  html body .app .topbar .arimaMobileMenuButton{border:none!important;background:transparent!important;box-shadow:none!important}
+  html body .app .arimaMobileMenuButton span{background-color:var(--ui-ink)!important}
+}
+html body #rankRailCard.rankRailCard {
+  --frame:color-mix(in srgb,var(--rank-accent) 78%,#e6f0ff);
+  --edge:clamp(14px,1.2vw,18px);
+  display:block!important;box-sizing:border-box!important;position:relative;cursor:pointer;
+  width:100%!important;max-width:none!important;margin:0!important;padding:0!important;
+  min-height:0!important;max-height:none!important;height:auto!important;overflow:hidden;
+  text-align:left!important;border:1px solid var(--frame)!important;border-radius:var(--ui-outer)!important;
+  background:#101318!important;color:#fff!important;box-shadow:none!important;
+  clip-path:none!important;letter-spacing:normal!important;text-transform:none!important;
+  font:500 14px/1.35 var(--ui-face)!important;isolation:isolate;white-space:normal!important
+}
+html body #rankRailCard::before,html body #rankRailCard::after{display:none!important}
+html body.total-black #rankRailCard.rankRailCard{background:#090909!important}
+html body:is(.off-rankcard,.focusMode,.v65NoRanks) #rankRailCard.rankRailCard,
+html body:not(.arima-auth-ready) #rankRailCard.rankRailCard{display:none!important}
+html body #arima-mobile-menu #rankRailCard.rankRailCard{margin-bottom:16px!important}
+html body #rankRailCard .characterPortrait{display:block;position:relative;isolation:isolate;width:100%;aspect-ratio:1.04;max-height:34vh;max-height:34dvh;background:#101318;overflow:hidden}
+html body #rankRailCard #rankRailAvatar{
+  position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 40%!important;
+  display:block;filter:none!important;mix-blend-mode:normal!important;border:0!important;border-radius:0!important;opacity:1!important
+}
+.characterPortrait::after,.rankPromotionArt::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,#05070a0d 32%,#080b1040 54%,#080b10b5 76%,#101318 100%)
+}
+body.total-black .characterPortrait::after{background:linear-gradient(transparent 35%,#09090999 72%,#090909)}
+#rankRailCard .characterInsignia{
+  position:absolute;top:14px;left:var(--edge);background:#080b10ce;color:#fff;
+  display:flex;align-items:center;gap:6px;border-radius:min(8px,var(--ui-r));padding:5px 9px;
+  border:1px solid #ffffff36;z-index:1;font-size:13px;font-weight:650;line-height:18px;max-width:80%;overflow:hidden
+}
+#rankRailCard .characterInsignia svg,#rankRailRewards svg{width:19px;height:19px;flex-shrink:0;color:var(--frame)}
+#rankRailCard .characterIdentity{position:absolute;inset:auto var(--edge) 4px;display:grid;gap:4px;z-index:1}
+html body #rankRailCard #rankRailRarity{display:flex!important;align-items:center;gap:7px;letter-spacing:.12em!important;font:650 10px/1.5 var(--ui-face)!important;color:color-mix(in srgb,var(--frame) 65%,white)!important;text-shadow:0 1px 5px #000}
+#rankRailRarity::before{content:"";width:6px;height:6px;background:var(--frame);transform:rotate(45deg);border-radius:1px}
+html body #rankRailCard #rankRailName{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;letter-spacing:-.03em!important;font:700 clamp(23px,2vw,29px)/1.1 var(--ui-display)!important;color:#fff!important;text-shadow:0 1px 10px #0007}
+.characterDetails{display:grid;gap:9px;padding:14px var(--edge) 16px;color:#c3cbd6}
+.characterNext{display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:13px}
+#rankRailTarget{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rankRailPercent{font:650 13px/1.25 var(--ui-face);color:#fff;font-variant-numeric:tabular-nums}
+.characterScale{height:5px;border-radius:4px;overflow:hidden;background:#ffffff20}
+#rankRailProgress{display:block;height:100%;border-radius:inherit;background:var(--frame);transition:width .24s ease}
+#rankRailNumbers{font-size:12px;line-height:1.4;color:#adb6c4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#rankRailNumbers:empty,#rankRailRewards[hidden]{display:none!important}
+html body #rankRailRewards:not([hidden]){display:flex;align-items:center;gap:13px;border-top:1px solid #ffffff1c;padding-top:13px;margin-top:5px;line-height:1.35}
+#rankRailRewards>span{display:grid;min-width:0;gap:3px}
+#rankRailRewardLabel{font-size:12px;color:#adb6c4}
+#rankRailPrize{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;font-weight:600;color:#f5f7fb}
+@media(max-height:700px){
+  html body #rankRailCard .characterPortrait{max-height:clamp(150px,28dvh,200px)}
+  html body #rankRailCard .characterDetails{padding-block:11px;gap:6px}
+  html body .app .rail .nav{margin-top:12px!important;gap:2px!important}
+  html body #rankRailCard #rankRailName{font-size:22px!important}
+}
+@media(hover:hover){
+  html body .app .rail .navBtn:not(.active):hover,html body #arima-mobile-menu .arimaMenuItem:hover{color:var(--ui-ink)!important;background:var(--ui-hover)!important}
+  html body #rankRailCard.rankRailCard:hover{border-color:color-mix(in srgb,var(--frame) 50%,white)!important}
+}
+html body #rankRailCard:focus-visible,html body .app :is(.navBtn,.taskToolsToggle,.sideDayArrow,summary):focus-visible{outline:2px solid var(--ui-mark)!important;outline-offset:3px}
+
+/* Rank award: one entrance, no looping effects. */
+html body #rankPromotionOverlay{
+  z-index:999100;background:#030609d9;padding:16px;transition:opacity .16s ease,visibility .16s ease
+}
+#rankPromotionOverlay::before,#rankPromotionOverlay::after,#rankPromotionOverlay .rankPromotionArt::before{display:none!important}
+html body #rankPromotionOverlay .rankPromotionPanel{
+  width:min(392px,100%);display:block;min-height:0;max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;
+  border:1px solid var(--rank-accent)!important;border-radius:var(--ui-outer)!important;
+  background:#101318!important;box-shadow:0 20px 70px #0007!important;transform:none;
+}
+#rankPromotionOverlay .rankPromotionArt{
+  display:block;position:relative;min-height:0;height:clamp(120px,35dvh,315px);max-height:none;border:0;overflow:hidden
+}
+#rankPromotionOverlay .rankPromotionArt img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 38%;filter:none!important}
+#rankPromotionOverlay .rankPromotionArt::after{background:linear-gradient(transparent 43%,#101318 100%)}
+.promotionMark{position:absolute;inset:auto 0 0;text-align:center;z-index:4;font:650 34px var(--ui-display);letter-spacing:.04em;color:white;text-shadow:0 2px 6px #0007}
+#rankPromotionOverlay .rankPromotionBody{padding:14px 24px 24px;text-align:center;color:#fff;overflow-wrap:anywhere}
+#rankPromotionOverlay .rankPromotionKicker{font:650 11px/1.5 var(--ui-face);letter-spacing:.1em;color:color-mix(in srgb,var(--rank-accent),#fff 45%)}
+#promotionTitle{font:700 29px/1.15 var(--ui-display);margin:8px 0;letter-spacing:-.03em}
+.promotionFacts{font:500 13px/1.45 var(--ui-face);color:#bac2ce}
+.promotionPrizes{border-top:1px solid #ffffff20;margin-top:18px;padding-top:16px;display:grid;gap:4px;font:550 16px/1.35 var(--ui-face)}
+.promotionPrizes small{color:#acb3be;font-size:12px}
+html body #rankPromotionOverlay #rankPromotionAccept{width:100%;min-height:46px;background:#f1f5fa!important;border:0!important;color:#101318!important;box-shadow:none!important;border-radius:var(--ui-r)!important;letter-spacing:normal!important;text-transform:none!important;font:650 15px var(--ui-face)!important;margin:20px auto 0}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.no-motion) #rankPromotionOverlay.show .rankPromotionPanel{animation:rankAppear .36s cubic-bezier(.16,.76,.32,1) both!important}
+  body:not(.no-motion) #rankPromotionOverlay.show .rankPromotionArt img{animation:portraitAppear .72s cubic-bezier(.16,.76,.32,1) both!important}
+  body:not(.no-motion) #rankPromotionOverlay.show .rankPromotionBody{animation:rankAppear .34s .06s ease-out backwards!important}
+  body:not(.no-motion) #arima-mobile-menu.open .arimaMenuPanel{animation:drawerIn .2s cubic-bezier(.18,.72,.24,1) both!important}
+}
+@keyframes drawerIn{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes rankAppear{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes portraitAppear{from{transform:scale(1.07)}to{transform:scale(1)}}
+body.no-motion :is(#rankPromotionOverlay,#rankRailProgress,#arima-mobile-menu *){animation:none!important;transition:none!important}
+
+html body.protocol-minimal .app #rankRailCard #rankRailRarity,html body.total-black .app #rankRailCard #rankRailRarity{display:flex!important}
+html body #view-ranks #rankIncomeForm[hidden],html body #view-tasks #campaignBar[hidden],html body .app .pageHead :is(.eyebrow,.pageSub),html body .app #arima-account-settings .settingsNote:first-child,html body .app #arima-account-settings #arima-cloud-status-detail[data-state=connected],html body .app #view-specialops .soEmpty [data-specialops-create]{display:none!important}
+html body .app .main .pageHead{margin:0 0 18px!important;padding:0!important;min-height:44px!important;border:none!important;align-items:center!important}
+html body .app .main :is(.pageTitle,#sideDayLabel){font:680 clamp(24px,2.4vw,32px)/1.2 var(--ui-display)!important;text-transform:none!important;letter-spacing:-.03em!important}
+html body .app .main :is(.settingsGroup,#arima-account-settings,#arima-sync-status,.rankHeroFinal,#rankIncomeHost,#todayBox,.soCard,.soEmpty,#dayModeHabits,#dayModeMeals,#campaignBar){border-radius:var(--st-radius)!important;background:var(--ui-fill)!important;color:var(--ui-ink)!important;box-shadow:none!important;border:1px solid var(--ui-line)!important;clip-path:none!important}
+html body .app .main :is(.settingsGroupTitle>b,.battleTitle,.dayModeMain,.tdHead>b,#stProgress b,.riHead b){font:600 15px/1.35 var(--ui-face)!important;letter-spacing:normal!important;text-transform:none!important;color:var(--ui-ink)!important}
+html body .app .main :is(.soPageIntro,.soPageFilters button,#arima-sync-message,.tdRow span,.tdHead span,.rankProgressText span,.riActions span,.riHead span,.settingsNote){font:500 12px/1.5 var(--ui-face)!important;text-transform:none!important;letter-spacing:normal!important;color:var(--ui-dim)!important}
+html body .app .main #dayModeHabits.collapsed .battleHead{padding:0!important;border:none!important;min-height:36px!important}
+html body .app #taskContent .taskList>.task:not(.editMode){background:var(--ui-fill)!important;border-color:var(--ui-line)!important;box-shadow:none!important}
+html body .app #taskContent .taskList>.task .taskMainInner .taskTitle{font:550 15px/1.3 var(--ui-face)!important;color:var(--ui-ink)!important;letter-spacing:normal!important}
+html body .app #taskContent .taskList>.task.done .taskMainInner .taskTitle{color:var(--ui-dim)!important}
+html body .app #taskContent .taskList>.task .taskBar{height:2px!important;background:transparent!important}
+html body .app #taskContent .taskList>.task .taskBar i{background:var(--ui-good)!important}
+html body .app #taskContent .taskList>.task .taskMainInner .taskSubCount{font:500 13px var(--ui-face)!important;color:var(--ui-dim)!important}
+html body .app .main #view-tasks .taskToolsToggle{width:48px!important;height:48px!important;border:0!important;background:var(--ui-mark)!important;color:var(--ui-rail)!important;border-radius:var(--ui-r)!important;box-shadow:none!important}
+html body .app .main #view-tasks .taskToolsToggle span{color:inherit!important}
+@media(max-height:620px){html body #arima-mobile-menu .arimaMenuItem{min-height:44px}html body #arima-mobile-menu .arimaMenuHead{margin-bottom:6px}html body #arima-mobile-menu #rankRailCard.rankRailCard{margin-bottom:8px!important}}
+@media(hover:hover){html body .app #taskContent .taskList>.task:not(.editMode):hover,html body .app .main .settingsGroup:hover{border-color:color-mix(in srgb,var(--ui-mark) 42%,transparent)!important}}
