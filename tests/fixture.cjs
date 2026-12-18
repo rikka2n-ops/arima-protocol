@@ -5,6 +5,8 @@ const http=require('node:http');
 async function setup(){
  const base=path.resolve(__dirname,'../mobile');
  const server=http.createServer((req,res)=>{
+  // Cloudflare Pages canonicalizes the entry before serving HTML.
+  if(req.url==='/index.html'){res.writeHead(308,{Location:'/'});return res.end()}
   const file=path.resolve(base,'.'+new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
   if(!file.startsWith(base+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end()}
   res.setHeader('Content-Type',({js:'application/javascript',css:'text/css',html:'text/html; charset=utf-8',svg:'image/svg+xml',png:'image/png',webmanifest:'application/manifest+json'})[file.split('.').pop()]||'application/octet-stream');

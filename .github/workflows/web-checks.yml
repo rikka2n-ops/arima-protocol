@@ -16,10 +16,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: npm install --no-save --ignore-scripts playwright@1.62.1
@@ -27,7 +27,11 @@ jobs:
       - name: Test actions, storage and sync
         env:
           WEBKIT: ${{ matrix.browser == 'webkit' && '1' || '' }}
+        shell: bash
         run: |
-          node tests/stable.cjs
-          node tests/quality.cjs
-          node tests/sync.cjs
+          for suite in stable quality sync; do
+            if ! node "tests/$suite.cjs" 2>&1 | tee "$RUNNER_TEMP/test.log"; then
+              echo "::error file=tests/$suite.cjs::$(tail -c 1900 "$RUNNER_TEMP/test.log" | tr '\n' ' ')"
+              exit 1
+            fi
+          done

@@ -1,7 +1,7 @@
 // Every shell has one version. A failed install keeps the previous build.
-const CACHE = 'arima-stable-1.0.0';
+const CACHE = 'arima-stable-1.0.1';
 const FILES = [
-  'index.html','manifest.webmanifest','arima-config.js','arima-media.js','arima-cloud.js',
+  './','manifest.webmanifest','arima-config.js','arima-media.js','arima-cloud.js',
   'arima-tutorial.js','arima-product-pass.js','rank-purpose-panels.js','arima-training-progress.js',
   'arima-rank-arcs.js','arima-special-operations.js','arima-life-tools.js','arima-stable.js',
   'arima-fluid.css','arima-premium.css','arima-special-operations.css','arima-stable.css',
@@ -25,7 +25,8 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET'||url.origin!==self.location.origin)return;
   // Never cache login redirects, profile data or API requests.
   if(url.search||url.hash)return;
-  const key=url.href===self.registration.scope?new URL('index.html',url).href:url.href;
+  // Pages redirects index.html to the scope. Navigation requests reject a cached redirect.
+  const key=url.href===new URL('index.html',self.registration.scope).href?self.registration.scope:url.href;
   if(!shell.has(key)&&!url.pathname.startsWith(new URL('assets/',self.registration.scope).pathname))return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
