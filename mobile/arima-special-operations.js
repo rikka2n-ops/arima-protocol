@@ -10,6 +10,7 @@
     console.error('ARIMA Special Operations: application bridge is unavailable');
     return;
   }
+  const remember = label => core.captureUndo(label,{kind:'operations'});
   const state = { get v54() { return core.getState().v54; } };
   const { specialOperation, normalizeSpecialOperation, TODAY, shiftDay, validDayString, esc, uid, save, closeModal, renderAll, notify } = core;
  let filter = 'current';
@@ -423,6 +424,7 @@
       startDay, endDay, quotas, steps: style === 'ladder' ? steps : (existing?.steps || []), tasks: existing?.tasks || [], archived: existing?.archived || false,
       manualCompleted: existing?.manualCompleted || false, createdAt: existing?.createdAt || Date.now(), updatedAt: Date.now()
     });
+    remember(existing?'Изменение спецоперации':'Новая спецоперация');
     if (existing) list[list.indexOf(existing)] = result;
     else list.push(result);
     state.v54.specialOperations = list;
@@ -442,6 +444,7 @@
     const before = Math.max(0, Number(quota.current) || 0);
     const after = Math.max(0, before + Number(delta));
     if (after === before) return;
+    remember('Изменение квоты');
     quota.current = after;
     quota.history.push({ id: uid(), delta: after - before, before, after, at: Date.now(), source: 'manual' });
     op.updatedAt = Date.now();
@@ -465,8 +468,10 @@
     if (step.done) {
       const downstream = (op.steps || []).slice(index + 1);
       if (statuses.slice(index + 1).some(item => item.done) && !confirm('Снять этот шаг и сбросить выполненные следующие шаги?')) return;
+      remember('Отмена шага спецоперации');
       downstream.forEach(next => { if (!next.dependsOnOperationId) next.done = false; });
     }
+    if(!step.done) remember('Шаг спецоперации');
     step.done = !step.done;
     op.updatedAt = Date.now();
     save();
@@ -478,6 +483,7 @@
     const op = operations().find(item => item.id === opId);
     const task = op?.tasks?.find(item => item.id === taskId);
     if (!task || op.archived) return;
+    remember('Дело спецоперации');
     task.done = !task.done;
     op.updatedAt = Date.now();
     save();
@@ -488,6 +494,7 @@
   function archiveOperation(id, archived) {
     const op = operations().find(item => item.id === id);
     if (!op) return;
+    remember(archived?'Перенос в архив':'Возврат из архива');
     op.archived = archived;
     op.updatedAt = Date.now();
     save();
@@ -499,6 +506,7 @@
     const op = operations().find(item => item.id === id);
     if (!op) return;
     if (op.style === 'ladder' && complete) return notify('Закрой все шаги лестницы по порядку');
+    remember('Статус спецоперации');
     op.manualCompleted = complete;
     op.completedAt = complete ? Date.now() : null;
     op.updatedAt = Date.now();
@@ -509,7 +517,8 @@
 
   function deleteOperation(id) {
     const op = operations().find(item => item.id === id);
-    if (!op || !confirm(`Удалить «${op.title}» вместе с историей прогресса? Это действие нельзя отменить.`)) return;
+    if (!op || !confirm(`Удалить «${op.title}» вместе с историей прогресса?`)) return;
+    remember('Удаление спецоперации');
     const list = operations().filter(item => item.id !== id);
     state.v54.specialOperations = list;
     if (state.v54.specialOperationId === id) state.v54.specialOperationId = list[0]?.id || '';

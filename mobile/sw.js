@@ -1,11 +1,38 @@
-const C='arima-m104',A=['./','index.html','manifest.webmanifest','assets/arima-app-icon.png','assets/arima-app-icon.svg','arima-config.js','arima-media.js','arima-cloud.js','arima-fluid.css','arima-premium.css','arima-tutorial.js','arima-product-pass.js','rank-purpose-panels.js','arima-training-progress.js','arima-rank-arcs.js','arima-special-operations.js','arima-special-operations.css'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{const request=e.request;if(request.method!=='GET')return;const url=new URL(request.url),sameOrigin=url.origin===self.location.origin,staticSdk=url.hostname==='cdn.jsdelivr.net'&&request.destination==='script';if(!sameOrigin&&!staticSdk)return;e.respondWith((async()=>{const cache=await caches.open(C);try{const response=await fetch(request);if(response.ok)e.waitUntil(cache.put(request,response.clone()).catch(()=>{}));if(response.status>=500)return await cache.match(request)||response;return response}catch{return await cache.match(request)||Response.error()}})())});
-
-
-
-
-
-
-
+// Every shell has one version. A failed install keeps the previous build.
+const CACHE = 'arima-stable-1.0.0';
+const FILES = [
+  'index.html','manifest.webmanifest','arima-config.js','arima-media.js','arima-cloud.js',
+  'arima-tutorial.js','arima-product-pass.js','rank-purpose-panels.js','arima-training-progress.js',
+  'arima-rank-arcs.js','arima-special-operations.js','arima-life-tools.js','arima-stable.js',
+  'arima-fluid.css','arima-premium.css','arima-special-operations.css','arima-stable.css',
+  'vendor/supabase-2.120.1.js','assets/arima-profile.png','assets/arima-app-icon.png','assets/arima-app-icon.svg'
+];
+const shell = new Set(FILES.map(path => new URL(path,self.registration.scope).href));
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll([...shell].map(url=>new Request(url,{cache:'reload'})));
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener('activate', event => event.waitUntil((async () => {
+  const versions = await caches.keys();
+  await Promise.all(versions.filter(k=>/^arima-(m\d+|stable-)/.test(k)&&k!==CACHE).map(k=>caches.delete(k)));
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+  const req=event.request, url=new URL(req.url);
+  if(req.method!=='GET'||url.origin!==self.location.origin)return;
+  // Never cache login redirects, profile data or API requests.
+  if(url.search||url.hash)return;
+  const key=url.href===self.registration.scope?new URL('index.html',url).href:url.href;
+  if(!shell.has(key)&&!url.pathname.startsWith(new URL('assets/',self.registration.scope).pathname))return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    const hit=await cache.match(key);
+    if(hit)return hit;
+    const response=await fetch(req);
+    if(response.ok&&response.type==='basic')await cache.put(key,response.clone()).catch(()=>{});
+    return response;
+  })());
+});

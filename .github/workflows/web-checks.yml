@@ -1,0 +1,33 @@
+name: ARIMA web checks
+on:
+  pull_request:
+    paths: ['mobile/**', 'tests/**', '.github/workflows/web-checks.yml']
+  push:
+    branches: [main]
+    paths: ['mobile/**', 'tests/**', '.github/workflows/web-checks.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts playwright@1.62.1
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Test actions, storage and sync
+        env:
+          WEBKIT: ${{ matrix.browser == 'webkit' && '1' || '' }}
+        run: |
+          node tests/stable.cjs
+          node tests/quality.cjs
+          node tests/sync.cjs
