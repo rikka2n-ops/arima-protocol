@@ -34,7 +34,7 @@ window.createArimaFreedom = function createArimaFreedom(api) {
   function snow(e){
    const dust=document.createElement('div')
    dust.className='winterDust';dust.setAttribute('aria-hidden','true')
-   dust.innerHTML=Array.from({length:34},(_,i)=>`<i style="left:${i*41%111}%;animation-duration:${6+i%7}s;animation-delay:-${(i*5.7)%13}s;opacity:${.16+i%5*.08};width:${i%3+1}px"></i>`).join('')
+   dust.innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${i*41%111}%;animation-duration:${6+i%7}s;animation-delay:-${(i*5.7)%13}s;opacity:${.16+i%5*.08};width:${i%3+1}px"></i>`).join('')
    e.appendChild(dust)
   }
   snow(artBoard);if(day)snow(day)
@@ -67,9 +67,20 @@ window.createArimaFreedom = function createArimaFreedom(api) {
   function scene(status=api.status(api.day)){
     const d=api.day, today=api.today(), t=status.tasks
     const total=t.roots.length, done=t.doneCount, ratio=total?done/total:0
-    const perfect=t.done&&status.done&&d<=today
+    const perfect=t.done&&status.done&&!status.habitSlip&&d<=today
     const level=ratio===1?'night':ratio>=.75?'lights':ratio>=.5?'home':ratio>=.25?'morning':'dawn'
-    const auto=api.detail?'desk':level
+    const hour=new Date().getHours()
+    const timeFilm=hour<5||hour>=21?'night':hour<9?'dawn':hour<17?'sky':'home'
+    const auto=api.detail?'desk':perfect?'sky':d===today?timeFilm:level
+    const light=perfect?1:Math.round(ratio*75)/100
+    root.style.setProperty('--j-shade',String(.4-.37*light))
+    root.style.setProperty('--j-glow',String(light))
+    root.toggleAttribute('data-j-perfect',perfect)
+    // Stable per date, with a single quiet accent on occasional days.
+    const seed=Math.floor(Date.parse(today+'T00:00:00Z')/86400000)
+    const weather=motion()&&enabled()&&opts().rare!==false&&today===d&&seed%5===0
+    const effect=weather?['rain','feather','star'][Math.floor(seed/5)%3]:''
+    if(root.dataset.jWeather!==effect)root.dataset.jWeather=effect
     const selected=scenes.find(([id])=>id===opts().art)?.[0]||'auto'
     const film=selected==='auto'?auto:selected
     if(root.dataset.film!==film)root.dataset.film=film
@@ -164,10 +175,11 @@ window.createArimaFreedom = function createArimaFreedom(api) {
     panel('settings','Атмосфера',`
       <div class="asPair"><button data-choice="old" aria-pressed="${!on}">Оригинал</button><button data-choice="new" aria-pressed="${on}">Путь к свободе</button></div>
       <div class="asCards">${scenes.map(([id,label])=>`<button data-choice="${id}" aria-pressed="${on&&(pref.art||'auto')===id}" style="--still:url('arima-${id==='auto'?'face-3':id}.webp')">${label}</button>`).join('')}</div>
-      <p>В режиме «Авто» город меняется с каждым выполненным делом. Закрой план без срывов, чтобы увидеть рассвет.</p>
+      <p>В режиме «Авто» сцена следует за временем суток. Каждое дело добавляет свет, а идеальный день открывает светлую версию города.</p>
       ${toggle('compact','Компактная панель дня',pref.compact)}
       ${toggle('hero','Развитие героя',pref.hero!==false)}
       ${toggle('snow','Снег',pref.snow!==false)}
+      ${toggle('rare','Редкие явления',pref.rare!==false)}
       ${toggle('final','Финальная сцена дня',pref.final!==false)}
       ${toggle('sound','Звуки ARIMA',api.state.v54.sound!==false)}
       ${toggle('wind','Шум ветра до выхода',!!wind)}
@@ -221,7 +233,10 @@ window.createArimaFreedom = function createArimaFreedom(api) {
       anchor=api.shift(slip,1)
     }
     const current=Math.max(0,api.distance(anchor,until)+1)
-    return {current,record:Math.max(record,current),slips}
+    const clean=Math.max(0,api.distance(from,until)+1-slips.length)
+    const minutes=clean*(h.minutesLost||0)
+    const time=(minutes>=60?Math.floor(minutes/60)+' ч ':'')+(minutes%60?minutes%60+' мин':minutes?'':'0 мин')
+    return {current,record:Math.max(record,current),slips,clean,time}
   }
   function habits(box,active,slips){
     const today=api.day===api.today()
@@ -254,7 +269,7 @@ window.createArimaFreedom = function createArimaFreedom(api) {
       const info=history(h,api.day>api.today()?api.today():api.day)
       const mid=item.querySelector('.battleMid')
       const detail=el(today?'button':'div','freedomInfo')
-      detail.append(el('b','',h.title),el('small','','Рекорд · '+daysText(info.record)))
+      detail.append(el('b','',h.title),el('small','',h.minutesLost?'≈ '+info.time.trim()+' свободно':'Рекорд · '+daysText(info.record)))
       if(today){
         detail.type='button'
         detail.setAttribute('aria-label',h.title+' · Открыть историю и поддержку')
@@ -274,22 +289,28 @@ window.createArimaFreedom = function createArimaFreedom(api) {
     const h=list.find(x=>String(x.id)===String(waiting?.id??id))||list[0]
     selectedHabit=h.id
     const info=history(h,api.today())
-    const why=h.reason||api.state.v64?.rules?.[h.id]||api.state.v54.purposeWhy
+    const why=h.reason||api.state.v54.journey?.why||api.state.v54.purposeWhy
+    const alt=h.replacement||api.state.v64?.rules?.[h.id]||'Отойди от того, что тебя тянет. Налей воды и пройдись.'
     const next=api.status(api.today()).tasks.roots.find(t=>!api.taskTreeDone(t))
     panel('pause','Меня тянет',`
-      <div class="pauseArt"><b>Остановись на минуту.</b><span>Вспомни, зачем ты начал.</span></div>
+      <div class="pauseArt"><b>Дай себе паузу.</b><span>Выбери следующее действие.</span></div>
       ${list.length<2||waiting?`<h3>${esc(h.title)}</h3>`:`<select aria-label="Привычка" id="pauseSelect">${list.map(x=>`<option value="${esc(x.id)}" ${x===h?'selected':''}>${esc(x.title)}</option>`).join('')}</select>`}
       <div class="pauseStats"><span>Сейчас<b>${daysText(info.current)}</b></span><span>Рекорд<b>${daysText(info.record)}</b></span><span>Справился<b>${h.resisted||0}</b></span></div>
+      ${h.minutesLost?`<p>Вернулось ≈ ${info.time} · ${info.clean} дн. × ${h.minutesLost} мин. Оценка по дням без срыва с начала отслеживания.</p>`:''}
+      <p class="jAlt">${esc(alt)}</p>
       ${why?`<blockquote>${esc(why)}</blockquote>`:''}
-      <details class="pauseWhy"><summary>${h.reason?'Изменить мою причину':'Записать свою причину'}</summary>
+      <details class="pauseWhy"><summary>Причина, замена и время</summary>
         <textarea id="pauseWhy" rows="2" maxlength="240" aria-label="Моя причина" placeholder="Я хочу вернуть себе…">${esc(h.reason)}</textarea>
+        <textarea id="jAlt" rows="2" maxlength="160" aria-label="Действие на замену" placeholder="Что сделаю вместо этого">${esc(h.replacement)}</textarea>
+        <label>Минут в день раньше <input id="jMinutes" type="number" min="0" max="1440" placeholder="0" value="${Number(h.minutesLost)||''}"></label>
         <button data-choice="reason">Сохранить</button>
       </details>
       ${waiting?'<strong id="pauseTime" role="timer"></strong><p>Пауза продолжится, если закрыть окно. Отметь сам, когда желание пройдёт.</p>':''}
       <div class="pauseActions">
         <button data-choice="delay" class="showRank" id="pauseAgain">${waiting?'Ещё 10 минут':'Отложить на 10 минут'}</button>
         ${next?`<button data-choice="doTask">Заняться делом · ${esc(next.title)}</button>`:''}
-        <button data-choice="resisted">Желание прошло</button>
+        <button data-choice="resisted">Я удержался</button>
+        ${api.day===api.today()?`<button data-choice="slip" class="dimAction">${api.slipped(h,api.today())?'Снять отметку о срыве':'Отметить срыв'}</button>`:''}
         ${waiting?'<button data-choice="stop" class="dimAction">Завершить без отметки</button>':''}
       </div>
       <details class="pauseWhy"><summary>История срывов · ${info.slips.length}</summary>
@@ -304,7 +325,12 @@ window.createArimaFreedom = function createArimaFreedom(api) {
     if(!h||!api.active(h,api.today())){dialog.close();return}
     if(action==='reason'){
       h.reason=get('#pauseWhy').value.trim().slice(0,240)
+      h.replacement=get('#jAlt').value.trim().slice(0,160)
+      h.minutesLost=Math.min(1440,Math.max(0,Math.round(Number(get('#jMinutes').value)||0)))
+      api.refresh()
       api.save();chooseHabit(h.id)
+    }else if(action==='slip'){
+      saveTimer(null);dialog.close();api.slipToday(h.id)
     }else if(action==='delay'){
       saveTimer({id:h.id,until:Date.now()+600000})
       chooseHabit(h.id)
@@ -318,7 +344,7 @@ window.createArimaFreedom = function createArimaFreedom(api) {
       if(action==='resisted'){
         h.resisted=(h.resisted||0)+1
         api.save()
-        api.notify('Желание прошло · '+h.title)
+        api.refresh();api.notify(h.title+' · Удержался '+h.resisted+' раз')
       }
     }
   }
@@ -328,20 +354,10 @@ window.createArimaFreedom = function createArimaFreedom(api) {
     const box=get('#freedomStats')||el('details','freedomStats')
     const open=box.open
     box.id='freedomStats'
-    const today=api.today(), start=api.start()
-    let perfect=0, completed=0, best=0, series=0, prev
-    for(const d of Object.keys(api.state.tasksByDay).filter(d=>d<=today).sort()){
-      const tasks=api.rawTasks(api.state.tasksByDay[d])
-      const count=tasks.filter(api.taskTreeDone).length
-      completed+=count
-      if(d<start||!tasks.length||count!==tasks.length||!api.status(d).done)continue
-      perfect++
-      series=prev&&api.distance(prev,d)===1?series+1:1
-      prev=d;best=Math.max(best,series)
-    }
+    const {perfect,best,series}=m.journey,completed=Object.entries(api.state.tasksByDay).reduce((n,[d,v])=>d>api.today()?n:n+api.rawTasks(v).filter(api.taskTreeDone).length,0)
     const resisted=api.state.habits.reduce((n,h)=>n+(h.resisted||0),0)
     const data=[['Выполнено дел',completed],['Чистых дней',m.streak],['Идеальных дней',perfect],
-      ['Позывов преодолено',resisted],['Лучшая серия идеальных дней',best],['Получено званий',m.career.unlockedIds.length]]
+      ['Позывов преодолено',resisted],['Сейчас подряд',series],['Лучшая серия идеальных дней',best],['Получено званий',m.career.unlockedIds.length]]
     box.innerHTML=`<summary>Мой путь <span>${daysText(m.streak)} · ${completed} дел</span></summary>
       <div>${data.map(([label,count])=>`<div><b>${count}</b>${label}</div>`).join('')}</div>
       <p>Идеальный день — чистый день с выполненным списком дел. Серия и чистые дни считаются с начала арки. Учитываются отметки действующего списка привычек.</p>`
@@ -360,7 +376,7 @@ window.createArimaFreedom = function createArimaFreedom(api) {
       <div class="finalArt"><span>АРКА ${api.roman(currentArc)}　/　ДЕНЬ ${n}</span><b>Все дела закрыты.</b></div>
       <div class="finalTotals"><strong>${status.tasks.doneCount} из ${status.tasks.roots.length} дел</strong>
         ${active.length?`<strong>${clean} из ${active.length} без срыва</strong>`:''}</div>
-      <p>Сегодня ты сдержал слово.</p>
+      <p>${['Сегодня ты сдержал слово.','Всё, что было намечено, сделано.','Ещё один день, за который ты можешь быть спокоен.'][n%3]||'Сегодня ты сдержал слово.'}</p>
       <button class="showRank" data-choice="close">Продолжить</button>`)
     clearTimeout(finalTimer)
     finalTimer=setTimeout(()=>{if(finalOpen)dialog.close()},4200)
@@ -426,7 +442,7 @@ window.createArimaFreedom = function createArimaFreedom(api) {
       stats(m)
     }
     if(waiting&&(!byId(waiting.id)||!api.active(byId(waiting.id),api.today())))saveTimer(null)
-    const ready=status.done&&status.tasks.done
+    const ready=status.done&&status.tasks.done&&!status.habitSlip
     if(lastDay===api.day&&api.day===api.today()&&!lastStatus&&ready&&lastClosed!==api.day&&
        api.view==='tasks'&&!api.promoting&&!dialog.open&&enabled()&&opts().final!==false&&
        !api.state.v54.focusMode&&motion()&&!get('#modalLayer.show')){
@@ -438,6 +454,13 @@ window.createArimaFreedom = function createArimaFreedom(api) {
   }
   window.addEventListener('arima:account-ready',account)
   window.addEventListener('pagehide',()=>breeze(false))
+  let hour=new Date().getHours()
+  function checkTime(){
+    const next=new Date().getHours()
+    if(owner&&owner===api.owner&&!document.hidden&&next!==hour){hour=next;scene()}
+  }
+  setInterval(checkTime,60000)
+  document.addEventListener('visibilitychange',checkTime)
   return {habits,render,clickSound,checked,scene,portrait,get showingFinal(){return finalOpen}}
 }
 
