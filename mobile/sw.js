@@ -1,6 +1,7 @@
 // Every shell has one version. A failed install keeps the previous build.
-const CACHE = 'arima-stable-1.2.0';
+const CACHE = 'arima-stable-1.3.0';
 const FILES = [
+  'arima-planner.css','arima-planner.js',
   'arima-freedom.css', 'arima-freedom.js', 'arima-dawn.webp', 'arima-desk.webp', 'arima-sky.webp', 'arima-home.webp', 'arima-night.webp', 'arima-face-1.webp', 'arima-face-2.webp', 'arima-face-3.webp', 'arima-face-4.webp',
   './','manifest.webmanifest','arima-config.js','arima-media.js','arima-cloud.js',
   'arima-tutorial.js','arima-product-pass.js','rank-purpose-panels.js','arima-training-progress.js',

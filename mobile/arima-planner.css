@@ -1,0 +1,120 @@
+/* ARIMA Web · calendar, settings and a self-contained practice tour */
+html body :is(#yearMap,#weekOptions,#systemTools,#taskTemplateWeek,#arima-tutorial-spot,.cyHelp){
+  --cy-line:var(--ui-line,#ffffff20);--cy-accent:var(--ui-mark,#fe6456);
+  --cy-muted:var(--ui-dim,#bbb9b6);--cy-ink:var(--ui-ink,#fff);
+  min-width:0;color:var(--cy-ink);font:500 14px/1.45 "Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;
+}
+html body :is(#yearMap,#weekOptions,#systemTools,#taskTemplateWeek,#arima-tutorial-spot,.cyHelp) :is(button,input:not([type=checkbox]),select){
+  box-sizing:border-box!important;min-width:0!important;height:auto!important;min-height:40px!important;
+  padding:8px 13px!important;font:550 14px/1.35 "Segoe UI",sans-serif!important;letter-spacing:normal!important;text-transform:none!important;
+  background:var(--ui-panel,#19191c)!important;border:1px solid var(--cy-line)!important;border-radius:9px!important;
+  color:var(--cy-ink)!important;box-shadow:none!important;cursor:pointer!important;max-width:100%;
+}
+html body :is(#yearMap,#weekOptions,#systemTools,#arima-tutorial-spot,.cyHelp) :is(button[aria-pressed=true],button:hover,button:focus-visible),html body .cyHelp #arima-repeat-tutorial{
+  border-color:var(--cy-accent)!important;color:var(--cy-accent)!important
+}
+html body .app #view-settings .settingsGroups{display:flex!important;flex-direction:column!important;gap:9px!important}
+html body .app #view-settings .settingsGroups>details{margin:0!important;scroll-margin-top:12px;width:100%!important}
+html body .app #view-settings .settingsGroups>details.sysFiltered{display:none!important}
+html body .app #view-settings .settingsGroups>details>summary{min-height:62px!important;display:flex!important;align-items:center!important;gap:13px!important;padding:12px 16px!important;cursor:pointer}
+html body .app #view-settings .settingsGroups>details>summary .settingsGroupTitle{min-width:0;flex:1}
+html body .app #view-settings .settingsGroups>details>summary .settingsGroupTitle b{font-size:15px!important;color:var(--ui-ink)!important}
+html body .app #view-settings .settingsGroups>details[open]>summary{border-bottom:1px solid var(--ui-line)!important}
+html body .app #view-settings .settingsGroups>details[open]>summary b,html body .app #view-settings .settingsGroupIcon{color:var(--ui-mark)!important}
+html body #systemTools{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 16px}
+html body #systemTools input[type=search]{flex:1 1 200px;width:100%!important;cursor:text!important}
+#systemTools>div{display:flex;flex-wrap:wrap;gap:6px}
+#systemTools small{width:100%;color:var(--cy-muted)}
+#weekOptions{padding:0 0 12px}
+#weekOptions small,.cyHelp small{display:block;color:var(--cy-muted);font-size:13px}
+#weekOptions .cyLine,#weekOptions .cyAnchor,.yearBar,.yearBar>div,#yearSelection{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+html body #weekOptions .cyToggle,html body #weekOptions .cyAnchor label{display:flex!important;align-items:center;gap:9px;min-height:42px;font:550 14px/1.4 "Segoe UI",sans-serif!important;color:var(--cy-ink)!important;text-transform:none!important;letter-spacing:normal!important}
+html body #weekOptions .cyToggle input,html body #arima-tutorial-spot input[type=checkbox]{appearance:auto!important;width:20px!important;height:20px!important;opacity:1!important;position:static!important;accent-color:var(--cy-accent)}
+html body #weekOptions .cyAnchor input{width:168px!important}
+.cyTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+html body #weekOptions .cyTabs button[aria-pressed=true]{background:var(--ui-soft)!important}
+#weekOptions .cyTabs b{display:block;margin-bottom:4px}
+html body .app #view-settings #taskTemplateWeek{display:grid!important;grid-template-columns:1fr!important;gap:5px!important}
+.cyRow{display:flex;gap:6px;min-width:0}
+html body #taskTemplateWeek .cyRow button[data-recurring-template-edit]{display:grid!important;grid-template-columns:112px minmax(0,1fr) 24px;align-items:center;gap:12px;flex:1;text-align:left;min-height:48px!important}
+.cyRow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--cy-muted);font-size:13px}
+.cyRow strong{text-align:right;color:var(--cy-accent)}
+html body #taskTemplateWeek .cyRow button[data-recurring-template-delete]{font-size:19px!important;width:42px!important;flex:none}
+html body #modalLayer #modalBody .repeatRootRow .repeatTitleField{display:grid!important;grid-template-columns:minmax(0,1fr) 108px!important;gap:6px!important;min-width:0}
+html body #modalLayer .repeatRootRow .repeatTitleField label{grid-column:1/-1}
+html body #modalLayer #modalBody .repeatTitleField input[data-week-time]{display:block!important;box-sizing:border-box;width:100%!important;min-width:0!important;padding:4px!important;color-scheme:dark;font:500 15px "Segoe UI",sans-serif!important}
+html body .app #view-tasks #currentWeekTag{font:600 12px/1.3 "Segoe UI",sans-serif!important;color:var(--ui-mark);white-space:nowrap;display:inline-block}
+#yearMap{padding:0 14px;background:var(--ui-panel);border-radius:12px;border:1px solid var(--ui-line);margin:10px 0 15px;scroll-margin:12px}
+#yearMap>summary{font-size:15px;font-weight:600;cursor:pointer;padding:15px 0}
+#yearMap>summary span{float:right;color:var(--ui-dim);font-size:13px}
+#yearBody{padding-bottom:14px}
+.yearBar select{width:auto!important;max-width:min(100%,290px)!important}
+.yearBar button:disabled{opacity:.35}
+.yearMetric{padding:12px 0;color:var(--cy-muted)}
+.yearAxis{display:grid;grid-template-columns:25px minmax(0,1fr);gap:4px;--unit:16px}
+.yearAxis>div:first-child{display:grid;grid-template-rows:repeat(4,calc(2 * var(--unit)));padding-top:var(--unit)}
+.yearAxis span{font-size:11px;line-height:var(--unit);color:var(--cy-muted)}
+.yearScroll{overflow-x:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 3px 4px;position:relative}
+.yearGrid{display:grid;grid-template-columns:repeat(53,var(--unit));grid-template-rows:repeat(8,var(--unit));width:max-content}
+html body #view-ranks #yearMap .yearGrid button,#yearMap .yearKey i{box-sizing:border-box!important;padding:0!important;width:calc(var(--unit,15px) - 3px)!important;min-width:0!important;min-height:0!important;height:calc(var(--unit,15px) - 3px)!important;border:0!important;border-radius:3px!important;background:var(--cell)!important;display:block;align-self:center;justify-self:center}
+#yearMap .tone-empty{--cell:color-mix(in srgb,var(--ui-ink) 7%,transparent)}
+#yearMap .tone-0{--cell:#534145}
+#yearMap .tone-1{--cell:#763532}
+#yearMap .tone-2{--cell:#aa403a}
+#yearMap .tone-3{--cell:#e55947}
+#yearMap .tone-4{--cell:#ff9272}
+.yearGrid button[aria-pressed=true],.yearGrid button:not(:disabled):hover{outline:2px solid var(--ui-ink)!important;outline-offset:1px!important}
+.yearGrid button:disabled{opacity:.32;pointer-events:none}
+.yearKey{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:12px;color:var(--cy-muted);margin:6px 0 16px}
+#yearSelection{padding-top:12px;border-top:1px solid var(--cy-line)}
+#yearSelection span{display:grid;gap:3px;font-size:13px;color:var(--cy-muted);overflow-wrap:anywhere;flex:1 1 130px}
+#yearSelection b{font-size:15px;color:var(--cy-ink)}
+.cyHelp{display:grid;gap:12px;padding:16px}
+html body #arima-tutorial-spot{width:min(440px,94vw)!important;background:var(--ui-rail,#111214)!important;padding:0!important;overflow:auto;max-height:90dvh!important;margin:auto!important;border:1px solid #ffffff24!important;border-radius:16px!important}
+#arima-tutorial-spot::backdrop{background:#040405cd;backdrop-filter:blur(7px)}
+.learnArt{min-height:160px;padding:18px 22px;display:flex;flex-direction:column;justify-content:end;background:linear-gradient(0deg,#070709fa,transparent 90%),var(--learn) 81% center/cover}
+.learnArt small{color:#ffac93;letter-spacing:2px;font:600 12px monospace}
+html body #arima-tutorial-spot h2{color:#fff!important;font:650 25px/1.2 "Segoe UI",sans-serif!important;letter-spacing:-.4px!important;text-transform:none!important;margin:6px 0!important}
+.learnContent{padding:16px 21px 20px}
+.learnContent p{line-height:1.55;font-size:15px;white-space:normal;margin:14px 0}
+.learnContent small{color:var(--cy-muted)}
+.learnTrack{height:3px;background:var(--cy-line)}
+.learnTrack i{display:block;height:100%;background:var(--cy-accent)}
+.learnDemo{margin:9px 0 20px;padding:12px;border:1px solid var(--cy-line);border-radius:10px}
+.learnDemo button{width:100%}
+.learnResult b{color:var(--cy-accent)}
+#arima-tutorial-controls,.learnCheck{display:flex!important;align-items:center;gap:8px}
+.learnCheck input:checked+span{text-decoration:line-through;color:var(--cy-muted)}
+.learnCheck small{margin-left:auto}
+.learnActions{display:grid;gap:8px}
+html body #arima-tutorial-spot [data-action=next]{background:#df4236!important;color:white!important;margin-left:auto}
+@media(max-width:820px){
+  html body #systemTools>div{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+  html body #systemTools input[type=search],html body #weekOptions input[type=date]{font-size:16px!important}
+  html body .app #view-settings .settingsGroups>details>summary{gap:9px!important;padding:10px!important}
+  html body .app #view-settings .settingsGroupTitle>span{white-space:normal!important}
+  html body #taskTemplateWeek .cyRow button[data-recurring-template-edit]{grid-template-columns:minmax(0,1fr) 22px;gap:3px}
+  .cyRow span{grid-row:2}.cyRow strong{grid-row:1/3;grid-column:2}
+  .yearAxis{--unit:23px}
+  html body #yearMap .yearBar select{width:100%!important}
+  .yearBar>div{width:100%}
+  html body #arima-tutorial-spot #arima-tutorial-controls button{padding:8px!important;font-size:13px!important}
+}
+
+
+/* Keep the time control accessible even on small touch screens. */
+html body #modalLayer .repeatBuilderMode #modalBody .repeatBuilderRules{display:none!important}
+html body #modalLayer .repeatBuilderMode #modalBody .repeatTitleField :is(input,label),html body #modalLayer .repeatBuilderMode #modalBody .repeatNameRow input{letter-spacing:normal!important;text-transform:none!important;font:500 15px/1.35 "Segoe UI",sans-serif!important}
+html body #modalLayer .repeatBuilderMode #modalBody .repeatTitleField label,html body #modalLayer .repeatBuilderMode #modalBody .repeatNameRow label{font:500 13px "Segoe UI",sans-serif!important;color:#aaa!important;text-transform:none!important;letter-spacing:normal!important}
+html body #modalLayer .repeatBuilderMode #modalBody :is(.repeatAddLast,.repeatFooter button,.repeatBuilderSummary small){font:550 13px/1.4 "Segoe UI",sans-serif!important;letter-spacing:normal!important;text-transform:none!important}
+html body #modalLayer .repeatBuilderMode #modalBody .repeatBuilderSummary small{color:#bababc!important}
+html body #modalLayer .repeatBuilderMode #modalBody .repeatTitleField input{min-height:44px!important}
+html body .app #view-settings #arima-account-settings button{background:var(--ui-soft)!important;border-color:var(--ui-line)!important;color:var(--ui-ink)!important}
+@media(max-width:600px){
+ html body #modalLayer .repeatBuilderMode #modalBody .repeatRootRow .repeatTitleField{grid-column:2/-1!important;grid-template-columns:1fr!important}
+ html body #modalLayer .repeatBuilderMode #modalBody .repeatRootRow .repeatTypeBadge.root{display:none!important}
+ html body #modalLayer .repeatBuilderMode #modalBody .repeatTitleField input{font-size:16px!important}
+ html body #modalLayer .repeatBuilderMode #modalBody .repeatRootRow{height:auto!important;grid-template-rows:auto auto auto!important}
+ html body #modalLayer .repeatBuilderMode #modalBody .repeatFooter>span{display:none!important}
+ html body #modalLayer .repeatBuilderMode #modalBody .repeatFooter .builderFooterActions{width:100%!important;justify-content:space-between}
+}
