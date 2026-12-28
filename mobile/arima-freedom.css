@@ -1,0 +1,229 @@
+/* ARIMA — Web scenes and compact mobile controls. */
+html[data-film=home]{--shot:var(--shot-home);--sx:70%;--sy:30%}
+
+html[data-film=night]{--shot:var(--shot-night);--sx:83%;--sy:23%}
+#mobileIllustration,.season,#sceneLogo,.winterDust{display:none!important}
+html body .app .topbar #sceneSwitch{order:0!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;color:#c3c4c9!important;min-height:34px!important;height:34px!important;min-width:36px!important;width:auto!important;margin:0 12px 0 auto!important;background:transparent!important;box-shadow:none!important;border:0!important;padding:0 8px!important;cursor:pointer!important;letter-spacing:normal!important;text-transform:none!important;font:550 13px/1 'Segoe UI',sans-serif!important;-webkit-app-region:no-drag}
+#sceneSwitch svg{height:19px;width:19px;color:var(--ui-mark)}
+html body .app .topbar #sceneSwitch:hover{color:white!important;background:#ffffff0b!important}
+html body #sceneOptions{font:15px/1.5 "Segoe UI",sans-serif!important;background:#141518!important;color:#faf9f7!important;border:1px solid #ffffff25!important;border-radius:16px!important;width:min(430px,93vw)!important;max-height:92dvh!important;overflow-y:auto!important;padding:22px!important;margin:auto!important;box-shadow:0 24px 96px #000b!important;color-scheme:dark;letter-spacing:0!important;text-transform:none!important}
+#sceneOptions::backdrop{background:#050608c4;backdrop-filter:blur(8px)}
+html body #sceneOptions button{font:600 14px/1.2 "Segoe UI",sans-serif!important;border-radius:8px!important;color:#dadadc!important;background:#ffffff07!important;border:1px solid #ffffff14!important;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important;min-height:40px!important;padding:6px 9px!important;cursor:pointer}
+#sceneOptions .asHead,#sceneOptions label{display:flex;align-items:center;justify-content:space-between}
+#sceneOptions label{min-height:47px!important;margin:0!important;border-bottom:1px solid #ffffff13!important;font:500 15px "Segoe UI",sans-serif!important;color:#e3e3e1!important;letter-spacing:normal!important;text-transform:none!important;cursor:pointer}
+#sceneOptions .asHead h2{font:650 23px/1.2 'Segoe UI',sans-serif!important;margin:0;letter-spacing:-.03em;color:white!important}
+html body #sceneOptions .asHead button{width:40px!important;font-size:22px!important}
+#sceneOptions .asPair,#sceneOptions .asCards{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:17px 0}
+#sceneOptions .asCards{grid-template-columns:repeat(4,1fr)}
+html body #sceneOptions .asCards button{background:linear-gradient(transparent 25%,#060708 100%),var(--still) 74% center/cover!important;color:white!important;display:flex!important;align-items:end;justify-content:center;font-size:12px!important;height:77px!important}
+html body #sceneOptions button[aria-pressed=true]{border-color:#fa5847!important;color:#ff8177!important;background-color:#f7473819!important}
+html body #sceneOptions .asCards button[aria-pressed=true]{border-color:#ff867c!important;box-shadow:0 0 0 1px #ff5a4c!important}
+html body #sceneOptions button.showRank{background:#e53e34!important;width:100%!important;color:white!important;margin:20px 0 0;min-height:45px!important}
+#sceneOptions p{margin:12px 0 9px!important;font:400 13px/1.5 'Segoe UI',sans-serif!important;color:#acadb6!important}
+#sceneOptions input[type=checkbox]{appearance:auto!important;opacity:1!important;position:static!important;width:19px!important;height:19px!important;accent-color:#e84236!important;cursor:pointer}
+@media(min-width:821px){
+html body:not(.focusMode) .app.subtaskMode{grid-template-columns:clamp(258px,21.5vw,314px) minmax(0,1fr)!important;grid-template-rows:58px minmax(0,1fr)!important}
+html body .app.subtaskMode .topbar{height:58px!important;display:flex!important;align-items:center!important;grid-column:1/-1!important}
+html body .app .topbar #stFind{margin-left:0!important}
+html body .app .topbar .brand{width:auto!important;flex:none!important}
+html body .app .topbar .topActions{width:auto!important;flex:none!important;margin-left:20px!important}
+}
+@media(max-width:820px){
+html:not(#no-arima-override):not(#no-theme-override) body .app.subtaskMode .topbar{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;height:57px!important;min-height:57px!important}
+html:not(#no-arima-override):not(#no-theme-override) body .app.subtaskMode .topbar .topActions{min-width:0!important;width:auto!important;flex:0 1 auto!important}
+html:not(#no-arima-override):not(#no-theme-override) body .app.subtaskMode .topbar .brand{margin-left:auto!important;width:auto!important;height:40px!important}
+html:not(#no-arima-override):not(#no-theme-override) body .app .taskBrowserActions #taskEditModeToggleInline{display:inline-flex!important;justify-content:center!important;align-items:center!important;padding:0!important;background-image:none!important}
+html:not(#no-arima-override):not(#no-theme-override) body .app .taskBrowserActions #taskEditModeToggleInline :is(b,span),html:not(#no-arima-override):not(#no-theme-override) body .app .taskBrowserActions #taskEditModeToggleInline::after{display:none!important}
+html:not(#no-arima-override):not(#no-theme-override) body .app .taskBrowserActions #taskEditModeToggleInline::before{content:''!important;display:block!important;position:static!important;transform:none!important;opacity:1!important;mask:none!important;height:19px!important;width:19px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eeeeee' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='m14 6 4 4M4 20l5-1L21 7l-4-4L5 15Z'/%3E%3C/svg%3E") center/contain no-repeat!important}
+html:not(#no-arima-override):not(#no-theme-override) body .app .taskBrowserActions #taskEditModeToggleInline[aria-pressed=true]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eeeeee' stroke-width='2'%3E%3Cpath d='m3 13 6 6 12-14'/%3E%3C/svg%3E")!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .sideDayPicker :is(.season,.winterDust){display:none!important}
+html body .app .topbar #sceneSwitch{order:2!important;margin:0!important;height:38px!important;padding:0 4px!important}
+html body .app .topbar #sceneSwitch span{display:none!important}
+}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body{--base:#0b0c0e;--accent:#fa493e!important;--accent2:#d7382e!important;--acc:#fe5548!important;--acc-l:#ff796b!important;--acc-rgb:248,78,62!important;--st-accent:#ff7668!important;--st-bg:#161619!important;--st-muted:#b2b1b8!important;--st-tint:#ff584418!important;--ui-panel:#151517!important;--ui-rail:#0f0f11!important;--ui-line:#eee6db1b!important;--ui-ink:#f7f5f0!important;--ui-mark:#ff594d!important;--ui-good:#ff5447!important;--ui-dim:#a9a9ae!important;--ui-hover:#f6eeea0a!important;--ui-soft:#ff503c1c!important;--ui-fill:#151517f2!important;--st-radius:12px!important;--panel:#151517!important;--line:#ffffff1a!important;--arima-ink:#0c0c0f!important;--arima-surface:#141416!important;background:var(--base)!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body[data-v70-sharp-corners=true]{--st-radius:0px!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .topbar{background:#0b0c0efc!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .topbar .brand{gap:9px!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .topbar .brand:before,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .topbar .brand strong:before{display:none!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .topbar #sceneLogo{display:flex!important;align-items:center!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .topbar .brand strong{font:950 19px/1 'Arial Black','Segoe UI',sans-serif!important;letter-spacing:4px!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .main{background:linear-gradient(145deg,#21131445,transparent 58%)!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .rail{background:#0f0f11!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .navBtn.active,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #arima-mobile-menu .arimaMenuItem[aria-current]{background:#ff543919!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .rail .navBtn.active .ico{color:#ff594d!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankRailCard.rankRailCard{--frame:#ff6556!important;background:#151517!important;border:1px solid #ff675649!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankRailCard .characterPortrait:after{background:linear-gradient(180deg,transparent 38%,#07070950 60%,#151517 100%)!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankRailCard #rankRailName{font:400 32px/1.08 Impact,'Arial Narrow',sans-serif!important;letter-spacing:.025em!important;text-transform:uppercase!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankRailCard .characterDetails{color:#d8d6d3!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankRailCard .characterInsignia{background:#0d0e11cb!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankRailCard #rankRailProgress{background:#ff594d!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-tasks #campaignBar{background:linear-gradient(112deg,#19191c,#161517)!important;border-color:#ffe7de1c!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #stProgress progress{accent-color:#ff594d!important;color:#ff594d!important;background:#383638!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #stProgress progress::-webkit-progress-value{background:#ff594d!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #stProgress progress::-webkit-progress-bar{background:#383638!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-tasks .campaignTrack,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .taskBrowserProgress{background:#383638!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #campaignProgress,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .taskBrowserProgress i{background:linear-gradient(90deg,#d73a32,#ff7962)!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #campaignDaysLeft{color:#ff8373!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #campaignTitle{color:#f4f2ee!important;font-size:13px!important;font-weight:640!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #campaignDayCounter{color:#c6c1c3!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #taskContent .task:not(.editMode){background:#151517!important;border:1px solid #ffffff15!important;box-shadow:none!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #taskContent .task:not(.editMode):hover{background:#1d1b1d!important;border-color:#f2665344!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #taskContent .task:not(.done) .taskCheckVisual{background:#0c0d0e!important;border-color:#716a69!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #taskContent .task.done .taskCheck:checked+.taskCheckVisual{background:#d6cec6!important;border-color:#d6cec6!important;color:#171518!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #taskContent .task.done .taskBar{height:1px!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #taskContent .task .taskBar i{background:#ff6556!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #taskContent .task.done .taskBar i{background:#e0d9d221!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #taskContent .taskList>.task:not(.done) .taskSubCount{color:#f4a19a!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #taskContent .taskBrowserTop,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .taskBrowserList,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .taskBrowser{background:#111113!important;border-color:#ffffff17!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .taskBrowserTop .taskBrowserTitle{font:650 clamp(16px,1.7vw,23px)/1.3 "Segoe UI",sans-serif!important;text-transform:none!important;letter-spacing:-.02em!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-tasks #dayModeHabits,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-tasks #dayModeMeals{background:linear-gradient(120deg,#24181a,#131315 65%)!important;border-color:#ef847123!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .main #view-tasks .taskToolsToggle,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .taskBrowserActions .taskAddCompact,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .primaryBtn,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .modalLayer .primaryBtn{background:#ee4439!important;border-color:#f85d4d!important;color:white!important;box-shadow:none!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .taskToolsPanel,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .modalLayer .modal,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #stDialog{background:#151518!important;border-color:#ffffff26!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .taskToolsPanel .taskAddCompact{background:#ff523e22!important;color:#ff8776!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .main :is(.settingsGroup,.settingsCard,.soOperation,.rankPurposeCard,.todayBox,.rankIncomeHost){background-color:#141416!important;border-color:#ffffff1a!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-tasks .sideDayPicker,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #mobileIllustration,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-specialops .pageHead,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-ranks .pageHead{
+position:relative!important;isolation:isolate;overflow:hidden!important;border-radius:var(--st-radius)!important;
+background:linear-gradient(90deg,#070709e8 0%,#090a0d8c 34%,#06070800 64%),linear-gradient(0deg,#07070985,transparent 63%),var(--shot) var(--sx) var(--sy)/cover no-repeat!important;
+border:1px solid #ffffff17!important;box-sizing:border-box!important
+}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-specialops .pageHead,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-ranks .pageHead{--shot:var(--shot-night);min-height:115px!important;padding:19px 24px!important;background-position:center,center,70% 22%!important;gap:10px!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-ranks .pageHead{--shot:var(--shot-home)}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .main #view-specialops .pageTitle,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .main #view-ranks .pageTitle{font:400 clamp(29px,3vw,42px)/1.1 Impact,'Arial Narrow',sans-serif!important;text-transform:uppercase!important;letter-spacing:.015em!important;color:white!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-ranks .rankHeroFinal{background:linear-gradient(115deg,#23181a,#141416 70%)!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-ranks #rankHeroName,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-ranks #rankHeroDays{color:#ff8b79!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-ranks .rankHeroStreak{border-color:#ed5b4e!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-ranks .rankProgressBar i,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-ranks .tdRow i,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-specialops :is(.soOperationBar,.soDeadlineBar,.soQuotaBar) i{background:#fa5647!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-specialops :is(.soOperationIndex,.soStatus.active,.soDeadlineHead strong,.soWeekIdentity strong){color:#ff8b79!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-specialops .soPageFilters .active{background:#fa564721!important;color:#ff9888!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankPromotionOverlay{background:linear-gradient(#050506bf,#0a0808da),var(--shot-night) 72% center/cover!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankPromotionOverlay .rankPromotionPanel{background:#131315!important;border-color:#e66a5e5e!important;width:min(440px,97%)!important;box-shadow:0 16px 70px #0009!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankPromotionOverlay .rankPromotionArt{height:clamp(170px,41dvh,415px)!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankPromotionOverlay .rankPromotionArt:after{background:linear-gradient(transparent 46%,#131315 100%)!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankPromotionOverlay #promotionTitle{font:400 44px/1.15 Impact,'Arial Narrow',sans-serif!important;text-transform:uppercase!important;letter-spacing:.03em!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankPromotionOverlay .rankPromotionKicker{color:#ff8c7c!important;letter-spacing:.12em!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankPromotionOverlay #rankPromotionAccept{background:#ed4439!important;color:#fff!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .season{display:flex!important;align-items:center;gap:10px;font:700 11px/1.3 Consolas,monospace!important;letter-spacing:1.55px!important;text-transform:uppercase!important;color:#eeeae6!important;max-width:62%;overflow:hidden;white-space:nowrap;pointer-events:none}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .season:before{content:'';flex:none;width:24px;height:2px;background:#ff5145}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override)[data-winter-snow] body:not(.no-motion) .winterDust{display:block!important;pointer-events:none;position:absolute;inset:0;z-index:-1;overflow:hidden}
+.winterDust i{position:absolute;top:-6%;background:#fff;aspect-ratio:1;border-radius:50%;animation:windDrift linear infinite;filter:blur(.35px)}
+@keyframes windDrift{from{transform:translate(1vw,0)}to{transform:translate(-5vw,300px)}}
+@media(prefers-reduced-motion:reduce){.winterDust i{display:none!important}}
+@media(min-width:821px){
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .main{padding-top:clamp(14px,1.5vw,23px)!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-tasks .sideDayPicker{height:clamp(158px,23vh,242px)!important;min-height:0!important;padding:0 17px!important;margin:0 0 12px!important;align-items:center!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .main #view-tasks .sideDayPicker .sideDayNav{width:100%!important;max-width:100%!important;display:grid!important;grid-template-columns:37px minmax(0,1fr) 37px!important;gap:19px!important;align-items:center!important;height:100%!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .main #view-tasks .sideDayPicker .sideDayArrow{background:#0d0d10a8!important;border:1px solid #ffffff29!important;color:white!important;box-shadow:none!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .main #view-tasks .sideDayPicker #sideDayLabel{font:400 clamp(38px,3.8vw,60px)/1.05 Impact,'Arial Narrow',sans-serif!important;letter-spacing:.015em!important;justify-self:start!important;height:auto!important;min-height:0!important;text-align:left!important;padding:0!important;color:#fff!important;text-shadow:0 2px 12px #0006!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .main #view-tasks .sideDayPicker .sideDayDate{position:absolute!important;left:calc(17px + 56px)!important;top:calc(50% + clamp(26px,2.4vw,37px))!important;color:#dbd8d8!important;font:500 14px/1.35 "Segoe UI",sans-serif!important;min-width:0!important;max-width:65%!important;pointer-events:none}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .sideDayPicker .season{position:absolute;left:73px;bottom:calc(50% + clamp(27px,2.4vw,38px))}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override)[data-compact-scene] body .app .main #view-tasks .sideDayPicker{height:94px!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override)[data-compact-scene] body .app .main #view-tasks .sideDayPicker #sideDayLabel{font-size:29px!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override)[data-compact-scene] body .sideDayPicker .season{bottom:calc(50% + 19px)}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override)[data-compact-scene] body .app .main #view-tasks .sideDayPicker .sideDayDate{top:calc(50% + 17px)!important;font-size:12px!important}
+}
+@media(max-width:820px){
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body:not(.focusMode) .app #view-tasks #mobileIllustration{height:clamp(116px,23vw,166px);display:flex!important;flex-direction:column;justify-content:center;align-items:start;gap:8px;padding:15px 19px;margin:0 0 12px!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #mobileIllustration b{color:#fcfbf7;font:400 clamp(28px,6.65vw,40px)/1.1 Impact,'Arial Narrow',sans-serif!important;text-transform:uppercase!important;letter-spacing:.02em!important;max-width:68%;display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-shadow:0 1px 5px #0009}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #mobileIllustration .season{font-size:10px!important;letter-spacing:1px!important;gap:7px}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #mobileIllustration .season:before{width:14px}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override)[data-compact-scene] body:not(.focusMode) .app #view-tasks #mobileIllustration{height:72px!important;gap:4px!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override)[data-compact-scene] body #mobileIllustration b{font-size:22px!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-ranks .pageHead,html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-specialops .pageHead{padding:16px!important;min-height:100px!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .topbar #sceneLogo svg{width:26px;height:24px}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .topbar .brand strong{font-size:16px!important;letter-spacing:3px!important}
+}
+@media(max-width:550px){
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #mobileIllustration{background-position:center,center,var(--sx) 30%!important;background-size:cover,cover,cover!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-specialops .pageHead{flex-direction:column!important;align-items:flex-start!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-specialops .pageTitle{font-size:27px!important}
+html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-specialops .pageHead .primaryBtn{width:auto!important;min-height:36px!important}
+}
+
+/* Scenes are static WebP images. Motion stays optional. */
+:root{--shot-home:url(arima-home.webp);--shot-night:url(arima-night.webp);--shot-dawn:url(arima-dawn.webp);--shot-desk:url(arima-desk.webp);--shot-sky:url(arima-sky.webp)}
+html[data-film=dawn],html[data-film=morning]{--shot:var(--shot-dawn);--sx:93%;--sy:48%}
+html[data-film=desk]{--shot:var(--shot-desk);--sx:80%;--sy:48%}
+html[data-film=lights]{--shot:var(--shot-home);--sx:75%;--sy:53%}
+html[data-film=sky]{--shot:var(--shot-sky);--sx:89%;--sy:55%}
+html[data-winter] img[data-stage="1"]{content:url(arima-face-1.webp)!important}
+html[data-winter] img[data-stage="2"]{content:url(arima-face-2.webp)!important}
+html[data-winter] img[data-stage="3"]{content:url(arima-face-3.webp)!important}
+html[data-winter] img[data-stage="4"]{content:url(arima-face-4.webp)!important}
+html[data-winter] #rankPromotionOverlay img[data-stage],html[data-winter] #rankHeroAvatar[data-stage]{object-fit:cover!important;object-position:50% 34%!important}
+html:not([data-winter]) .cityLights{display:none}
+html[data-winter] #view-tasks .cityLights{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+html[data-film=dawn] #view-tasks .cityLights{background:linear-gradient(0deg,#73829454,transparent)}
+html[data-film=morning] #view-tasks .cityLights{background:radial-gradient(ellipse at 68% 16%,#ffcd835a,transparent 55%)}
+html[data-film=lights] #view-tasks .cityLights{background:linear-gradient(0deg,#04081c70,#10132958)}
+html[data-winter] #view-tasks .cityLights i{position:absolute;width:4px;height:5px;border-radius:1px;opacity:0;background:#ffca81;box-shadow:0 0 6px 1px #ff923d}
+html[data-winter] #view-tasks .cityLights .lit{opacity:1}
+html[data-winter] #view-tasks .sideDayPicker .season{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-winter] body .app #view-tasks #taskContent .task.done .taskTitle{text-decoration:line-through!important;text-decoration-color:#ec6257!important;text-decoration-thickness:1px!important}
+html[data-winter] body .app #stProgress progress::-webkit-progress-value,html[data-winter] body .app #campaignProgress{transition:width .32s ease!important}
+@media (prefers-reduced-motion:no-preference){
+  html[data-winter] body:not(.no-motion) #view-tasks .cityLights i{transition:opacity .55s}
+}
+html body #sceneOptions .asCards{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body #sceneOptions .asCards button{height:60px!important}
+html body #sceneOptions button[hidden]{display:none!important}
+html body #sceneOptions .asHead h2{color:#fcfbfa!important}
+html body #sceneOptions select,html body #sceneOptions textarea{display:block;width:100%!important;color:#f6f1ed!important;font:500 15px/1.5 "Segoe UI",sans-serif!important;background:#222327!important;border:1px solid #ffffff24!important;padding:10px!important;border-radius:8px!important;margin:12px 0!important}
+html body #sceneOptions h3{margin:12px 0;font:650 17px/1.4 "Segoe UI",sans-serif!important;overflow-wrap:anywhere}
+#sceneOptions .pauseArt,#sceneOptions .finalArt{margin:16px 0 14px;padding:17px;border-radius:10px;display:flex;flex-direction:column;justify-content:end;min-height:112px;background:linear-gradient(0deg,#09090afa,#1110151c),var(--shot-desk) 76% center/cover}
+#sceneOptions .pauseArt b,#sceneOptions .finalArt b{font:650 18px/1.35 "Segoe UI",sans-serif!important;color:#fff}
+#sceneOptions .pauseArt span,#sceneOptions .finalArt span{font-size:13px;color:#eddfce}
+#sceneOptions .pauseStats{display:grid;grid-template-columns:repeat(3,1fr);color:#b0afb6;font-size:12px;gap:8px}
+#sceneOptions .pauseStats b{font-size:16px;color:#fbf5f0;display:block}
+#sceneOptions .pauseWhy{margin:12px 0;color:#d9d4cf;font-size:13px}
+#sceneOptions .pauseWhy summary{cursor:pointer;min-height:30px}
+#sceneOptions blockquote{margin:16px 0 8px;padding:4px 12px;border-left:2px solid #ff5b50;color:#eeeae6;overflow-wrap:anywhere}
+#sceneOptions .pauseActions{display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
+html body #sceneOptions .pauseActions button{margin:0!important;min-height:45px!important;white-space:normal!important;overflow-wrap:anywhere}
+html body #sceneOptions button.dimAction{font-weight:420!important;border:none!important;background:none!important;color:#b1acaa!important}
+#sceneOptions #pauseTime{font:700 29px/1.25 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#ff9883}
+#sceneOptions .finalArt{justify-content:end;min-height:220px;background:linear-gradient(0deg,#0d0d10ee,transparent 60%),var(--shot-sky) 91% center/cover}
+#sceneOptions .finalArt b{font-size:24px!important}
+#sceneOptions .finalTotals{display:flex;justify-content:space-between;font-size:14px;color:#f6eee7;gap:8px;flex-wrap:wrap}
+html body #sceneOptions[data-mode=final]::backdrop{background:linear-gradient(#100d0bc7,#0d0c0bea),var(--shot-sky) 90% center/cover}
+html body #sceneOptions[data-mode=final]{animation:arimaReveal .42s ease-out}
+@keyframes arimaReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+html body .app #view-tasks #dayModeHabits .freedomHead{display:flex!important;align-items:center!important;gap:10px!important}
+html body .app #view-tasks #dayModeHabits .freedomHead .battleHead{flex:1!important;min-width:0!important;display:flex!important;align-items:center!important;min-height:42px!important;margin:0!important;padding:0!important;border:none!important;justify-content:space-between!important}
+html body .app #view-tasks #dayModeHabits .freedomHead .battleTitle{display:flex!important;align-items:center!important;gap:10px!important}
+html body .app #view-tasks #dayModeHabits .freedomHead .freeCount{font-size:13px!important;white-space:nowrap!important;color:var(--ui-mark)!important;font-variant-numeric:tabular-nums}
+html body .app #view-tasks #dayModeHabits .pauseNow{flex:none!important;width:auto!important;min-width:104px!important;height:40px!important;padding:0 14px!important;font:600 13px/1 "Segoe UI",sans-serif!important;letter-spacing:normal!important;text-transform:none!important;color:var(--ui-ink)!important;background:var(--ui-soft,#ffffff0b)!important;border:1px solid var(--ui-line,#ffffff20)!important;border-radius:9px!important;cursor:pointer!important}
+html[data-winter] body .app #view-tasks #dayModeHabits .pauseNow{color:#ff9486!important;background:#ff655112!important;border-color:#ff7f6733!important}
+html body .app #view-tasks #dayModeHabits .battleList{margin-top:8px!important}
+html body .app #view-tasks #dayModeHabits .battleRow{display:grid!important;grid-template-columns:30px minmax(0,1fr) max-content!important;align-items:center!important;grid-template-rows:1fr!important;gap:12px!important;height:62px!important;min-height:62px!important;max-height:62px!important;padding:0 12px!important}
+html[data-winter] body .app #view-tasks #dayModeHabits .battleRow{background:#161619!important;border-color:#ffffff12!important}
+html body .app #view-tasks #dayModeHabits .battleRow :is(.battleAvatar,.battleCount,.battleProgress){display:none!important}
+html body .app #view-tasks #dayModeHabits .battleRow .battleTaskCheck{position:static!important;grid-column:1!important;grid-row:1!important;transform:none!important;justify-self:center!important;width:28px!important;height:28px!important;min-height:28px!important}
+html body .app #view-tasks #dayModeHabits .battleRow .freedomInfo{display:flex!important;flex-direction:column;justify-content:center;align-items:start;gap:4px;grid-column:2!important;grid-row:1!important;background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;margin:0!important;padding:0!important;height:54px!important;min-width:0!important;max-width:100%!important;text-align:left!important;color:var(--ui-ink)!important;font:500 14px/1.2 "Segoe UI",sans-serif!important;letter-spacing:normal!important;text-transform:none!important}
+html body .app #view-tasks #dayModeHabits .freedomInfo b{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-weight:600!important}
+html body .app #view-tasks #dayModeHabits .freedomInfo small{font-size:12px!important;color:var(--ui-dim)!important}
+html body .app #view-tasks #dayModeHabits .battleRow .battleStreak{display:block!important;position:static!important;grid-column:3!important;grid-row:1!important;white-space:nowrap!important;transform:none!important;font:600 14px/1.3 "Segoe UI",sans-serif!important;color:var(--ui-ink)!important}
+html body .app #view-tasks #dayModeHabits .battleRow.slipped .battleStreak{color:#ef8179!important}
+html body .app #view-ranks #freedomStats{display:block;margin:10px 0 15px;border-radius:12px;border:1px solid var(--ui-line);background:var(--ui-panel);color:var(--ui-ink);padding:0 14px}
+#freedomStats summary{cursor:pointer;padding:15px 0;font:600 15px/1.35 "Segoe UI",sans-serif}
+#freedomStats summary span{float:right;color:var(--ui-dim);font-size:13px}
+#freedomStats>div{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-bottom:12px;font-size:13px;color:var(--ui-dim)}
+#freedomStats b{display:block;color:var(--ui-ink);font:650 22px/1.4 "Segoe UI",sans-serif}
+#freedomStats p{font-size:12px;color:var(--ui-dim);padding-bottom:10px}
+@media(max-width:550px){
+ #freedomStats>div{grid-template-columns:repeat(2,1fr)}
+ html body #sceneOptions{padding:16px!important}
+ html body #sceneOptions :is(select,textarea){font-size:16px!important}
+ html body .app #view-tasks #dayModeHabits .battleRow{gap:7px!important;padding:0 7px!important}
+ html[data-winter] body .app .topbar .clock{display:none!important}
+}
+@media(max-width:360px){
+ html body .app #view-tasks #dayModeHabits .freedomHead .battleChevron{display:none!important}
+ html body .app #view-tasks #dayModeHabits .freedomHead .battleTitle{gap:6px!important}
+ html body .app #view-tasks #dayModeHabits .pauseNow{min-width:86px!important;padding:0 7px!important}
+}
+@media(prefers-reduced-motion:reduce){html body #sceneOptions,html body .app #view-tasks *{animation:none!important;transition:none!important}}
+
+
+html body .app #view-tasks #dayModeHabits .freedomHead{padding-right:clamp(39px,6vw,52px)!important}
+@media(max-width:370px){html body .app #view-tasks #dayModeHabits .freedomHead{gap:4px!important;padding-right:36px!important}html body .app #view-tasks #dayModeHabits .freedomHead .battleChevron{display:none!important}}
+.freedomFoot{color:var(--ui-dim);font:500 12px/1.35 "Segoe UI",sans-serif;margin:12px 0 2px;max-width:85%}
