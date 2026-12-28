@@ -267,6 +267,18 @@ window.createArimaFreedom = function createArimaFreedom(api) {
       const h=active[index]
       if(!h)return
       const info=history(h,api.day>api.today()?api.today():api.day)
+      const photo=item.querySelector('.battleAvatar')
+      if(photo){
+        const picker=el('button','jHabitPhoto')
+        picker.type='button'
+        picker.title='Изменить аватар · '+h.title
+        picker.setAttribute('aria-label',picker.title)
+        photo.className='jHabitImage'
+        photo.alt=''
+        photo.width=36;photo.height=36
+        photo.before(picker);picker.append(photo)
+        picker.onclick=()=>openHabitModal(h.id)
+      }
       const mid=item.querySelector('.battleMid')
       const detail=el(today?'button':'div','freedomInfo')
       detail.append(el('b','',h.title),el('small','',h.minutesLost?'≈ '+info.time.trim()+' свободно':'Рекорд · '+daysText(info.record)))

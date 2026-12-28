@@ -227,3 +227,42 @@ html body .app #view-ranks #freedomStats{display:block;margin:10px 0 15px;border
 html body .app #view-tasks #dayModeHabits .freedomHead{padding-right:clamp(39px,6vw,52px)!important}
 @media(max-width:370px){html body .app #view-tasks #dayModeHabits .freedomHead{gap:4px!important;padding-right:36px!important}html body .app #view-tasks #dayModeHabits .freedomHead .battleChevron{display:none!important}}
 .freedomFoot{color:var(--ui-dim);font:500 12px/1.35 "Segoe UI",sans-serif;margin:12px 0 2px;max-width:85%}
+
+/* Keep the habit portrait and the slip control independently accessible. */
+html body .app #view-tasks #dayModeHabits .battleRow:has(.jHabitPhoto){
+  grid-template-columns:44px 30px minmax(0,1fr) max-content!important;
+  gap:8px!important;
+}
+html body .app #view-tasks #dayModeHabits .battleRow .jHabitPhoto{
+  display:grid!important;place-items:center!important;grid-column:1!important;grid-row:1!important;
+  width:44px!important;height:44px!important;min-width:0!important;min-height:0!important;
+  padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;
+  border-radius:50%!important;cursor:pointer!important;
+}
+html body .app #view-tasks #dayModeHabits .jHabitPhoto .jHabitImage{
+  display:block!important;width:36px!important;height:36px!important;object-fit:cover!important;
+  border-radius:50%!important;border:1px solid #ffffff36!important;
+}
+html body .app #view-tasks #dayModeHabits .jHabitPhoto:focus-visible{
+  outline:2px solid var(--ui-mark,#fa5847)!important;outline-offset:1px!important;
+}
+html body .app #view-tasks #dayModeHabits .battleRow:has(.jHabitPhoto) .battleTaskCheck{
+  grid-column:2!important;
+}
+html body .app #view-tasks #dayModeHabits .battleRow:has(.jHabitPhoto) .freedomInfo{
+  grid-column:3!important;
+}
+html body .app #view-tasks #dayModeHabits .battleRow:has(.jHabitPhoto) .battleStreak{
+  grid-column:4!important;
+}
+@media(max-width:370px){
+  html body .app #view-tasks #dayModeHabits .battleRow:has(.jHabitPhoto){
+    grid-template-columns:36px 26px minmax(0,1fr) max-content!important;gap:5px!important;
+  }
+  html body .app #view-tasks #dayModeHabits .battleRow .jHabitPhoto{
+    width:36px!important;
+  }
+  html body .app #view-tasks #dayModeHabits .jHabitPhoto .jHabitImage{
+    width:30px!important;height:30px!important;
+  }
+}
