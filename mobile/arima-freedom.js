@@ -363,23 +363,6 @@ window.createArimaFreedom = function createArimaFreedom(api) {
       }
     }
   }
-  function stats(m){
-    const hero=get('#view-ranks .rankHeroFinal')
-    if(!hero)return
-    const box=get('#freedomStats')||el('details','freedomStats')
-    const open=box.open
-    box.id='freedomStats'
-    const {perfect,best,series}=m.journey,completed=Object.entries(api.state.tasksByDay).reduce((n,[d,v])=>d>api.today()?n:n+api.rawTasks(v).filter(api.taskTreeDone).length,0)
-    const resisted=api.state.habits.reduce((n,h)=>n+(h.resisted||0),0)
-    const data=[['Выполнено дел',completed],['Чистых дней',m.streak],['Идеальных дней',perfect],
-      ['Позывов преодолено',resisted],['Сейчас подряд',series],['Лучшая серия идеальных дней',best],['Получено званий',m.career.unlockedIds.length]]
-    box.innerHTML=`<summary>Мой путь <span>${daysText(m.streak)} · ${completed} дел</span></summary>
-      <div>${data.map(([label,count])=>`<div><b>${count}</b>${label}</div>`).join('')}</div>
-      <p>Идеальный день — чистый день с выполненным списком дел. Серия и чистые дни считаются с начала арки. Учитываются отметки действующего списка привычек.</p>`
-    box.open=open
-    if(!box.isConnected)hero.after(box)
-  }
-
   function finishDay(status){
     const today=api.today()
     const active=nowHabits()
@@ -454,7 +437,7 @@ window.createArimaFreedom = function createArimaFreedom(api) {
     portrait(get('#rankRailAvatar'))
     if(api.view==='ranks'){
       portrait(get('#rankHeroAvatar'),m.current)
-      stats(m)
+
     }
     if(waiting&&(!byId(waiting.id)||!api.active(byId(waiting.id),api.today())))saveTimer(null)
     const ready=status.done&&status.tasks.done&&!status.habitSlip

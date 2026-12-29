@@ -2,7 +2,7 @@
 window.createArimaDuel = function (api) {
   'use strict';
   const stages = ['Хозяин','Преследователь','Пёс на цепи','Тень','Спит'];
-  const forms = ['Кусок железа','Заготовка','Нож','Меч','Клинок, слишком большой для человека'];
+  const forms = ['Кусок железа','Заготовка','Нож','Меч','Убийца драконов'];
   const milestones = [0,5,20,60,150];
   const count = v => Math.max(0,Math.floor(Number(v)||0));
   const add = (map,d,n=1) => map.set(d,(map.get(d)||0)+n);
@@ -123,6 +123,7 @@ window.createArimaDuel = function (api) {
       }).join(' ');
       return '<polygon points="'+edge+'" fill="'+['#7c3d20','#402116','#ad6330','#623822'][i%4]+'" opacity=".73"/>';
     }).join('');
+    if(k>=3) return '<svg class="duelSteel dragon f'+k+'" viewBox="0 0 160 240" aria-label="Убийца драконов · меч Гатса"><defs><clipPath id="dragonEdge"><path d="M80 2 97 23 98 171 62 171 63 23Z"/></clipPath></defs><g transform="rotate(18 80 120)"><image href="arima-dragon.webp" width="160" height="240"/><g clip-path="url(#dragonEdge)" opacity=".78"><g transform="translate(-20 0)">'+patina+'</g></g></g></svg>';
     const scratches=Array.from({length:52},(_,i)=>'<path d="M'+(60+(i*13)%70)+' '+(10+(i*79)%172)+'l22 -13" stroke="'+(i%3?'#13161d':'#fff')+'" opacity=".38" stroke-width=".65"/>').join('');
     return '<svg class="duelSteel f'+k+'" viewBox="0 0 200 240" aria-hidden="true"><defs>'+
       '<linearGradient id="duelMetal"><stop stop-color="#fbf4df"/><stop offset=".1" stop-color="#7c868f"/><stop offset=".18" stop-color="#d0d2cf"/><stop offset=".49" stop-color="#86939f"/><stop offset=".5" stop-color="#363d47"/><stop offset=".84" stop-color="#1b2029"/><stop offset=".86" stop-color="#818993"/><stop offset="1" stop-color="#eae4de"/></linearGradient>'+

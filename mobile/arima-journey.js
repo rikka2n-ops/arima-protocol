@@ -5,9 +5,6 @@ window.createArimaJourney=function(api){
   const tiers=[['Безымянный',0],['Странник',3],['Искатель',7],['Посвящённый',14],['Страж',30],['Рыцарь',60],['Вестник',100],['Белый ястреб',150],['Суверен',250],['Абсолют',365]]
   const rank=n=>tiers.reduce((at,[,need],i)=>n>=need?i:at,0)
   const data=()=>api.state.v54.journey||{}
-  const chapters=()=>Array.isArray(data().chapters)?data().chapters:[]
-  const current=()=>chapters().at(-1)
-  const rows=d=>api.rawTasks(api.state.tasksByDay[d]||{})
   const tierMark=k=>{
     let wings=''
     for(let i=0;i<Math.min(k,5);i++){
@@ -41,70 +38,10 @@ window.createArimaJourney=function(api){
     dlg.scrollTop=0
   }
   const btn=(id,label)=>`<button type="button" data-j="${id}">${label}</button>`
-  const field=(title,key,text,placeholder,len=100)=>`<label>${title}<input name="${key}" maxlength="${len}" placeholder="${placeholder}" value="${E(text)}" ${key==='why'?'':'required pattern=".*\\S.*"'}></label>`
-  function edit(fresh=false){
-    const c=fresh?null:current(),v=api.state.v54
-    const values=[data().title??(v.purposeGoal!==api.defaults.purposeGoal?v.purposeGoal:''),data().why??(v.purposeWhy!==api.defaults.purposeWhy?v.purposeWhy:'')]
-    shell(fresh?'Новая глава':'МЕЧТА',
-      (fresh?`<p>Глава «${E(current().name)}» останется в истории вместе с её делами.</p>`:
-        field('К чему я иду','title',values[0],'Например, открыть свою студию',150)+field('Почему это важно','why',values[1],'Что изменится в твоей жизни?',240))+
-      field('Глава '+api.roman(chapters().length+Number(!c)),'name',c?.name,'Например, собрать портфолио',72)+
-      `<label>Сколько дел нужно выполнить в главе<input type="number" name="target" min="1" max="9999" required value="${Number(c?.target)||10}"></label>
-      <p>Одна галочка у связанного дела даёт один шаг. Подзадачи отдельно не считаются.</p><button class="jPrimary">${fresh?'Начать главу':'Сохранить'}</button>`,form=>{
-        const next={id:c?.id||api.uid(),name:form.get('name').trim(),target:Number(form.get('target')),date:c?.date||today()}
-        const d={...data(),chapters:[...(c?chapters().slice(0,-1):chapters()),next]}
-        if(!fresh){d.title=form.get('title').trim();d.why=form.get('why').trim()}
-        api.state.v54.journey=d;api.save();dlg.close();api.refresh()
-        if(!c&&rows(api.day).length)link()
-        else api.notify('Глава сохранена')
-      })
-  }
-  function link(){
-    const c=current()
-    if(!c)return edit()
-    const tasks=api.ordered(api.day),day=api.day
-    if(!tasks.length){
-      shell('Шаг к мечте',`<p>Добавь дело в список и включи «Шаг к мечте» в его карточке.</p>${btn('add','Добавить дело')}`);return
-    }
-    shell('Шаги к мечте',`<p>${E(c.name)} · ${E(day)}</p>`+tasks.map((t,i)=>{
-      const old=t.jChapter&&t.jChapter!==c.id
-      return `<label class="jOption"><input type="checkbox" name="task" value="${i}" ${t.jChapter===c.id?'checked':''} ${old?'disabled':''}>${E(t.title)}${old?' · другая глава':''}</label>`
-    }).join('')+'<button class="jPrimary">Сохранить</button>',form=>{
-      if(day!==api.day||current()?.id!==c.id)return dlg.close()
-      const chosen=new Set(form.getAll('task'))
-      api.undo('Шаги к мечте',{kind:'task-day',day})
-      tasks.forEach((t,i)=>{if(chosen.has(String(i)))t.jChapter=c.id;else if(t.jChapter===c.id)delete t.jChapter})
-      api.save();dlg.close();api.refresh();api.notify('Связи с мечтой сохранены',true)
-    })
-  }
-  function taskOption(t){
-    const c=current()
-    if(!c)return ''
-    const saved=chapters().find(x=>x.id===t?.jChapter)||c
-    return `<label class="jOption"><input id="jTask" type="checkbox" value="${E(saved.id)}" ${t?.jChapter?'checked':''}> Шаг к мечте · ${E(saved.name)}</label>`
-  }
-  function assign(t){
-    const el=$('jTask')
-    if(!el)return
-    if(el.checked)t.jChapter=el.value;else delete t.jChapter
-  }
   const ratio=(n,total)=>`<progress value="${Math.min(n,total)}" max="${total}" aria-label="${n} из ${total}"></progress>`
-  const stepCount=(j,c)=>j.counts.get(c.id)||0
   function draw(j,k){
-    const d=data(),c=current(),n=c?stepCount(j,c):0,next=tiers[k+1]
-    const open=panel.querySelector('details')?.open
-    const archive=chapters().slice(0,-1).reverse().map(x=>`<p>${E(x.name)} · ${stepCount(j,x)} / ${Number(x.target)}</p>`).join('')
-    panel.innerHTML=`<div class="jDream">
-      <div class="jHead"><strong>МЕЧТА</strong>${btn('edit',c?'Изменить':'Задать мечту')}</div>
-      <h3>${c?E(d.title):'К чему ты идёшь?'}</h3>
-      <p>${c?E(d.why):'Выбери свою цель и свяжи с ней дела из списка.'}</p>
-      ${c?`<div class="jHead"><b>${api.roman(chapters().length)} · ${E(c.name)}</b><span>${n} / ${Number(c.target)}</span></div>
-        ${ratio(n,Number(c.target))}
-        <p>${n>=c.target?'Глава пройдена. ':''}Шагов за месяц · ${j.month}　За всё время · ${j.total}</p>
-        <div class="jButtons">${btn('link','Выбрать дела')+btn('fresh','Новая глава')}</div>
-        <details ${open?'open':''}><summary>Последние шаги и главы</summary>${j.recent.map(x=>`<p>${x.date} · ${E(x.name)}</p>`).join('')||'<p>Здесь появятся выполненные дела.</p>'}${archive}</details>`:''}
-      </div>
-      <div class="jLevel">
+    const next=tiers[k+1]
+    panel.innerHTML=`<div class="jLevel">
         <div class="jHead"><strong>ИДЕАЛЬНЫЕ ДНИ</strong>${btn('tiers','Звания')}</div>
         <div class="jTitle">${tierMark(k)}<div>${tiers[k][0]}<p>${j.perfect} всего · ${j.series} подряд</p></div></div>
         ${next?ratio(j.perfect,next[1])+`<p>До звания «${next[0]}» · ${next[1]-j.perfect} дн.</p>`:'<p>Все десять званий получены.</p>'}
@@ -114,18 +51,11 @@ window.createArimaJourney=function(api){
   function render(j){
     if(owner!==api.owner)reset()
     if(!owner)return
-    const k=rank(j.perfect),c=current()
+    const k=rank(j.perfect)
     if(level!=null&&k>level&&api.view==='tasks'&&api.day===today()&&j.today&&k>Number(data().celebrated||0))queued=k
     if(queued!=null&&queued>k)queued=null
     last=j;level=k
-    if(api.view==='tasks'){
-      const label=c?c.name:'Мечта'
-      bar.innerHTML=`<button type="button" data-j="path" title="Открыть мечту и главы">${tierMark(k)}<span>${E(label)}</span>${c?`<small>${stepCount(j,c)}/${Number(c.target)}</small>`:''}</button><button type="button" data-j="tiers">Серия · ${j.series} дн.</button>`
-    }else if(api.view==='ranks')draw(j,k)
-    if(wasView!==api.view&&api.state.v54.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      $('view-'+api.view)?.animate?.([{opacity:.7},{opacity:1}],{duration:180,easing:'ease-out'})
-    }
-    wasView=api.view
+    if(api.view==='ranks')draw(j,k)
   }
   function ladder(){
     if(!last)return
@@ -148,14 +78,7 @@ window.createArimaJourney=function(api){
     const a=e.target.closest('[data-j]')?.dataset.j
     if(!a||!owner||owner!==api.owner)return
     if(a==='close')dlg.close()
-    if(a==='path'){
-      api.toRanks()
-      requestAnimationFrame(()=>panel.scrollIntoView({block:'start'}))
-    }
-    if(a==='edit'||a==='fresh')edit(a==='fresh')
     if(a==='tiers')ladder()
-    if(a==='link')link()
-    if(a==='add'){dlg.close();api.newTask()}
   })
   function check(id,next,prior){
     if(api.day!==today())return ''
@@ -181,7 +104,7 @@ window.createArimaJourney=function(api){
     }
     return text
   }
-  return {render,check,promotion,taskOption,assign}
+  return {render,check,promotion}
 }
 
 // Restrict reordering to a single list and completion group. Ordinary touches still scroll.

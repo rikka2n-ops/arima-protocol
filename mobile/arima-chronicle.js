@@ -9,15 +9,21 @@ window.createArimaChronicle = function(api) {
     el.className = cls;
     return el;
   };
-  const banner = make('details', 'cqBanner', 'cqBanner');
-  const day = make('section', 'cqDay', 'cqDay');
-  const history = make('section', 'cqHistory', 'cqHistory');
-  const dialog = make('dialog', 'cqDialog', 'cqDialog');
-  dialog.setAttribute('aria-labelledby', 'cqDialogTitle');
-  document.querySelector('.main')?.prepend(banner);
-  $('journeyBar')?.after(day);
-  $('journey')?.after(history);
+  const banner = make('section','dreamHero','dreamHero');
+  const history = make('section','cqHistory','cqHistory');
+  const dialog = make('dialog','cqDialog','cqDialog');
+  dialog.setAttribute('aria-labelledby','cqDialogTitle');
+  banner.hidden=true;
+  banner.innerHTML='<button type="button" class="dreamOpen" data-cq="dream"><img alt="" decoding="async" hidden><span>МЕЧТА</span><strong></strong></button><div class="dreamTools"><button type="button" data-cq="path">Путь ↗</button><button type="button" data-cq="camp" hidden>Привал</button><button type="button" data-j="tiers" class="dreamMobileMark"></button></div>';
+  $('view-tasks').prepend(banner);
+  $('journey').after(history);
+  const compactMark=banner.querySelector('.dreamMobileMark');
+  $('campaignTitle').before(compactMark);
+  const mark=make('button','dreamMark','dreamMark');
+  mark.type='button';mark.dataset.j='tiers';
+  $('rankRailCard').before(mark);
   document.body.append(dialog);
+
   const brand = '<svg class="cqBrand" viewBox="0 0 32 40" fill="none" aria-hidden="true"><path d="M16 2 29 9v16L16 38 3 25V9Z" stroke="currentColor" stroke-width="1.7"/><path d="m16 7 3 11-3 13-3-13Z" fill="currentColor"/><path d="m6 13 6 3m14-3-6 3M6 20l6 3m14-3-6 3" stroke="currentColor" stroke-width="1.5"/></svg>';
   const flame = '<svg class="cqFlame" viewBox="0 0 48 56" fill="none" aria-hidden="true"><path d="M24 3c3 15 15 18 15 32a15 15 0 0 1-30 0c0-8 5-15 11-20-1 8 2 10 4 11 4-6 4-14 0-23Z" fill="currentColor"/><path d="M24 30c2 6 8 8 8 15a8 8 0 0 1-16 0c0-5 5-9 8-15Z" fill="#ffd6a2"/></svg>';
   const forge = '<svg class="cqForgeArt" viewBox="0 0 100 160" aria-hidden="true"><defs><linearGradient id="cqSteel" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#6b7783"/><stop offset=".48" stop-color="#f0f3f5"/><stop offset=".5" stop-color="#929da8"/><stop offset="1" stop-color="#4f5963"/></linearGradient></defs><path d="M50 4 64 37 56 113 44 113 36 37Z" fill="url(#cqSteel)" stroke="#dce4e9" stroke-width="1"/><path d="M50 8v105" stroke="#fff" opacity=".65"/><path class="cqHeat" d="M37 40 44 110 50 110 50 14Z" fill="#fb713c"/><path d="M29 115 50 110 71 115 68 120 50 117 32 120Z" fill="#9ca7b1"/><path d="M45 121h10l-2 25h-6Z" fill="#64717c"/><path d="m44 148 6-4 6 4-6 8Z" fill="#b9c3cb"/></svg>';
@@ -41,68 +47,121 @@ window.createArimaChronicle = function(api) {
     const j = api.state.v54.journey || {};
     return j.title || (api.state.v54.purposeGoal !== api.defaults.purposeGoal ? api.state.v54.purposeGoal : '') || '';
   };
-  function bannerPaint(m) {
-    const title = dream(), j = api.state.v54.journey || {};
-    const goals = api.state.v54.lifetimeGoals || {};
-    const hours = Number(m.workedHours)||0, logs = Number(m.logs)||0;
-    const fmt = x => x.toLocaleString('ru-RU',{maximumFractionDigits:1});
-    const measures = [[hours,goals.hours],[logs,goals.logs]].filter(([,target])=>target>0);
-    const share = measures.reduce((sum,[value,target])=>sum+Math.min(1,value/target),0)/Math.max(1,measures.length);
-    const road = '<div class="cqRoad" aria-label="Пройдено ' + Math.floor(share*100) + '% пути">' +
-      [0,.25,.5,.75,1].map((p,i)=>'<div class="'+(share>=p?'reached':'')+'"><i></i><small>'+['Старт','Перевал','Рубеж','Вершина','Цель'][i]+'</small></div>').join('')+'</div>';
-    const chapters = Array.isArray(j.chapters) ? j.chapters : [];
-    const stops = chapters.map(c => {
-      const n = m.journey?.counts?.get(c.id) || 0;
-      return '<li><i aria-hidden="true"></i><div><b>' + E(c.name) + '</b><small>' + n + ' / ' + (Number(c.target) || 1) + ' шагов</small></div></li>';
-    }).join('');
-    const open = banner.open;
-    banner.innerHTML = '<summary>' + brand + '<span class="cqBannerText"><small>Знамя · моя миссия</small><strong>' +
-      E(title || 'Определи свою мечту') + '</strong></span><span class="cqPathHint">Путь <i>⌄</i></span></summary>' +
-      '<div class="cqPath"><p>' + E(j.why || 'Каждое выполненное дело приближает к выбранной цели.') + '</p>' +
-      (measures.length ? road : '') +
-      '<ol class="cqStops"><li><i aria-hidden="true"></i><div><b>За всё время · '+stage(m.rankIndex||0)+'</b><small>' +
-      fmt(hours)+(goals.hours?' / '+fmt(goals.hours):'')+' ч. работы · Записи '+fmt(logs)+(goals.logs?' / '+fmt(goals.logs):'')+'</small></div></li>' +
-      stops + '</ol>' + button('dream', title ? 'Открыть мечту и главы' : 'Задать мечту', 'cqAction') + '</div>';
-    banner.open = open;
+  const entry=()=>api.state.v54.journey||{};
+  const cover=()=>/^data:image\/(?:webp|jpeg|png);base64,/i.test(entry().banner||'')?entry().banner:'';
+  const description=()=>entry().why??(api.state.v54.purposeWhy!==api.defaults.purposeWhy?api.state.v54.purposeWhy:'');
+  let editing=0;
+  function displayImage(img,src){
+    if(src){if(img.getAttribute('src')!==src)img.src=src;}
+    else img.removeAttribute('src');
+    img.hidden=!src;
   }
-  function atRisk(m) {
-    const now = new Date();
-    const st = api.status(api.today());
-    return !!(m?.journey?.series > 0 && !m.journey.today && !st.habitSlip && !data().rest?.[api.today()] && now.getHours() >= 18);
+  function bannerPaint(){
+    const name=dream()||'Добавить мечту',label=banner.querySelector('strong');
+    if(label.textContent!==name)label.textContent=name;
+    displayImage(banner.querySelector('img'),cover());
+    banner.querySelector('[data-cq="camp"]').hidden=api.day!==api.today()||new Date().getHours()<18;
   }
-  function dayPaint(m) {
-    const d = api.day, list = roots(d), choice = data().boss?.[d];
-    const boss = list.find(t => String(t.id) === String(choice)) || list.find(t => !api.done(t));
-    const count = list.filter(api.done).length, risk = d === api.today() && atRisk(m);
-    const tier = $('journeyBar')?.querySelector('[data-j="tiers"]');
-    if (tier) {
-      tier.classList.toggle('cqWarm',atRisk(m));
-      tier.innerHTML=brand+'<span>Клеймо · '+(m.journey?.series||0)+' дн.</span>';
-      tier.title='Серия идеальных дней и звания';
+  function pathPanel(){
+    const m=metric, goals=api.state.v54.lifetimeGoals||{};
+    const fmt=n=>Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:1});
+    const values=[[m.workedHours,goals.hours],[m.logs,goals.logs]].filter(x=>x[1]>0);
+    const ratio=values.reduce((sum,[v,n])=>sum+Math.min(1,v/n),0)/Math.max(1,values.length);
+    const road='<div class="cqRoad">'+['Старт','Перевал','Рубеж','Вершина','Цель'].map((x,i)=>'<div class="'+(ratio>=i/4?'reached':'')+'"><i></i><small>'+x+'</small></div>').join('')+'</div>';
+    shell('Путь',road+'<p>'+stage(m.rankIndex||0)+' · '+fmt(m.workedHours)+(goals.hours?' / '+fmt(goals.hours):'')+' ч. работы<br>Записи · '+fmt(m.logs)+(goals.logs?' / '+fmt(goals.logs):'')+'</p><div class="dreamActions">'+
+      button('camp','Привал у костра')+button('history','Хроника')+button('boss','Выбрать босса дня')+button('notice','Вечерний сигнал')+'</div>');
+  }
+  function dreamPanel(){
+    shell(dream()||'Мечта','<img class="dreamPreview" alt="" hidden><p class="dreamDescription"></p><div class="dreamActions">'+button('edit-dream','Изменить','cqPrimary')+button('close','Закрыть')+'</div>');
+    displayImage(dialog.querySelector('img'),cover()||'arima-dawn.webp');
+    dialog.querySelector('.dreamDescription').textContent=description()||'Здесь можно написать, о чём ты мечтаешь и почему это важно.';
+  }
+  async function compress(file){
+    if(!/^image\/(?:jpeg|png|webp|avif|gif|heic|heif)$/i.test(file.type)||file.size>32*1024*1024)throw Error('Выбери фотографию до 32 МБ.');
+    const url=URL.createObjectURL(file), img=new Image();
+    try{
+      img.src=url;await img.decode();
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+      const scale=Math.min(1,1440/img.naturalWidth,960/img.naturalHeight);
+      for(const [factor,quality] of [[1,.82],[.86,.75],[.68,.7],[.52,.62]]){
+        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale*factor));
+        canvas.height=Math.max(1,Math.round(img.naturalHeight*scale*factor));
+        ctx.fillStyle='#101116';ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
+        if(blob&&blob.size<=165*1024){
+          return await new Promise((resolve,reject)=>{
+            const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob);
+          });
+        }
+      }
+      throw Error('Выбери картинку меньшего размера.');
+    } finally {URL.revokeObjectURL(url);}
+  }
+  function editDream(){
+    const account=api.owner, ticket=++editing;
+    let src=cover();
+    shell('Моя мечта','<form id="dreamEditor"><img alt="" class="dreamPreview" hidden><label class="cqField">Картинка<input type="file" id="dreamFile" accept="image/*"></label><button type="button" id="dreamClear">Убрать картинку</button><label class="cqField">Название<input id="dreamName" required maxlength="160" placeholder="ЯПОНИЯ"></label><label class="cqField">Описание<textarea id="dreamText" rows="6" placeholder="Что это за мечта и почему она важна для тебя?"></textarea></label><p role="status"></p><div class="dreamActions"><button class="cqPrimary" type="submit">Сохранить</button>'+button('dream','Отмена')+'</div></form>');
+    const form=$('dreamEditor'),img=form.querySelector('img'),file=$('dreamFile'),note=form.querySelector('[role=status]'),save=form.querySelector('[type=submit]'),clear=$('dreamClear');
+    const active=()=>ticket===editing&&account===api.owner&&api.owner&&form.isConnected&&dialog.open;
+    $('dreamName').value=dream();$('dreamText').value=description()||'';
+    const preview=()=>{displayImage(img,src);clear.hidden=!src;};
+    preview();
+    clear.onclick=()=>{src='';file.value='';note.textContent='';preview();};
+    file.onchange=async()=>{
+      if(!file.files[0])return;
+      file.disabled=clear.disabled=save.disabled=true;note.textContent='Сжимаю картинку…';
+      try{
+        const image=await compress(file.files[0]);if(!active())return;
+        src=image;preview();note.textContent='Готово · '+Math.ceil(src.length*.75/1024)+' КБ';
+      }catch(err){note.textContent=err.name==='EncodingError'?'Не удалось открыть фото. Попробуй JPEG или PNG.':err.message;file.value='';}
+      finally{file.disabled=clear.disabled=save.disabled=false;}
+    };
+    form.onsubmit=e=>{
+      e.preventDefault();if(!active()||save.disabled)return;
+      const title=$('dreamName').value.trim();
+      if(!title){note.textContent='Введи название мечты.';return;}
+      api.state.v54.journey={...entry(),title,why:$('dreamText').value,banner:src};
+      api.save();bannerPaint();dreamPanel();
+    };
+  }
+  function atRisk(m){
+    return !!(new Date().getHours()>=18&&m?.journey?.series>0&&!m.journey.today&&!data().rest?.[api.today()]&&!api.status(api.today()).habitSlip);
+  }
+  function dayPaint(m){
+    const d=api.day, list=roots(d), choice=data().boss?.[d];
+    const boss=list.find(t=>String(t.id)===String(choice))||list.find(t=>!api.done(t)&&/^ворк$/i.test(t.title.trim()))||list.find(t=>!api.done(t));
+    const old=$('taskContent')?.querySelector('.cqBoss');
+    const row=boss&&$('taskContent')?.querySelector('[data-task-row="'+CSS.escape(String(boss.id))+'"]');
+    if(old!==row){old?.classList.remove('cqBoss');old?.removeAttribute('title');}
+    if(row){row.classList.add('cqBoss');row.title='Босс дня';}
+    bannerPaint();
+  }
+  function updateMark(m){
+    const n=m.journey?.series||0,risk=atRisk(m);
+    for(const el of [mark,compactMark]){
+      if(el.dataset.n!==String(n)){el.innerHTML=brand+'<span>'+n+'</span>';el.dataset.n=n;}
+      el.classList.toggle('cqWarm',risk);
+      el.title='Клеймо · '+n+' дн.'+(risk?' · Серия под угрозой':'');
+      el.setAttribute('aria-label',el.title);
     }
-    day.classList.toggle('cqWarm', risk);
-    const label = boss ? (api.done(boss)?'Побеждён · ':'Босс · ')+E(boss.title) : list.length?'Все побеждены':'Добавь первое дело';
-    day.innerHTML = '<button type="button" class="cqTarget" data-cq="boss" '+(!list.length?'disabled':'')+' title="Выбрать босса дня"><small>Охота · '+count+' / '+list.length+'</small><b>'+label+'</b></button>' +
-      '<div class="cqDayFoot">' + button('camp', flame + (data().rest?.[d]&&!api.status(d).habitSlip?' Привал ✓':' Привал')) +
-      button('history', 'Хроника') + '<button type="button" data-cq="notice" aria-label="Вечерний сигнал" title="Вечерний сигнал"><svg width="17" height="19" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 16h14l-2-4V8a5 5 0 0 0-10 0v4zM8 19q2 3 4 0M10 1v2"/></svg></button></div>' +
-      (risk?'<small class="cqStatus">Серия под угрозой · проверь, что осталось на сегодня</small>':'');
-    document.querySelectorAll('[data-task-row].cqBoss').forEach(el=>el.classList.remove('cqBoss'));
-    if(boss) document.querySelector('[data-task-row="'+CSS.escape(String(boss.id))+'"]')?.classList.add('cqBoss');
   }
+
   function historyPaint(m) {
     const d = monday(api.today()), n = Array.from({length:7}, (_, i) => api.shift(d, i)).filter(x=>x<=api.today()).reduce((a,x)=>a+total(x),0);
-    const open = data().weekNames?.[d] || 'Текущая глава';
+    const open = data().weekNames?.[d] || 'Эта неделя';
     history.innerHTML = '<div><small>Хроника · ' + E(weekLabel(d)) + '</small><b>' + E(open) +
       '</b><span>Повержено за неделю: ' + n + '</span></div>' + button('history', 'Открыть хронику', 'cqAction');
   }
   function shell(title, html) {
     dialog.innerHTML = '<div class="cqDialogHead"><div><small>ARIMA · путь</small><h2 id="cqDialogTitle">' +
-      E(title) + '</h2></div>' + button('close', '×', 'cqClose') + '</div><div class="cqDialogBody">' + html + '</div>';
+      E(title) + '</h2></div>' + '<button type="button" aria-label="Закрыть окно" class="cqClose" data-cq="close">×</button>' + '</div><div class="cqDialogBody">' + html + '</div>';
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
   }
   function bossPicker() {
     const d = api.day, list = roots(d);
+    if(!list.length)return shell('Босс дня','<p>Сначала добавь дело в список.</p>');
     shell('Враги дня', '<p>Назначь одно дело боссом дня. Отметь его в списке, когда справишься.</p>' +
       list.map(t => '<button type="button" class="cqPick" data-cq="pick" data-id="' + E(t.id) + '">' +
         '<span>' + E(t.title) + '</span><small>' + (api.done(t) ? 'Готово' : String(data().boss?.[d]) === String(t.id) ? 'Выбрано' : 'Выбрать') + '</small></button>').join(''));
@@ -156,7 +215,7 @@ window.createArimaChronicle = function(api) {
       return '<article class="cqWeek"><div><small>' + E(weekLabel(d)) + '</small><h3>' +
         E(data().weekNames?.[d] || title) + '</h3></div>'+review+'<p>Повержено: ' + n +
         (campCount ? ' · Привалов: ' + campCount : '') + '</p><div class="cqMarks">' + marks +
-        '</div><div class="cqWeekActions"><button type="button" data-cq="name" data-id="' + d + '">Назвать главу</button>' +
+        '</div><div class="cqWeekActions"><button type="button" data-cq="name" data-id="' + d + '">Назвать неделю</button>' +
         '<button type="button" data-cq="week-camp" data-id="' + d + '">Привал</button></div></article>';
     }).join('');
     shell('Хроника пути', '<div class="cqTrophies"><small>Шрамы и трофеи</small><div>' +
@@ -167,21 +226,21 @@ window.createArimaChronicle = function(api) {
   function nameWeek(d) {
     if (!validDay(d)) return;
     selected = d;
-    shell('Название главы', '<p>' + E(weekLabel(d)) + '</p><label class="cqField">Название' +
-      '<input id="cqWeekName" maxlength="72" value="' + E(data().weekNames?.[d] || '') + '" placeholder="Глава недели"></label>' +
+    shell('Название недели', '<p>' + E(weekLabel(d)) + '</p><label class="cqField">Название' +
+      '<input id="cqWeekName" maxlength="72" value="' + E(data().weekNames?.[d] || '') + '" placeholder="Название недели"></label>' +
       button('save-name', 'Сохранить', 'cqPrimary'));
   }
   function render(m) {
     if (!m) return;
     if (owner !== api.owner) {
       owner = api.owner; metric = null; lastNotice = ''; page = 12;
-      if (dialog.open) dialog.close();
+      if (dialog.open) dialog.close();banner.querySelector('img').removeAttribute('src');banner.querySelector('strong').textContent='';dialog.replaceChildren();
     }
     const visible = !!api.owner;
-    banner.hidden = history.hidden = day.hidden = !visible;
+    banner.hidden = history.hidden = mark.hidden = !visible;
     if (!visible) return;
     metric = m;
-    bannerPaint(m);
+    updateMark(m);
     if(api.view==='tasks') dayPaint(m);
     if(api.view==='ranks') historyPaint(m);
     checkEvening();
@@ -235,9 +294,9 @@ window.createArimaChronicle = function(api) {
         button('history', 'Назад к хронике', 'cqAction'));
     } else if (a === 'day-camp' && validDay(b.dataset.id)) {
       camp(b.dataset.id);
-    } else if (a === 'dream') {
-      banner.open=false; dialog.close(); api.ranks();
-    }
+    } else if (a === 'dream') dreamPanel();
+    else if (a === 'edit-dream') editDream();
+    else if (a === 'path') pathPanel();
   });
   // Notifications are optional and run while the app is open.
   function checkEvening() {
@@ -280,7 +339,7 @@ window.createArimaChronicle = function(api) {
   });
   const tick = () => {
     if (metric && api.owner) {
-      if (api.view==='tasks' && day.classList.contains('cqWarm') !== (api.day === api.today() && atRisk(metric))) dayPaint(metric);
+      updateMark(metric);if(api.view==='tasks')bannerPaint();
       checkEvening();
     }
   };
