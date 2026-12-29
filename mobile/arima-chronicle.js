@@ -14,7 +14,7 @@ window.createArimaChronicle = function(api) {
   dialog.setAttribute('aria-labelledby','cqDialogTitle');
   banner.hidden=true;
   banner.innerHTML='<button type="button" class="dreamOpen" data-cq="dream"><img alt="" decoding="async" hidden><span>МЕЧТА</span><strong></strong></button>';
-  $('view-tasks').prepend(banner);
+  $('view-ranks').prepend(banner);
   document.body.append(dialog);
   const forge = '<svg class="cqForgeArt" viewBox="0 0 100 160" aria-hidden="true"><defs><linearGradient id="cqSteel" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#6b7783"/><stop offset=".48" stop-color="#f0f3f5"/><stop offset=".5" stop-color="#929da8"/><stop offset="1" stop-color="#4f5963"/></linearGradient></defs><path d="M50 4 64 37 56 113 44 113 36 37Z" fill="url(#cqSteel)" stroke="#dce4e9" stroke-width="1"/><path d="M50 8v105" stroke="#fff" opacity=".65"/><path class="cqHeat" d="M37 40 44 110 50 110 50 14Z" fill="#fb713c"/><path d="M29 115 50 110 71 115 68 120 50 117 32 120Z" fill="#9ca7b1"/><path d="M45 121h10l-2 25h-6Z" fill="#64717c"/><path d="m44 148 6-4 6 4-6 8Z" fill="#b9c3cb"/></svg>';
   let owner;
@@ -106,7 +106,6 @@ window.createArimaChronicle = function(api) {
     const row=boss&&$('taskContent')?.querySelector('[data-task-row="'+CSS.escape(String(boss.id))+'"]');
     if(old!==row){old?.classList.remove('cqBoss');old?.removeAttribute('title');}
     if(row){row.classList.add('cqBoss');row.title='Босс дня';}
-    bannerPaint();
   }
   function shell(title, html) {
     dialog.innerHTML = '<div class="cqDialogHead"><div><small>ARIMA · путь</small><h2 id="cqDialogTitle">' +
@@ -131,7 +130,7 @@ window.createArimaChronicle = function(api) {
     if(!m)return;
     if(owner!==api.owner){owner=api.owner;if(dialog.open)dialog.close();banner.querySelector('img').removeAttribute('src');banner.querySelector('strong').textContent='';dialog.replaceChildren();}
     banner.hidden=!api.owner;
-    if(api.owner&&api.view==='tasks')dayPaint(m);
+    if(api.owner){bannerPaint();if(api.view==='tasks')dayPaint(m);}
   }
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-cq]');

@@ -1,5 +1,5 @@
 // Every shell has one version. A failed install keeps the previous build.
-const CACHE = 'arima-stable-1.7.5';
+const CACHE = 'arima-stable-1.7.6';
 const FILES = [
   'arima-duel.js', 'arima-duel.css', 'arima-beast.webp','arima-dragon.webp',
   'arima-chronicle.js', 'arima-chronicle.css',

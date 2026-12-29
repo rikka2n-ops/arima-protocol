@@ -12,14 +12,16 @@ window.createArimaFreedom = function createArimaFreedom(api) {
   }
   const motion=()=>api.state.v54.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches
   const day=get('.sideDayPicker'),hub=get('#view-tasks')
-  const header=get('.topbar')
   const trigger=document.createElement('button')
-  trigger.id='sceneSwitch'
-  trigger.type='button'
-  trigger.title='Атмосфера и сравнение'
-  trigger.setAttribute('aria-label','Атмосфера и сравнение')
-  trigger.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16h18M5 20h14M3 11l1 .5M6 5l1 1m5-4v2m6 1-1 1m4 5-1 .5M7 16a5 5 0 1 1 10 0"/></svg><span>Атмосфера</span>'
-  header.insertBefore(trigger,get('#stFind')||get('.topActions'))
+  trigger.id='sceneSettingsOpen';trigger.type='button';trigger.className='secondaryBtn'
+  trigger.textContent='Настроить атмосферу'
+  function mountSceneSettings(){
+    const grid=get('#v68Group .settingsGroupGrid')||get('.visualGroup .settingsGroupGrid')
+    if(!grid||trigger.isConnected)return
+    const card=el('section','settingsCard');card.id='sceneSettingsCard'
+    card.innerHTML='<div class="settingsHead">Атмосфера</div><div class="settingsBody"></div>'
+    card.querySelector('.settingsBody').append(trigger);grid.append(card)
+  }
   const dialog=document.createElement('dialog')
   dialog.id='sceneOptions'
   dialog.setAttribute('aria-labelledby','sceneHead')
@@ -114,7 +116,7 @@ window.createArimaFreedom = function createArimaFreedom(api) {
     root.toggleAttribute('data-winter',enabled())
     root.toggleAttribute('data-compact-scene',!!opts().compact)
     root.toggleAttribute('data-winter-snow',opts().snow!==false)
-    trigger.setAttribute('aria-pressed',String(enabled()))
+
     portrait(get('#rankRailAvatar'))
     portrait(get('#rankHeroAvatar'),api.state.ranks.find(r=>r.code===get('#rankHeroCode')?.textContent))
     scene()
@@ -419,6 +421,7 @@ window.createArimaFreedom = function createArimaFreedom(api) {
     else root.removeAttribute('data-winter')
   }
   function render(m){
+    if(api.view==='settings')mountSceneSettings()
     if(owner!==api.owner)account()
     if(!api.owner)return
     currentArc=m.activeArc||1
