@@ -54,9 +54,7 @@ html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .rai
 html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankRailCard.rankRailCard{--frame:#ff6556!important;background:#151517!important;border:1px solid #ff675649!important}
 html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankRailCard .characterPortrait:after{background:linear-gradient(180deg,transparent 38%,#07070950 60%,#151517 100%)!important}
 html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankRailCard #rankRailName{font:400 32px/1.08 Impact,'Arial Narrow',sans-serif!important;letter-spacing:.025em!important;text-transform:uppercase!important}
-html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankRailCard .characterDetails{color:#d8d6d3!important}
 html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankRailCard .characterInsignia{background:#0d0e11cb!important}
-html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #rankRailCard #rankRailProgress{background:#ff594d!important}
 html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #view-tasks #campaignBar{background:linear-gradient(112deg,#19191c,#161517)!important;border-color:#ffe7de1c!important}
 html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app #stProgress progress{accent-color:#ff594d!important;color:#ff594d!important;background:#383638!important}
 html[data-winter]:not(#no-arima-override):not(#no-theme-override) body #stProgress progress::-webkit-progress-value{background:#ff594d!important}

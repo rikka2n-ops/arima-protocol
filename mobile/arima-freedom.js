@@ -347,9 +347,6 @@ window.createArimaFreedom = function createArimaFreedom(api) {
       dialog.close()
       if(action==='resisted'){
         h.resisted=(h.resisted||0)+1
-        const v=api.state.v54, d=api.today(), saved=v.duelDefences||{}
-        const log=Object.hasOwn(saved,h.id)?saved[h.id]:{}
-        v.duelDefences={...saved,[h.id]:{...log,[d]:(Number(log[d])||0)+1}}
         api.save()
         api.refresh();api.notify(h.title+' · Удержался '+h.resisted+' раз')
       }

@@ -19,8 +19,6 @@ html body .app .railBottom {position:relative}#dreamHero .cqBrand {height:21px;w
 #cqDialog #dreamClear[hidden] {display:none!important}
 #cqDialog button:disabled {opacity:.55}
 #taskContent .cqBoss .taskTitle:before {content:'♛';font-family:Georgia,serif;color:#f0ae82;display:inline;margin-right:7px;text-decoration:none}
-#duelScene .duelSteel.dragon {mix-blend-mode:screen;filter:none;height:78%}
-#duelScene .duelSteel.dragon.f4 {height:100%}
 @media(min-width:901px){
   html body .app .main #view-tasks .sideDayPicker {height:42px!important;min-height:0!important;margin:0 0 10px!important;padding:0!important;background:none!important;border:none!important;box-shadow:none!important}
   html[data-winter]:not(#no-arima-override):not(#no-theme-override) body .app .main #view-tasks .sideDayPicker {

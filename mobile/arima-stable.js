@@ -41,15 +41,13 @@ window.createArimaStable = function createArimaStable(app) {
       }
     });
   },{once:true});
-  const sections = {progress:'Прогресс дня',arc:'Путь к званию',habits:'Трекер привычек',meals:'Питание'};
+  const sections = {progress:'Прогресс дня',arc:'Путь к званию'};
   const root = document.querySelector('#view-settings .settingsGroups');
   const group = document.createElement('details');
   group.className='settingsGroup'; group.id='stPreferences';
-  group.innerHTML=`<summary><span class="settingsGroupIcon">☷</span><span class="settingsGroupTitle"><b>Главный экран и инструменты</b><span>Виджеты, шаблоны, история и диагностика</span></span><span class="settingsGroupArrow">›</span></summary>
-    <div class="stPref"><div><h3>На главном экране</h3>${Object.entries(sections).filter(([k])=>['habits','meals'].includes(k)).map(([k,v])=>`<label>${v}<input type="checkbox" data-st-pref="${k}"></label>`).join('')}
-    <label>Сначала после задач<select data-st-pref="first" aria-label="Порядок блоков"><option value="habits">Привычки</option><option value="meals">Питание</option></select></label><h3>В допусках</h3>${Object.entries(sections).filter(([k])=>['progress','arc'].includes(k)).map(([k,v])=>`<label>${v}<input type="checkbox" data-st-pref="${k}"></label>`).join('')}</div>
-    <div><h3>Инструменты</h3>${Object.entries({search:'Найти в ARIMA',templates:'Шаблоны дел',history:'История изменений',health:'Диагностика'}).map(([k,v])=>`<button data-st-action="${k}">${v}<span>›</span></button>`).join('')}
-    <small>ARIMA STABLE · 1.4</small></div></div>`;
+  group.innerHTML=`<summary><span class="settingsGroupIcon">☷</span><span class="settingsGroupTitle"><b>Разделы и инструменты</b><span>Допуски, поиск, шаблоны и история</span></span><span class="settingsGroupArrow">›</span></summary>
+    <div class="stPref"><div><h3>В допусках</h3>${Object.entries(sections).map(([k,v])=>`<label>${v}<input type="checkbox" data-st-pref="${k}"></label>`).join('')}</div>
+    <div><h3>Инструменты</h3>${Object.entries({search:'Найти в ARIMA',templates:'Шаблоны дел',history:'История изменений',health:'Диагностика'}).map(([k,v])=>`<button data-st-action="${k}">${v}<span>›</span></button>`).join('')}</div></div>`;
   root.querySelector('.rankGroup').after(group);
   const dialog=document.createElement('dialog');
   dialog.id='stDialog';dialog.setAttribute('aria-labelledby','stTitle');
@@ -86,12 +84,10 @@ window.createArimaStable = function createArimaStable(app) {
       if((entry.dataset.menuView||entry.dataset.view)===app.view)entry.setAttribute('aria-current','page');
       else entry.removeAttribute('aria-current');
     }
-    for(const k of Object.keys(sections))$( ['progress','arc'].includes(k)?'view-ranks':'view-tasks' ).classList.toggle('stNo-'+k,pref[k]===false);
-    home.classList.toggle('stMealsFirst',pref.first==='meals');
+    for(const k of Object.keys(sections))$('view-ranks').classList.toggle('stNo-'+k,pref[k]===false);
     for(const el of group.querySelectorAll('[data-st-pref]')){
       const k=el.dataset.stPref;
-      if(k==='first')el.value=pref.first==='meals'?'meals':'habits';
-      else el.checked=pref[k]!==false;
+      el.checked=pref[k]!==false;
     }
   }
   group.addEventListener('change',e=>{
