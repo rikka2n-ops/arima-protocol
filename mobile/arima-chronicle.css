@@ -1,0 +1,164 @@
+/* Quiet steel, ember and a compact record of the journey. */
+.cqBanner,.cqDay,.cqHistory,.cqDialog {
+  --cq-line: #30343b;
+  --cq-muted: #a4a8b1;
+  --cq-ink: #e9ebef;
+  --cq-ember: #e68864;
+  color: var(--cq-ink);
+}
+.cqBanner[hidden],.cqDay[hidden],.cqHistory[hidden] { display:none !important }
+.cqBanner,.cqDay,.cqHistory {
+  border:1px solid var(--cq-line);
+  border-radius:14px;
+  background:linear-gradient(125deg,#15181d,#0c0e12 72%);
+  margin:0 0 14px;
+  overflow:hidden;
+}
+.cqBanner { margin-bottom:18px }
+.cqBanner summary {
+  display:flex; align-items:center; gap:12px; min-height:62px;
+  padding:10px 15px; cursor:pointer; list-style:none;
+}
+.cqBanner summary::-webkit-details-marker { display:none }
+.cqBrand { width:27px; height:35px; flex:none; color:var(--cq-ember,#e68864) }
+.cqBannerText,.cqDayTop>div>span,.cqHunt>div,.cqHistory>div { display:flex; flex-direction:column; gap:3px; min-width:0 }
+.cqBannerText { flex:1 }
+.cqBanner small,.cqDay small,.cqHistory small,.cqDialog small {
+  color:var(--cq-muted); font-size:11px; font-weight:600; letter-spacing:.075em;
+}
+.cqBannerText strong { font-size:15px; line-height:1.35; overflow-wrap:anywhere }
+.cqPathHint { font-size:12px; color:var(--cq-muted); white-space:nowrap }
+.cqPathHint i { font-style:normal; display:inline-block; transition:transform .2s ease }
+.cqBanner[open] .cqPathHint i { transform:rotate(180deg) }
+.cqPath { border-top:1px solid var(--cq-line); padding:12px 16px 16px }
+.cqPath p,.cqDialog p { color:var(--cq-muted); line-height:1.55; margin:0 0 14px }
+.cqStops { list-style:none; margin:16px 0; padding:0 0 0 8px }
+.cqStops li { position:relative; display:flex; align-items:flex-start; gap:14px; padding:0 0 17px }
+.cqStops li:not(:last-child)::before { content:""; position:absolute; left:5px; top:12px; bottom:0; width:1px; background:#795044 }
+.cqStops li:last-child { padding-bottom:0 }
+.cqStops i { display:block; width:11px; height:11px; margin-top:3px; border:1px solid #e68864; border-radius:50%; background:#412a24; flex:none }
+.cqStops b,.cqStops small { display:block }
+.cqStops b { font-size:14px; margin-bottom:3px }
+.cqDay { padding:4px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px }
+.cqHistory,.cqDialogHead {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+.cqStatus { grid-column:1/-1; padding:0 6px 6px }
+.cqHistory span { color:var(--cq-muted); font-size:12px }
+.cqDayFoot,.cqWeekActions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px }
+.cqBanner button,.cqDay button,.cqHistory button,.cqDialog button {
+  font:inherit; font-size:13px; font-weight:600; line-height:1.3;
+  color:var(--cq-ink); background:#1b1e24; border:1px solid #383d46;
+  border-radius:9px; min-height:40px; padding:8px 12px; cursor:pointer;
+}
+.cqDayFoot button { display:inline-flex; align-items:center; gap:6px; background:transparent; color:var(--cq-muted); border-color:transparent; padding:6px 8px }
+.cqDayFoot { margin:0;gap:0;flex-wrap:nowrap }
+.cqDay .cqTarget { display:grid;gap:2px;text-align:left;background:none;border-color:transparent;padding:5px 6px;min-width:0 }
+.cqTarget b,.cqTarget small,.cqBanner:not([open]) .cqBannerText strong { white-space:nowrap;overflow:hidden;text-overflow:ellipsis }
+.cqTarget b { font-size:14px }
+#journeyBar .cqBrand { width:18px;height:24px }
+#cqBanner { position:sticky;top:0;z-index:5;overflow:auto;max-height:60dvh }
+#cqBanner summary { min-height:50px;padding:7px 12px }
+#cqBanner .cqBrand { height:29px;width:23px }
+#cqBanner[open] { box-shadow:0 12px 30px #0008 }
+#cqBanner[open] summary { position:sticky;top:0;background:#14171c;z-index:1 }
+#journey { scroll-margin-top:70px }
+body.focusMode #cqDay,.app.subtaskMode #cqDay,body.focusMode #cqBanner {display:none!important}
+.cqRoad { display:flex;justify-content:space-between;position:relative;margin:20px 0 }
+.cqRoad:before { content:"";position:absolute;top:6px;left:6%;right:6%;height:1px;background:#57433c }
+.cqRoad div { display:grid;gap:7px;justify-items:center;z-index:0;min-width:12% }
+.cqRoad i { display:block;width:13px;height:13px;transform:rotate(45deg);background:#191c22;border:1px solid #67676b }
+.cqRoad .reached i { background:#e9a47e;border-color:#ffc3a0;box-shadow:0 0 11px #e6886470 }
+.cqRoad .reached small { color:#f3bf9f }
+.cqRoad small { font-size:10px;letter-spacing:0 }
+.app .taskList [data-task-row].cqBoss { box-shadow:inset 2px 0 #d98b69!important }
+.cqBanner,.cqDialog,.cqHistory { overflow-wrap:anywhere }
+.cqDayFoot .cqFlame { width:16px; height:19px; color:var(--cq-ember) }
+.cqBanner button:hover,.cqDay button:hover,.cqHistory button:hover,.cqDialog button:hover { border-color:#a66a53; color:#fff }
+.cqBanner summary:focus-visible,.cqBanner button:focus-visible,.cqDay button:focus-visible,.cqHistory button:focus-visible,.cqDialog button:focus-visible {
+  outline:2px solid #f0a384; outline-offset:3px;
+}
+.cqWarm { border-color:#754735 }
+.cqWarm .cqBrand,.cqWarm .cqStatus { color:#f09a72 }
+.cqWarm .cqBrand { animation:cqEmber 2.4s ease-in-out infinite }
+@keyframes cqEmber { 50% { filter:drop-shadow(0 0 7px #f16f43); opacity:.72 } }
+.cqHistory { padding:15px; margin-top:14px }
+.cqHistory b { font-size:16px }
+.cqDialog {
+  position:fixed; inset:0; margin:auto; width:min(550px,calc(100% - 24px));
+  max-height:min(86dvh,850px); padding:0; border:1px solid #41454d;
+  border-radius:17px; background:#101217; box-shadow:0 24px 80px #000b;
+  overflow:auto; z-index:10000;
+}
+.cqDialog::backdrop { background:#030407b8; backdrop-filter:blur(3px) }
+.cqDialogHead { position:sticky; top:0; z-index:1; padding:16px 18px; border-bottom:1px solid var(--cq-line); background:#14161b }
+.cqDialog h2,.cqDialog h3 { margin:2px 0; line-height:1.25; color:var(--cq-ink) }
+.cqDialog h2 { font-size:23px }
+.cqDialog h3 { font-size:17px }
+.cqDialog .cqClose { width:40px; height:40px; padding:0; font-size:24px; flex:none }
+.cqDialogBody { padding:18px }
+.cqDialog .cqPick { display:flex; justify-content:space-between; align-items:center; gap:10px; text-align:left; width:100%; margin-bottom:8px }
+.cqDialog .cqPrimary,.cqBanner .cqAction,.cqHistory .cqAction { background:#31221e; border-color:#76503f; color:#ffd2bc }
+.cqCamp {
+  min-height:112px; display:flex; align-items:center; gap:16px; padding:15px;
+  border:1px solid #4e372d; border-radius:12px; margin-bottom:14px;
+  background:radial-gradient(ellipse at 12% 105%,#693b26 0%,transparent 55%),linear-gradient(145deg,#22222c,#101217);
+}
+.cqCamp .cqFlame { width:40px; height:48px; color:#f17840; filter:drop-shadow(0 0 9px #bd532d); flex:none }
+.cqFacts { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 }
+.cqFacts span,.cqTrophy { border:1px solid #393d45; border-radius:8px; padding:8px 10px; color:var(--cq-muted); font-size:12px }
+.cqFacts b { color:var(--cq-ink); margin-left:5px }
+.cqField { display:flex; flex-direction:column; gap:6px; color:var(--cq-muted); font-size:13px; margin:14px 0 }
+.cqField input,.cqField textarea {
+  width:100%; border:1px solid #40444c; background:#0b0d11; color:var(--cq-ink);
+  border-radius:8px; padding:10px; font:inherit;
+}
+.cqField textarea { min-height:80px; resize:vertical }
+.cqDialog .cqFine { font-size:12px; line-height:1.45 }
+.cqTrophies { margin-bottom:18px }
+.cqTrophies>div { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 }
+.cqTrophy { color:#ffd0a8; background:#2b211b }
+.cqWeeks { display:grid; gap:10px; margin:0 0 12px }
+.cqWeek { border:1px solid var(--cq-line); background:#17191e; padding:13px; border-radius:11px }
+.cqWeek p { font-size:13px; margin:6px 0 10px }
+.cqMarks { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px }
+.cqMark { padding:5px 0; text-align:center; border-radius:5px; background:#24272e; color:#a0a5ae; font-size:11px }
+.cqMark.clean { background:#34483e; color:#c1e1cc }
+.cqMark.scar { background:#56332b; color:#ffc0a5 }
+.cqMark.rest { background:#503c25;color:#fed89c }
+.cqRest { display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px }
+.cqRest input { width:20px;height:20px;accent-color:#e68864 }
+.cqMark.future { opacity:.45 }
+.cqWeekActions { margin-top:9px }
+.cqWeekActions button { min-height:34px; padding:5px 8px; font-size:12px }
+.cqForge .cqForgeArt { position:absolute; height:78%; width:auto; left:50%; top:8%; transform:translateX(-50%); pointer-events:none; filter:drop-shadow(0 0 12px #ec845c80) }
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.no-motion) .cqForge .cqForgeArt { animation:cqBlade 3s ease-out both }
+}
+@keyframes cqBlade { 0% {clip-path:inset(100% 0 0)} 20% {clip-path:inset(66% 0 0)} 40% {clip-path:inset(33% 0 0)} 60%,78% {clip-path:inset(0);opacity:1} 100% {clip-path:inset(0);opacity:0} }
+.cqForge .cqHeat { animation:cqForgeHeat 2.5s ease-out both; transform-origin:50% 70% }
+@keyframes cqForgeHeat { 0% { opacity:1 } 50% { opacity:.85 } 100% { opacity:0 } }
+.cqRankLabel { display:block; color:#e7a58b; font-size:12px; margin:4px 0; letter-spacing:.06em }
+#sceneOptions .finalArt { background:radial-gradient(ellipse at 50% 65%,#c753254f,transparent 58%),linear-gradient(0deg,#0c0b10 2%,#100e1680 75%),url(arima-night.webp) center/cover }
+.cqFirelight { width:32px;height:32px;margin:36px auto 28px;background:radial-gradient(ellipse at 27% 74%,#fff5b4 5%,#ffa749 38%,#e74f25 70%);border-radius:68% 0 62% 48%;transform:rotate(-45deg);box-shadow:0 0 26px #fe753ecc,0 0 60px #ef5c2266 }
+@media(max-width:640px) {
+  html[data-winter] body .app #view-tasks #mobileIllustration b { font-size:clamp(18px,5.25vw,24px)!important;line-height:1.04!important;max-width:76%;flex-shrink:0 }
+  html[data-winter] body .app #view-tasks #mobileIllustration {padding-block:8px!important;gap:4px!important}
+  html[data-winter][data-compact-scene] body .app #view-tasks #mobileIllustration b {font-size:17px!important}
+}
+body.no-motion .cqBrand,body.no-motion .cqHeat { animation:none !important }
+@media (prefers-reduced-motion:reduce) {
+  .cqBrand,.cqHeat { animation:none !important }
+  .cqPathHint i { transition:none }
+}
+@media (max-width:640px) {
+  .cqBanner { margin-bottom:12px }
+  .cqBanner summary,.cqHistory { padding:10px 12px }
+  .cqHistory { flex-wrap:wrap }
+  .cqDay { padding:4px;gap:0 }
+  .cqDayFoot button { padding:4px 6px;font-size:12px;min-height:44px }
+  .cqDayFoot button:last-child {width:36px;justify-content:center}
+  .cqField input,.cqField textarea {font-size:16px}
+  .cqHunt .cqAction { min-height:38px }
+  .cqDialogBody { padding:14px }
+}

@@ -273,7 +273,7 @@
     const legacyTasks = (op.tasks || []).map(t => `<button type="button" class="soLegacyTask ${t.done ? 'done' : ''}" data-specialops-task="${esc(t.id)}" data-op-id="${esc(op.id)}"><span>${t.done ? '✓' : ''}</span><b>${esc(t.title)}</b></button>`).join('');
     return `<article class="soOperation ${statusKey}" data-operation="${esc(op.id)}">
       <header class="soOperationHeader"><div class="soOperationIdentity"><span class="soOperationIndex">${String(index + 1).padStart(2, '0')}</span><div><h2>${esc(op.title)}</h2><div class="soOperationDates">${operationDate(op.startDay)} <span>→</span> ${operationDate(op.endDay)}</div></div></div><span class="soStatus ${statusKey}">${statusLabel}</span></header>
-      <div class="soDeadline ${statusKey}" aria-label="Срок спецоперации"><div class="soDeadlineHead"><span>ДО ЗАВЕРШЕНИЯ</span><strong>${deadline.value}</strong></div><div class="soDeadlineBar" role="progressbar" aria-label="Прошедшая часть срока" aria-valuenow="${deadline.fill}" aria-valuemin="0" aria-valuemax="100"><i style="width:${deadline.fill}%"></i></div><div class="soDeadlineMeta"><span>Срок операции</span><b>${deadline.elapsed} / ${deadline.span} ${dayWord(deadline.span)}</b></div></div>
+      <div class="soDeadline ${statusKey}" aria-label="Срок похода"><div class="soDeadlineHead"><span>ДО ЗАВЕРШЕНИЯ</span><strong>${deadline.value}</strong></div><div class="soDeadlineBar" role="progressbar" aria-label="Прошедшая часть срока" aria-valuenow="${deadline.fill}" aria-valuemin="0" aria-valuemax="100"><i style="width:${deadline.fill}%"></i></div><div class="soDeadlineMeta"><span>Срок операции</span><b>${deadline.elapsed} / ${deadline.span} ${dayWord(deadline.span)}</b></div></div>
       ${op.description ? `<p class="soDescription">${esc(op.description)}</p>` : ''}
       ${operationSummary}
       ${op.style === 'ladder' ? ladder : quotas ? `${week ? weekHeaderHTML(week) : ''}<div class="soQuotaList">${quotas}</div>` : '<div class="soNoQuota">Пока нет количественных целей. Добавь их через «Редактировать».</div>'}
@@ -298,7 +298,7 @@
       button.setAttribute('aria-pressed', String(active));
     });
     if (!visible.length) {
-      host.innerHTML = `<div class="soEmpty"><span>◇</span><h2>${filter === 'archived' ? 'Архив пуст' : 'Пока нет спецопераций'}</h2><p>${filter === 'archived' ? 'Операции появятся здесь после архивации.' : 'Создай цель со сроком — с количественными квотами или последовательными шагами.'}</p>${filter === 'current' ? '<button type="button" class="primaryBtn" data-specialops-create>＋ Создать спецоперацию</button>' : ''}</div>`;
+      host.innerHTML = `<div class="soEmpty"><span>◇</span><h2>${filter === 'archived' ? 'Архив пуст' : 'Пока нет походов'}</h2><p>${filter === 'archived' ? 'Операции появятся здесь после архивации.' : 'Создай цель со сроком — с количественными квотами или последовательными шагами.'}</p>${filter === 'current' ? '<button type="button" class="primaryBtn" data-specialops-create>＋ Создать поход</button>' : ''}</div>`;
       return;
     }
     host.innerHTML = visible.map((op, index) => operationCard(op, index)).join('');
@@ -360,7 +360,7 @@
     const bodyNode = byId('modalBody');
     if (!layer || !titleNode || !bodyNode) {
       console.error('ARIMA Special Operations: shared editor modal is missing');
-      notify('Не удалось открыть форму спецоперации. Обнови страницу.');
+      notify('Не удалось открыть форму похода. Обнови страницу.');
       return;
     }
     const start = op?.startDay || TODAY();
@@ -369,14 +369,14 @@
     const steps = op?.steps?.length ? op.steps : [{}];
     const modal = layer.querySelector('.modal');
     modal?.classList.remove('taskDetailMode', 'moneyProtocolMode', 'builderMode', 'repeatBuilderMode');
-    titleNode.textContent = op ? 'Редактировать спецоперацию' : 'Новая спецоперация';
+    titleNode.textContent = op ? 'Редактировать поход' : 'Новый поход';
     bodyNode.innerHTML = `<form class="soEditor" data-specialops-form="${esc(op?.id || '')}">
       <label class="soField"><span>Название</span><input data-so-operation-title maxlength="90" required value="${esc(op?.title || '')}" placeholder="Например, SPECIAL OPERATION: LOGGING"></label>
       <label class="soField"><span>Описание <small>необязательно</small></span><textarea data-so-operation-description maxlength="500" rows="3" placeholder="Что нужно получить за этот период">${esc(op?.description || '')}</textarea></label>
       <div class="soDateFields"><label class="soField"><span>Начало</span><input data-so-operation-start type="date" value="${esc(start)}" required></label><label class="soField"><span>Окончание</span><input data-so-operation-end type="date" value="${esc(end)}" required></label></div>
-      <label class="soField soStyleField"><span>Формат спецоперации</span><select data-so-operation-style><option value="quota" ${style === 'quota' ? 'selected' : ''}>Количественные квоты</option><option value="ladder" ${style === 'ladder' ? 'selected' : ''}>Лестница бизнеса · шаги по порядку</option></select></label>
+      <label class="soField soStyleField"><span>Формат похода</span><select data-so-operation-style><option value="quota" ${style === 'quota' ? 'selected' : ''}>Количественные квоты</option><option value="ladder" ${style === 'ladder' ? 'selected' : ''}>Лестница бизнеса · шаги по порядку</option></select></label>
       <div class="soEditorSection" data-so-style-section="quota" ${style === 'ladder' ? 'hidden' : ''}><div class="soEditorSectionHead"><div><b>Количественные цели</b><span>Одна строка — одна квота. Этапы прогресса считаются автоматически.</span></div><button type="button" class="secondaryBtn" data-specialops-quota-add>＋ Результат</button></div><div class="soEditQuotaList" data-specialops-quota-list>${(op?.quotas || []).map(quotaRow).join('')}</div><div class="soEditorNote">Например: «Логирование», единица «лога», цель 4. Счётчик будет показывать 0/4, затем 1/4, 2/4 и так далее.</div></div>
-      <div class="soEditorSection soLadderEditor" data-so-style-section="ladder" ${style !== 'ladder' ? 'hidden' : ''}><div class="soEditorSectionHead"><div><b>Последовательность шагов</b><span>Свяжи шаг с обычной спецоперацией — он отметится сам после её завершения.</span></div><button type="button" class="secondaryBtn" data-specialops-step-add>＋ Добавить шаг</button></div><div class="soEditStepList" data-specialops-step-list>${steps.map(step => ladderStepRow(step, op?.id || '')).join('')}</div><div class="soEditorNote">Шаги открываются по порядку. Если для шага выбрана операция, поставить галочку вручную нельзя — дождись её завершения.</div></div>
+      <div class="soEditorSection soLadderEditor" data-so-style-section="ladder" ${style !== 'ladder' ? 'hidden' : ''}><div class="soEditorSectionHead"><div><b>Последовательность шагов</b><span>Свяжи шаг с обычным походом — он отметится сам после её завершения.</span></div><button type="button" class="secondaryBtn" data-specialops-step-add>＋ Добавить шаг</button></div><div class="soEditStepList" data-specialops-step-list>${steps.map(step => ladderStepRow(step, op?.id || '')).join('')}</div><div class="soEditorNote">Шаги открываются по порядку. Если для шага выбрана операция, поставить галочку вручную нельзя — дождись её завершения.</div></div>
       ${op?.tasks?.length ? `<div class="soEditorNote">Старые обязательные задачи сохранены отдельно и не смешиваются с квотами или шагами лестницы.</div>` : ''}
       <div class="soEditorActions"><button type="button" class="secondaryBtn" data-specialops-editor-cancel>Отмена</button><button type="submit" class="primaryBtn">${op ? 'Сохранить изменения' : 'Создать операцию'}</button></div>
     </form>`;
@@ -424,7 +424,7 @@
       startDay, endDay, quotas, steps: style === 'ladder' ? steps : (existing?.steps || []), tasks: existing?.tasks || [], archived: existing?.archived || false,
       manualCompleted: existing?.manualCompleted || false, createdAt: existing?.createdAt || Date.now(), updatedAt: Date.now()
     });
-    remember(existing?'Изменение спецоперации':'Новая спецоперация');
+    remember(existing?'Изменение похода':'Новый поход');
     if (existing) list[list.indexOf(existing)] = result;
     else list.push(result);
     state.v54.specialOperations = list;
@@ -433,7 +433,7 @@
     save();
     closeModal();
     renderAll();
-    notify(existing ? 'Спецоперация сохранена' : 'Спецоперация создана');
+    notify(existing ? 'Поход сохранён' : 'Поход создан');
   }
 
   function addProgress(opId, quotaId, delta) {
@@ -454,7 +454,7 @@
       if (after >= Number(quota.target) && before < Number(quota.target)) notify(`Квота выполнена: ${quota.title} · ${after}/${quota.target}`);
       else if (after > before) notify(`Этап ${after}/${quota.target} · ${quota.title}`);
     } else notify(`Прогресс изменён: ${after}/${quota.target} · ${quota.title}`);
-    if (!wasComplete && status(op)[0] === 'completed') notify(`Спецоперация «${op.title}» выполнена`);
+    if (!wasComplete && status(op)[0] === 'completed') notify(`Поход «${op.title}» завершён`);
   }
 
   function changeLadderStep(opId, stepId) {
@@ -468,10 +468,10 @@
     if (step.done) {
       const downstream = (op.steps || []).slice(index + 1);
       if (statuses.slice(index + 1).some(item => item.done) && !confirm('Снять этот шаг и сбросить выполненные следующие шаги?')) return;
-      remember('Отмена шага спецоперации');
+      remember('Отмена шага похода');
       downstream.forEach(next => { if (!next.dependsOnOperationId) next.done = false; });
     }
-    if(!step.done) remember('Шаг спецоперации');
+    if(!step.done) remember('Шаг похода');
     step.done = !step.done;
     op.updatedAt = Date.now();
     save();
@@ -483,7 +483,7 @@
     const op = operations().find(item => item.id === opId);
     const task = op?.tasks?.find(item => item.id === taskId);
     if (!task || op.archived) return;
-    remember('Дело спецоперации');
+    remember('Дело похода');
     task.done = !task.done;
     op.updatedAt = Date.now();
     save();
@@ -506,7 +506,7 @@
     const op = operations().find(item => item.id === id);
     if (!op) return;
     if (op.style === 'ladder' && complete) return notify('Закрой все шаги лестницы по порядку');
-    remember('Статус спецоперации');
+    remember('Статус похода');
     op.manualCompleted = complete;
     op.completedAt = complete ? Date.now() : null;
     op.updatedAt = Date.now();
@@ -518,7 +518,7 @@
   function deleteOperation(id) {
     const op = operations().find(item => item.id === id);
     if (!op || !confirm(`Удалить «${op.title}» вместе с историей прогресса?`)) return;
-    remember('Удаление спецоперации');
+    remember('Удаление похода');
     const list = operations().filter(item => item.id !== id);
     state.v54.specialOperations = list;
     if (state.v54.specialOperationId === id) state.v54.specialOperationId = list[0]?.id || '';

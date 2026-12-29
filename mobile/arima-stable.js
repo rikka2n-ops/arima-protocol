@@ -203,7 +203,7 @@ window.createArimaStable = function createArimaStable(app) {
     }));
     for(const o of app.state.v54.specialOperations||[]){
       if(!o.enabled&&!o.archived&&!o.quotas?.length&&!o.steps?.length&&o.title==='СПЕЦОПЕРАЦИЯ')continue;
-      add(o.title,o.archived?'Спецоперация · Архив':'Спецоперация',()=>jump('specialops',()=>{
+      add(o.title,o.archived?'Поход · Архив':'Поход',()=>jump('specialops',()=>{
         document.querySelector('[data-specialops-filter="'+(o.archived?'archived':'current')+'"]')?.click();
         requestAnimationFrame(()=>reveal(byId('[data-operation]','operation',o.id)));
       }));

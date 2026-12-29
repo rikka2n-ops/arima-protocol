@@ -384,8 +384,8 @@ window.createArimaFreedom = function createArimaFreedom(api) {
     const n=api.distance(api.start(),today)+1
     lastClosed=today
     finalOpen=true
-    panel('final','Чистый день',`
-      <div class="finalArt"><span>АРКА ${api.roman(currentArc)}　/　ДЕНЬ ${n}</span><b>Все дела закрыты.</b></div>
+    panel('final','Привал у костра',`
+      <div class="finalArt"><div class="cqFirelight" aria-hidden="true"></div><span>АРКА ${api.roman(currentArc)}　/　ДЕНЬ ${n}</span><b>Все дела закрыты.</b></div>
       <div class="finalTotals"><strong>${status.tasks.doneCount} из ${status.tasks.roots.length} дел</strong>
         ${active.length?`<strong>${clean} из ${active.length} без срыва</strong>`:''}</div>
       <p>${['Сегодня ты сдержал слово.','Всё, что было намечено, сделано.','Ещё один день, за который ты можешь быть спокоен.'][n%3]||'Сегодня ты сдержал слово.'}</p>
