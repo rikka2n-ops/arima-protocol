@@ -133,11 +133,19 @@ body.has-user-wallpaper .main .view.active{background:#08090bcf!important;paddin
  .topbar .brand strong{font-size:15px!important}
  .topbar #sceneLogo svg{width:24px!important}
  .topbar #rankRailAvatar{width:34px!important;height:34px!important}
- .topbar .nav{position:fixed!important;inset:auto 0 0!important;display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:0!important;background:#101114!important;border-top:1px solid #ffffff1a!important;height:calc(64px + env(safe-area-inset-bottom))!important;padding:0 5px env(safe-area-inset-bottom)!important;width:100%!important}
- .topbar .navBtn{flex-direction:column!important;gap:5px!important;width:100%!important;font-size:11px!important}
- .topbar .navBtn.active:after{inset:0 auto auto!important;width:27px!important}
- .topbar .navBtn.active{color:#ff7569!important}
- .main .view.active,body.has-user-wallpaper .main .view.active{width:100%!important;padding:12px 15px calc(92px + env(safe-area-inset-bottom))!important}
+ .topbar .nav{display:none!important}
+ .app .topbar .arimaMobileMenuButton{display:flex!important;order:-1!important;width:44px!important;height:44px!important;flex-basis:44px!important;margin-left:-10px!important;cursor:pointer}
+ .app .topbar .arimaMobileMenuButton span{width:20px!important;height:1.75px!important}
+ #arima-mobile-menu{margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;color:var(--hInk);overflow:hidden}
+ #arima-mobile-menu::backdrop{background:transparent}
+ #arima-mobile-menu .arimaMenuPanel{background:var(--hPaper)!important;animation:none!important;transition:none!important;padding-left:max(16px,env(safe-area-inset-left))}
+ #arima-mobile-menu .arimaMenuBackdrop{animation:none!important}
+ #arima-mobile-menu .arimaMenuHead{padding-bottom:12px;border-bottom:1px solid var(--hRule)}
+ #arima-mobile-menu .arimaMenuHead button{width:44px!important;height:44px!important;background:transparent!important}
+ #arima-mobile-menu .arimaMenuItem{min-height:52px!important;color:var(--hInk)!important;font:550 16px var(--hFont)!important}
+ #arima-mobile-menu .arimaMenuItem[aria-current]{background:#f45b4b17!important;color:#ff796b!important}
+ #arima-mobile-menu .arimaMenuItem[aria-current]>span{color:inherit!important}
+ .main .view.active,body.has-user-wallpaper .main .view.active{width:100%!important;padding:12px 15px calc(28px + env(safe-area-inset-bottom))!important}
  #hArt{min-height:148px;padding:15px 17px;border-radius:11px}
  #hArt:before{background-position:66% 46%;background-image:linear-gradient(90deg,#08090bea,transparent 73%),var(--h-art,url(arima-horizon.webp))}
  #hTitle{font-size:39px!important;margin:0 0 12px!important}
@@ -189,7 +197,6 @@ html[data-compact-scene] #hArt{min-height:110px!important;padding-block:12px!imp
 html[data-compact-scene] #hTitle{font-size:34px!important;margin-bottom:8px!important}
 @media(max-width:820px){
  #taskContent .task:not(.editMode){grid-template-columns:40px minmax(0,1fr)!important;min-height:49px!important}
- .topbar .navBtn.active:after{left:calc(50% - 13px)!important}
  #taskContent .task:not(.editMode) .taskMain{padding-inline:1px!important}
  #taskContent .task:not(.editMode) .taskTitle{font-size:15px!important}
  #taskContent .taskList{height:auto!important;max-height:none!important}
@@ -217,7 +224,7 @@ body.has-user-wallpaper .app,.has-user-wallpaper .app .main{background:none!impo
 #hMast.isComplete .hLine i{background:#ff846d}
 @media(min-width:821px){#taskContent .task:not(.editMode) .taskMain{padding-inline:7px!important}}
 @media(max-width:820px){#taskContent .task:not(.editMode) .taskMain{padding-block:6px!important}}
-@media(max-width:380px){#hTitle{font-size:33px!important}#hArt{padding-left:12px}#hDate{font-size:8px!important}.topbar .navBtn{font-size:10px!important}}
+@media(max-width:380px){#hTitle{font-size:33px!important}#hArt{padding-left:12px}#hDate{font-size:8px!important}}
 
 .hSection .taskTools.open .taskToolsPanel .dayAddTask{display:none!important}
 .hSection .taskTools.open .taskToolsPanel button:not([hidden]){font-size:14px!important;color:var(--hInk)!important;letter-spacing:0!important}
@@ -233,10 +240,9 @@ body.has-user-wallpaper .app,.has-user-wallpaper .app .main{background:none!impo
 #taskContent .task:not(.editMode) .taskMain{max-width:100%!important}
 #taskContent .task:not(.editMode) .taskMainInner{flex:1 1 auto!important;min-width:0!important}
 @media(max-width:820px){
- #toast{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+ #toast{bottom:calc(14px + env(safe-area-inset-bottom))!important}
  #taskContent .taskList{gap:0!important}
  #taskContent .task:not(.editMode){min-height:50px!important}
- .main .view.active{padding-bottom:calc(136px + env(safe-area-inset-bottom))!important}
 }
 
 #taskContent .task:not(.editMode) .taskCheckWrap .taskCheckVisual{border-radius:50%!important;box-sizing:border-box!important}
