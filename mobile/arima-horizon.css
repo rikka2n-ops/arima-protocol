@@ -279,6 +279,31 @@ body.has-user-wallpaper .app,.has-user-wallpaper .app .main{background:none!impo
 #taskContent .task:not(.editMode) input:not(:checked)+.taskCheckVisual:before,#taskContent .task:not(.editMode) input:not(:checked)+.taskCheckVisual:after{content:none!important;display:none!important}
 #taskContent .task:not(.editMode) .taskCheck:checked+.taskCheckVisual:after{display:block!important;line-height:1!important;transform:none!important;position:static!important}
 #hJump{display:none!important}
+/* Keep the destination readable on its very first frame. */
+.app .main .view.active{animation:none!important}
+.app :is(button,summary,.taskCheckWrap,[role=button]),dialog :is(button,summary){
+ touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+ transition-property:background-color,border-color,color,opacity!important;
+ transition-duration:80ms!important;transition-delay:0s!important
+}
+.app :is(.task,.battleRow,.taskMain,.taskCheckWrap,.navBtn,.battleTaskCheck,.rankCard):active{transform:none!important}
+.hChecked{
+ position:fixed;z-index:500;pointer-events:none;border-radius:50%;width:23px;height:23px;
+ margin:-11.5px 0 0 -11.5px;display:grid;place-items:center;
+ font:700 14px/1 var(--hFont);color:#171111;background:var(--hRed);box-shadow:0 0 0 5px #f45b4b28
+}
+@keyframes hTabIn{from{scale:.45 1;opacity:.5}to{scale:1;opacity:1}}
+@keyframes hDrawerIn{from{transform:translateX(-14px);opacity:.82}to{transform:none;opacity:1}}
+@keyframes hOpen{from{opacity:.9;translate:0 3px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.no-motion) .topbar .navBtn.active:after{animation:hTabIn 140ms cubic-bezier(.15,.8,.25,1)!important}
+ body:not(.no-motion) #arima-mobile-menu[open] .arimaMenuPanel{animation:hDrawerIn 115ms cubic-bezier(.16,.85,.25,1)!important}
+ body:not(.no-motion) :is(.modalLayer.show .modal,#hConfirm[open],.taskTools.open .taskToolsPanel){animation:hOpen 105ms ease-out!important}
+}
+body.no-motion :is(button,summary,.taskCheckWrap,[role=button]){transition:none!important}
+@media(prefers-reduced-motion:reduce){
+ :is(button,summary,.taskCheckWrap,[role=button]){transition:none!important}
+}
 @media(max-width:900px){
  #view-tasks:has(.taskList>.task:nth-of-type(4)) #hJump{display:inline-flex!important;align-items:center!important;color:var(--hAsh)!important;background:none!important;border:0!important;min-height:40px!important;padding:0 10px!important;font:500 13px var(--hFont)!important;letter-spacing:0!important;cursor:pointer!important}
  body:is(.focusMode,.off-daymode) #view-tasks:has(.taskList>.task:nth-of-type(4)) #hJump{display:none!important}

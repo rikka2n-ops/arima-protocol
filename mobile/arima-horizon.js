@@ -3,6 +3,49 @@ window.createHorizon = function (api) {
   'use strict';
   const $ = id => document.getElementById(id);
   const home=$('view-tasks'), form=$('hAdd'), input=form.querySelector('input');
+  // Feedback never owns the click. Native controls and scrolling keep their timing.
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const motion=()=>!reduced.matches&&!document.body.classList.contains('no-motion')&&api.state?.v54?.motion!==false;
+  const pulses=new WeakMap();
+  function press(event){
+    if(event.type==='pointerdown'&&(event.button!==0||!event.isPrimary))return;
+    if(event.type==='keydown'&&(event.repeat||!['Enter',' '].includes(event.key)))return;
+    const control=event.target.closest('button,summary,.taskCheckWrap,[role="button"]');
+    if(!control||!control.animate||!motion()||control.matches(':disabled,[aria-disabled="true"],.arimaMenuBackdrop,.taskGrip'))return;
+    const target=control.querySelector('.taskCheckVisual')||control;
+    const small=control.matches('.taskCheckWrap,.battleTaskCheck,.hPlus,.taskToolsToggle,.jHabitPhoto,[data-menu-open],#hWeek button');
+    const wide=control.matches('.taskMain,.freedomInfo,.rankCardMain,summary,.arimaMenuItem,.dreamOpen');
+    pulses.get(target)?.cancel();
+    const pulse=target.animate([
+      {scale:'1'},{scale:small?'.86':wide?'.984':'.955',offset:.27},
+      {scale:small?'1.035':'1',offset:.76},{scale:'1'}
+    ],{duration:155,easing:'cubic-bezier(.25,.65,.35,1)'});
+    pulses.set(target,pulse);
+  }
+  document.addEventListener('pointerdown',press,{capture:true,passive:true});
+  document.addEventListener('keydown',press,true);
+  // The checked row moves immediately. Leave a brief check at the tap location.
+  home.addEventListener('click',event=>{
+    const check=event.target;
+    if(!check.matches('input.taskCheck:checked')||!motion()||!check.animate)return;
+    const cell=check.closest('.taskCheckWrap');
+    if(!cell)return;
+    const rect=(cell.querySelector('.taskCheckVisual')||cell).getBoundingClientRect();
+    if(!rect.width)return;
+    const mark=document.createElement('span');
+    mark.className='hChecked';mark.setAttribute('aria-hidden','true');
+    mark.style.left=(rect.left+rect.width/2)+'px';
+    mark.style.top=(rect.top+rect.height/2)+'px';
+    mark.textContent='✓';
+    document.body.append(mark);
+    const pulse=mark.animate([
+      {transform:'scale(.72)',opacity:1},
+      {transform:'scale(1.09)',opacity:1,offset:.35},
+      {transform:'translateY(-7px) scale(.96)',opacity:0}
+    ],{duration:220,easing:'ease-out'});
+    const cleanup=setTimeout(()=>mark.remove(),280);
+    pulse.onfinish=pulse.oncancel=()=>{clearTimeout(cleanup);mark.remove()};
+  },true);
   const mast=document.createElement('header');
   mast.id='hMast';
   mast.innerHTML=`
