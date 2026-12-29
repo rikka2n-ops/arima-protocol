@@ -12,7 +12,7 @@ window.createArimaPlanner=function(app){
   const anchor=()=>monday(valid(cycle()?.anchor)?cycle().anchor:today())
   const which=d=>enabled()&&Math.abs(distance(anchor(),monday(d))/7)%2===1?'Б':'А'
   const bank=letter=>letter==='Б'&&enabled()?cycle().second:app.state.v54
-  let chosen='А', account, year, mode='tasks', selected
+  let chosen='А', account
   const editing=()=>bank(chosen)
   const title=t=>t.time?t.time+' · '+t.title:t.title
   const dayTemplates=d=>bank(which(d))?.recurringTemplates?.[weekday(d)]||[]
@@ -121,96 +121,12 @@ window.createArimaPlanner=function(app){
     badge.textContent='Неделя '+which(app.day)
   }
 
-  function mapData(d){
-    if(d>today())return {empty:true,text:'Будущий день'}
-    const rows=app.tasks(app.state.tasksByDay[d]),done=rows.filter(app.done).length
-    const start=app.state.v54.freedomChallenge?.startDay||app.start()
-    const active=app.state.habits.filter(h=>d>=start&&d>=(h.startedOn||start)&&app.active(h,d))
-    const clean=active.filter(h=>!app.slip(h,d))
-    const tasks=rows.length?done+' из '+rows.length+' дел':'Нет дел'
-    const free=active.length?clean.length+' из '+active.length+' без срыва':'Нет активных привычек'
-    let score=null,text=tasks+' · '+free
-    if(mode==='tasks'&&rows.length)score=done/rows.length
-    if(mode==='freedom'&&active.length)score=clean.length===active.length?1:0
-    if(mode==='perfect'&&rows.length&&d>=app.start()){
-      score=app.status(d).done?1:0
-      text=(score?'Идеальный день':'День не закрыт')+' · '+text
-    }
-    if(mode.startsWith('h:')){
-      const h=active.find(h=>'h:'+h.id===mode)
-      if(h){score=app.slip(h,d)?0:1;text=h.title+' · '+(score?'без срыва':'отмечен срыв')}
-      else text='Нет данных по привычке'
-    }
-    return {score,empty:score===null,text}
-  }
-  function drawMap(){
-    const box=$('yearBody')
-    if(!box)return
-    const oldScroll=box.querySelector('.yearScroll')?.scrollLeft
-    const y=Number(today().slice(0,4))
-    const habits=app.state.habits
-    if(mode.startsWith('h:')&&!habits.some(h=>'h:'+h.id===mode))mode='freedom'
-    const choices=[['tasks','Дела'],['freedom','Свобода'],['perfect','Идеальные дни'],...habits.map(h=>['h:'+h.id,h.title])]
-    if(!selected||!selected.startsWith(year+'-'))selected=year===y?today():year+'-12-31'
-    const start=year+'-01-01',base=monday(start)
-    let cells='',months='',recorded=0,all=0
-    const dates=new Map()
-    for(let d=start;d.startsWith(year+'-');d=shift(d,1)){
-      const n=distance(base,d),x=Math.floor(n/7)+1,r=n%7+2
-      if(d.endsWith('-01'))months+=`<span style="grid-area:1/${x}/2/span 3">${label(d).split(' ').slice(1).join(' ').slice(0,3)}</span>`
-      const info=mapData(d)
-      dates.set(d,info)
-      if(!info.empty){recorded++;if(info.score===1)all++}
-      const level=info.empty?'empty':Math.ceil(info.score*4)
-      const desc=d+' · '+info.text
-      cells+=`<button type="button" class="tone-${level}" style="grid-area:${r}/${x}" data-stamp="${d}" aria-label="${esc(desc)}" title="${esc(desc)}" aria-pressed="${d===selected}" ${d>today()?'disabled':''}></button>`
-    }
-    const metric={tasks:'Все дела выполнены',freedom:'Без срывов',perfect:'Идеальные дни'}[mode]||'Без срывов'
-    box.innerHTML=`<div class="yearBar"><div><button type="button" id="yearPrev" aria-label="Предыдущий год" ${year<=1900?'disabled':''}>‹</button><b>${year}</b><button type="button" id="yearNext" aria-label="Следующий год" ${year===y?'disabled':''}>›</button></div>
-      <select aria-label="Показатель карты" id="yearMode">${choices.map(([id,text])=>`<option value="${esc(id)}" ${id===mode?'selected':''}>${esc(text)}</option>`).join('')}</select></div>
-      <div class="yearMetric">${metric} · ${all} из ${recorded} дн.</div>
-      <div class="yearAxis"><div><span>Пн</span><span>Ср</span><span>Пт</span><span>Вс</span></div>
-      <div class="yearScroll"><div class="yearGrid">${months}${cells}</div></div></div>
-      <div class="yearKey"><i class="tone-empty"></i>Нет данных <i class="tone-0"></i>0% ${mode==='tasks'?'<i class="tone-1"></i><i class="tone-2"></i><i class="tone-3"></i>':''}<i class="tone-4"></i>100%</div>
-      <div id="yearSelection" aria-live="polite"></div>`
-    const select=d=>{
-      selected=d
-      const info=dates.get(d)
-      const stamp=new Date(d+'T12:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long'})
-      $('yearSelection').innerHTML=`<span><b>${stamp}</b>${esc(info.text)}</span><button type="button" id="yearGo">Открыть день</button>`
-      $('yearGo').onclick=()=>app.open(d)
-      box.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false')
-      box.querySelector('[data-stamp="'+d+'"]').setAttribute('aria-pressed','true')
-    }
-    select(selected)
-    box.querySelector('.yearGrid').onclick=e=>{if(e.target.dataset.stamp)select(e.target.dataset.stamp)}
-    $('yearMode').onchange=e=>{mode=e.target.value;drawMap();$('yearMode').focus({preventScroll:true})}
-    $('yearPrev').onclick=()=>{year--;drawMap()}
-    $('yearNext').onclick=()=>{year++;drawMap()}
-    const scroller=box.querySelector('.yearScroll')
-    scroller.scrollLeft=oldScroll??(box.querySelector('[aria-pressed=true]').offsetLeft-scroller.clientWidth*.68)
-  }
-  function mountMap(){
-    const host=$('freedomStats')||$('todayBox')
-    if(!host)return
-    let box=$('yearMap')
-    if(!box){
-      box=document.createElement('details')
-      box.id='yearMap'
-      box.innerHTML='<summary>Карта дисциплины <span>Год по дням</span></summary><div id="yearBody"></div>'
-      host.after(box)
-      box.ontoggle=()=>{if(box.open)drawMap()}
-    }
-    if(box.open)drawMap()
-  }
   function reset(){
-    account=app.owner;year=Number(today().slice(0,4));selected=today();mode='tasks';chosen=which(today())
-    $('yearMap')?.remove()
+    account=app.owner;chosen=which(today())
   }
   function refresh(view){
     if(app.owner!==account)reset()
     if(view==='tasks')badge()
-    if(view==='ranks')$('yearMap')?.remove()
     if(view==='settings')window.arimaArrangeSettings?.()
   }
   window.addEventListener('arima:account-ready',()=>{if(app.owner!==account)reset()})
@@ -218,3 +134,69 @@ window.createArimaPlanner=function(app){
   return {forDay,editing,editingLabel,setDay,tiles,refresh}
 }
 
+
+// Restrict reordering to a single list and completion group. Ordinary touches still scroll.
+window.arimaBindGrip=function(){
+  const list=document.getElementById('taskContent')
+  if(!list||list.dataset.jBound)return
+  list.dataset.jBound='true'
+  let drag=null,frame=0
+  function move(){
+    frame=0
+    if(!drag)return
+    if(!drag.row.isConnected)return end()
+    const {row,y,scroll}=drag
+    const box=scroll.getBoundingClientRect()
+    const delta=y<box.top+48?-10:y>box.bottom-48?10:0
+    if(delta){
+      const initial=scroll.scrollTop
+      scroll.scrollTop+=delta
+      if(initial!==scroll.scrollTop)frame=requestAnimationFrame(move)
+    }
+    const hit=document.elementFromPoint(drag.x,y)?.closest('[data-task-row]')
+    if(drag.hit!==hit)drag.hit?.removeAttribute('data-j-insert')
+    drag.hit=null
+    if(hit&&hit!==row&&hit.parentElement===row.parentElement&&hit.classList.contains('done')===row.classList.contains('done')){
+      const r=hit.getBoundingClientRect()
+      drag.hit=hit;drag.before=y<r.top+r.height/2
+      hit.dataset.jInsert=drag.before?'before':'after'
+    }
+  }
+  function end(e,commit=false){
+    if(!drag||(e&&drag.pointer!==e.pointerId))return
+    const d=drag;drag=null
+    cancelAnimationFrame(frame);frame=0
+    d.row.classList.remove('jDragging')
+    d.hit?.removeAttribute('data-j-insert')
+    if(commit&&d.hit?.isConnected&&d.row.isConnected){
+      reorderTaskByDrag(d.row.dataset.taskRow,d.hit.dataset.taskRow,d.before)
+    }
+  }
+  list.addEventListener('pointerdown',e=>{
+    const button=e.target.closest('.jGrip')
+    if(!button||e.button!==0||drag||!e.isPrimary)return
+    e.preventDefault()
+    const row=button.closest('[data-task-row]')
+    let scroll=list
+    while(scroll&&!(scroll.scrollHeight>scroll.clientHeight&&/auto|scroll/.test(getComputedStyle(scroll).overflowY)))scroll=scroll.parentElement
+    button.setPointerCapture(e.pointerId)
+    drag={row,pointer:e.pointerId,x:e.clientX,y:e.clientY,scroll:scroll||document.scrollingElement}
+    row.classList.add('jDragging')
+  })
+  list.addEventListener('pointermove',e=>{
+    if(!drag||drag.pointer!==e.pointerId)return
+    drag.x=e.clientX;drag.y=e.clientY
+    if(!frame)frame=requestAnimationFrame(move)
+  })
+  list.addEventListener('pointerup',e=>{if(drag&&drag.pointer===e.pointerId){cancelAnimationFrame(frame);drag.y=e.clientY;drag.x=e.clientX;move();end(e,true)}})
+  for(const name of ['pointercancel','lostpointercapture'])list.addEventListener(name,e=>end(e))
+  list.addEventListener('keydown',e=>{
+    if(e.key==='Escape')end()
+    const grip=e.target.closest('.jGrip')
+    if(!grip||!['ArrowDown','ArrowUp'].includes(e.key))return
+    e.preventDefault()
+    const id=grip.closest('[data-task-row]').dataset.taskRow
+    moveTask(id,e.key==='ArrowDown'?1:-1)
+    Array.from(list.querySelectorAll('.jGrip')).find(b=>b.closest('[data-task-row]').dataset.taskRow===id)?.focus()
+  })
+}

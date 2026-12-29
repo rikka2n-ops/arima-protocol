@@ -27,7 +27,7 @@ html body #systemTools input[type=search]{flex:1 1 200px;width:100%!important;cu
 #systemTools small{width:100%;color:var(--cy-muted)}
 #weekOptions{padding:0 0 12px}
 #weekOptions small,.cyHelp small{display:block;color:var(--cy-muted);font-size:13px}
-#weekOptions .cyLine,#weekOptions .cyAnchor,.yearBar,.yearBar>div,#yearSelection{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#weekOptions .cyLine,#weekOptions .cyAnchor{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 html body #weekOptions .cyToggle,html body #weekOptions .cyAnchor label{display:flex!important;align-items:center;gap:9px;min-height:42px;font:550 14px/1.4 "Segoe UI",sans-serif!important;color:var(--cy-ink)!important;text-transform:none!important;letter-spacing:normal!important}
 html body #weekOptions .cyToggle input,html body #arima-tutorial-spot input[type=checkbox]{appearance:auto!important;width:20px!important;height:20px!important;opacity:1!important;position:static!important;accent-color:var(--cy-accent)}
 html body #weekOptions .cyAnchor input{width:168px!important}
@@ -43,32 +43,7 @@ html body #taskTemplateWeek .cyRow button[data-recurring-template-delete]{font-s
 html body #modalLayer #modalBody .repeatRootRow .repeatTitleField{display:grid!important;grid-template-columns:minmax(0,1fr) 108px!important;gap:6px!important;min-width:0}
 html body #modalLayer .repeatRootRow .repeatTitleField label{grid-column:1/-1}
 html body #modalLayer #modalBody .repeatTitleField input[data-week-time]{display:block!important;box-sizing:border-box;width:100%!important;min-width:0!important;padding:4px!important;color-scheme:dark;font:500 15px "Segoe UI",sans-serif!important}
-html body .app #view-tasks #currentWeekTag{font:600 12px/1.3 "Segoe UI",sans-serif!important;color:var(--ui-mark);white-space:nowrap;display:inline-block}
-#yearMap{padding:0 14px;background:var(--ui-panel);border-radius:12px;border:1px solid var(--ui-line);margin:10px 0 15px;scroll-margin:12px}
-#yearMap>summary{font-size:15px;font-weight:600;cursor:pointer;padding:15px 0}
-#yearMap>summary span{float:right;color:var(--ui-dim);font-size:13px}
-#yearBody{padding-bottom:14px}
-.yearBar select{width:auto!important;max-width:min(100%,290px)!important}
-.yearBar button:disabled{opacity:.35}
-.yearMetric{padding:12px 0;color:var(--cy-muted)}
-.yearAxis{display:grid;grid-template-columns:25px minmax(0,1fr);gap:4px;--unit:16px}
-.yearAxis>div:first-child{display:grid;grid-template-rows:repeat(4,calc(2 * var(--unit)));padding-top:var(--unit)}
-.yearAxis span{font-size:11px;line-height:var(--unit);color:var(--cy-muted)}
-.yearScroll{overflow-x:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 3px 4px;position:relative}
-.yearGrid{display:grid;grid-template-columns:repeat(53,var(--unit));grid-template-rows:repeat(8,var(--unit));width:max-content}
-html body #view-ranks #yearMap .yearGrid button,#yearMap .yearKey i{box-sizing:border-box!important;padding:0!important;width:calc(var(--unit,15px) - 3px)!important;min-width:0!important;min-height:0!important;height:calc(var(--unit,15px) - 3px)!important;border:0!important;border-radius:3px!important;background:var(--cell)!important;display:block;align-self:center;justify-self:center}
-#yearMap .tone-empty{--cell:color-mix(in srgb,var(--ui-ink) 7%,transparent)}
-#yearMap .tone-0{--cell:#534145}
-#yearMap .tone-1{--cell:#763532}
-#yearMap .tone-2{--cell:#aa403a}
-#yearMap .tone-3{--cell:#e55947}
-#yearMap .tone-4{--cell:#ff9272}
-.yearGrid button[aria-pressed=true],.yearGrid button:not(:disabled):hover{outline:2px solid var(--ui-ink)!important;outline-offset:1px!important}
-.yearGrid button:disabled{opacity:.32;pointer-events:none}
-.yearKey{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:12px;color:var(--cy-muted);margin:6px 0 16px}
-#yearSelection{padding-top:12px;border-top:1px solid var(--cy-line)}
-#yearSelection span{display:grid;gap:3px;font-size:13px;color:var(--cy-muted);overflow-wrap:anywhere;flex:1 1 130px}
-#yearSelection b{font-size:15px;color:var(--cy-ink)}
+html body .app #view-tasks #currentWeekTag{font:600 12px/1.3 "Segoe UI",sans-serif!important;color:var(--ui-mark);white-space:nowrap;display:inline-block}.yearGrid button:not(:disabled):hover{outline:2px solid var(--ui-ink)!important;outline-offset:1px!important}
 .cyHelp{display:grid;gap:12px;padding:16px}
 html body #arima-tutorial-spot{width:min(440px,94vw)!important;background:var(--ui-rail,#111214)!important;padding:0!important;overflow:auto;max-height:90dvh!important;margin:auto!important;border:1px solid #ffffff24!important;border-radius:16px!important}
 #arima-tutorial-spot::backdrop{background:#040405cd;backdrop-filter:blur(7px)}
@@ -95,9 +70,6 @@ html body #arima-tutorial-spot [data-action=next]{background:#df4236!important;c
   html body .app #view-settings .settingsGroupTitle>span{white-space:normal!important}
   html body #taskTemplateWeek .cyRow button[data-recurring-template-edit]{grid-template-columns:minmax(0,1fr) 22px;gap:3px}
   .cyRow span{grid-row:2}.cyRow strong{grid-row:1/3;grid-column:2}
-  .yearAxis{--unit:23px}
-  html body #yearMap .yearBar select{width:100%!important}
-  .yearBar>div{width:100%}
   html body #arima-tutorial-spot #arima-tutorial-controls button{padding:8px!important;font-size:13px!important}
 }
 

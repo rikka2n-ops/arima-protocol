@@ -1,13 +1,13 @@
 // Every shell has one version. A failed install keeps the previous build.
-const CACHE = 'arima-stable-1.7.1';
+const CACHE = 'arima-stable-1.7.3';
 const FILES = [
   'arima-duel.js', 'arima-duel.css', 'arima-beast.webp','arima-dragon.webp',
   'arima-chronicle.js', 'arima-chronicle.css',
-  'arima-journey.js', 'arima-journey.css',
+  'arima-journey.css',
   'arima-planner.css','arima-planner.js',
   'arima-freedom.css', 'arima-freedom.js', 'arima-dawn.webp', 'arima-desk.webp', 'arima-sky.webp', 'arima-home.webp', 'arima-night.webp', 'arima-face-1.webp', 'arima-face-2.webp', 'arima-face-3.webp', 'arima-face-4.webp',
   './','manifest.webmanifest','arima-config.js','arima-media.js','arima-cloud.js',
-  'arima-tutorial.js','arima-product-pass.js','rank-purpose-panels.js','arima-training-progress.js',
+  'arima-tutorial.js','arima-product-pass.js','arima-training-progress.js',
   'arima-rank-arcs.js','arima-special-operations.js','arima-life-tools.js','arima-stable.js',
   'arima-fluid.css','arima-premium.css','arima-special-operations.css','arima-stable.css',
   'vendor/supabase-2.120.1.js','assets/arima-profile.png','assets/arima-app-icon.png','assets/arima-app-icon.svg'

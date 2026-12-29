@@ -215,8 +215,6 @@ window.createArimaFreedom = function createArimaFreedom(api) {
   function tick(){
     const remaining=waiting?Math.max(0,Math.ceil((waiting.until-Date.now())/1000)):0
     const text=remaining?Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0'):''
-    const btn=get('#pauseNow')
-    if(btn)btn.textContent=waiting?(text||'Как ты?'):'Меня тянет'
     const timer=get('#pauseTime')
     if(timer&&dialog.open)timer.textContent=text||'Как ты сейчас?'
     const postpone=get('#pauseAgain')
@@ -243,7 +241,6 @@ window.createArimaFreedom = function createArimaFreedom(api) {
     const head=box.querySelector('.battleHead')
     const title=head.querySelector('.battleTitle')
     if(!active.length)return
-    const canPause=today&&active.length
     const row=el('div','freedomHead')
     head.before(row)
     row.append(head)
@@ -256,14 +253,6 @@ window.createArimaFreedom = function createArimaFreedom(api) {
       box.append(foot)
     }
     head.setAttribute('aria-label','Трекер вредных привычек · '+label)
-    if(canPause){
-      const pause=el('button','pauseNow','Меня тянет')
-      pause.type='button';pause.id='pauseNow'
-      pause.addEventListener('click',()=>chooseHabit())
-      // The support flow remains available through each habit.
-      
-      tick()
-    }
     box.querySelectorAll('.battleRow').forEach((item,index)=>{
       const h=active[index]
       if(!h)return

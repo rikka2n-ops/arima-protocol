@@ -5,7 +5,7 @@
 button,[role=button],.task,.rankCard,.settingsCard,.battle,.campaignBar{transition-duration:.18s;transition-timing-function:var(--arima-ease)}
 button:active{filter:brightness(1.13)}
 html body .app #taskContent .task{background-color:rgba(7,8,10,.94)!important;border-color:rgba(255,255,255,.09)!important;border-radius:12px!important}
-.settingsCard,.campaignBar,.battle,.dayModeCard,.rankHeroFinal,.rankPurposeCard,.rankCard{background-color:rgba(7,8,10,.94)!important;border-radius:12px!important}
+.settingsCard,.campaignBar,.battle,.dayModeCard,.rankHeroFinal,.rankCard{background-color:rgba(7,8,10,.94)!important;border-radius:12px!important}
 .settingsNote,.settingsGroupTitle span,.rankCardHint,.rankCardDays,.battleSummary,.battleLadder{font-weight:550!important;letter-spacing:normal!important;text-transform:none!important}
 .settingsHead,.battleKicker,.campaignTitle,.pageTitle{letter-spacing:.08em}
 .taskCheck{position:relative;overflow:hidden;border-radius:50%!important;transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease!important}

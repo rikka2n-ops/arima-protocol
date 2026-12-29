@@ -22,8 +22,8 @@
       '<div class="learnResult">4 из 4 дел　·　2 из 2 без срыва<br><b>День закрыт</b></div>'],
     ['dawn','Две разные недели','В «Системе» открой планер. Включи чередование и выбери дату из недели А. В расписании Б можно поменять время или целиком заменить дела. Недельный цикл начинается в понедельник.',
       '<div class="cyTabs"><button data-try="a" aria-pressed="true">Неделя А</button><button data-try="b" aria-pressed="false">Неделя Б</button></div><p id="tryTime">Пн　08:30 · Математика</p>'],
-    ['night','Посмотри, как идёшь','В «Допусках» задай мечту и выбери дела для первой главы. Ниже раскрой карту дисциплины. Выбери показатель и нажми на день. Чем ярче квадрат, тем выше результат. Пустая ячейка означает, что данных нет.',
-      '<div class="learnActions"><button data-go="plan">Настроить планер</button><button data-go="map">Открыть карту</button></div>']
+    ['night','Мечта на главном экране','Нажми на баннер мечты в «Операциях», чтобы изменить название, картинку и описание.',
+      '<div class="learnResult">Моя мечта<br><b>Название и описание</b></div>']
   ]
   let i=0
   function paint(){
@@ -41,7 +41,7 @@
   dlg.onclick=e=>{
     const button=e.target.closest('button')
     if(!button)return
-    const {action,go}=button.dataset,attempt=button.dataset.try
+    const {action}=button.dataset,attempt=button.dataset.try
     if(action==='close'||action==='next'&&i===steps.length-1)return dlg.close()
     if(action){i+=action==='back'?-1:1;paint();return}
     if(attempt==='pause')get('.learnDemo').innerHTML='<p>Хочу высыпаться перед парами.</p><button data-try="ok">Желание прошло</button>'
@@ -50,11 +50,7 @@
       dlg.querySelectorAll('[data-try]').forEach(x=>x.setAttribute('aria-pressed',String(x===button)))
       get('#tryTime').textContent=attempt==='a'?'Пн　08:30 · Математика':'Пн　12:00 · История'
     }
-    if(go){
-      dlg.close()
-      window.arimaTutorialSwitchView?.(go==='map'?'ranks':'settings')
-      requestAnimationFrame(()=>requestAnimationFrame(()=>jump(go==='map'?'#yearMap':'.planGroup')))
-    }
+
   }
   const start=()=>{i=0;paint();if(!dlg.open)dlg.showModal()}
   window.openArimaTutorial=start

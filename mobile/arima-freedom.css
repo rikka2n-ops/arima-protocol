@@ -191,8 +191,6 @@ html body .app #view-tasks #dayModeHabits .freedomHead{display:flex!important;al
 html body .app #view-tasks #dayModeHabits .freedomHead .battleHead{flex:1!important;min-width:0!important;display:flex!important;align-items:center!important;min-height:42px!important;margin:0!important;padding:0!important;border:none!important;justify-content:space-between!important}
 html body .app #view-tasks #dayModeHabits .freedomHead .battleTitle{display:flex!important;align-items:center!important;gap:10px!important}
 html body .app #view-tasks #dayModeHabits .freedomHead .freeCount{font-size:13px!important;white-space:nowrap!important;color:var(--ui-mark)!important;font-variant-numeric:tabular-nums}
-html body .app #view-tasks #dayModeHabits .pauseNow{flex:none!important;width:auto!important;min-width:104px!important;height:40px!important;padding:0 14px!important;font:600 13px/1 "Segoe UI",sans-serif!important;letter-spacing:normal!important;text-transform:none!important;color:var(--ui-ink)!important;background:var(--ui-soft,#ffffff0b)!important;border:1px solid var(--ui-line,#ffffff20)!important;border-radius:9px!important;cursor:pointer!important}
-html[data-winter] body .app #view-tasks #dayModeHabits .pauseNow{color:#ff9486!important;background:#ff655112!important;border-color:#ff7f6733!important}
 html body .app #view-tasks #dayModeHabits .battleList{margin-top:8px!important}
 html body .app #view-tasks #dayModeHabits .battleRow{display:grid!important;grid-template-columns:30px minmax(0,1fr) max-content!important;align-items:center!important;grid-template-rows:1fr!important;gap:12px!important;height:62px!important;min-height:62px!important;max-height:62px!important;padding:0 12px!important}
 html[data-winter] body .app #view-tasks #dayModeHabits .battleRow{background:#161619!important;border-color:#ffffff12!important}
@@ -219,7 +217,6 @@ html body .app #view-ranks #freedomStats{display:block;margin:10px 0 15px;border
 @media(max-width:360px){
  html body .app #view-tasks #dayModeHabits .freedomHead .battleChevron{display:none!important}
  html body .app #view-tasks #dayModeHabits .freedomHead .battleTitle{gap:6px!important}
- html body .app #view-tasks #dayModeHabits .pauseNow{min-width:86px!important;padding:0 7px!important}
 }
 @media(prefers-reduced-motion:reduce){html body #sceneOptions,html body .app #view-tasks *{animation:none!important;transition:none!important}}
 

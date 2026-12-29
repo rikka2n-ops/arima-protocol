@@ -260,12 +260,7 @@ html body .app .styleOption:hover, html body .app .styleOption.active { border-c
 html body .app .styleOptionMeta b { color: var(--arima-copy) !important; font-size: 13px !important; font-weight: 650 !important; letter-spacing: 0 !important; text-transform: none !important; }
 html body .app .styleOptionMeta span { color: var(--arima-muted) !important; font-size: 11px !important; font-weight: 400 !important; line-height: 1.5 !important; letter-spacing: 0 !important; text-transform: none !important; }
 html body .app .bgPreview { border: 1px solid var(--arima-stroke-strong) !important; border-radius: 12px !important; background-color: #080909 !important; }
-html body .app .rankIncomeHost .settingsCard, html body .app .rankIncomeHost .rankIncomeCard, html body .app .rankPurposeCard { border-color: var(--arima-stroke) !important; border-radius: 15px !important; background: rgba(17,19,20,.97) !important; box-shadow: none !important; }
-html body .app .rankPurposeCard summary { min-height: 48px !important; padding: 12px 15px !important; color: var(--arima-copy) !important; font-size: 11px !important; letter-spacing: .04em !important; }
-html body .app .rankPurposeGrid { gap: 10px !important; padding: 12px !important; }
-html body .app .rankPurposeItem { min-height: 92px !important; padding: 13px !important; border: 1px solid var(--arima-stroke) !important; border-radius: 12px !important; background: rgba(255,255,255,.025) !important; }
-html body .app .rankPurposeItem em { color: var(--acc-l,#a9bafa) !important; font-size: 9px !important; font-style: normal !important; font-weight: 650 !important; letter-spacing: .08em !important; }
-html body .app .rankPurposeItem strong { margin-top: 8px !important; color: var(--arima-copy) !important; font-size: 13px !important; font-weight: 550 !important; line-height: 1.5 !important; text-transform: none !important; }
+html body .app .rankIncomeHost .settingsCard, html body .app .rankIncomeHost .rankIncomeCard{ border-color: var(--arima-stroke) !important; border-radius: 15px !important; background: rgba(17,19,20,.97) !important; box-shadow: none !important; }
 
 /* Keep rare rank metadata legible without letting it compete with the name. */
 html body .app .ranksOverviewHead .eyebrow { display: none !important; }
@@ -343,8 +338,6 @@ html body .app.total-black #taskContent .task { border-color: #242424 !important
   html body .app .rankArcCards { grid-template-columns: minmax(0,1fr) !important; gap: 9px !important; }
   html body .app .rankArcFrame { padding: 10px !important; border-radius: 14px !important; }
   html body .app .rankCardImage { flex-basis: 132px !important; height: 132px !important; }
-  html body .app .rankPurposeGrid { grid-template-columns: minmax(0,1fr) !important; }
-  html body .app .rankPurposeItem { min-height: 74px !important; }
   html body .app .modalLayer { align-items: flex-end !important; padding: 0 !important; }
   html body .app .modal { width: 100% !important; max-width: none !important; max-height: 90dvh !important; margin: 0 !important; border-radius: 20px 20px 0 0 !important; }
   html body .app .modalBody { padding: 16px !important; overflow: auto !important; }
