@@ -1,6 +1,7 @@
 // Every shell has one version. A failed install keeps the previous build.
-const CACHE = 'arima-stable-1.7.7';
+const CACHE = 'arima-stable-2.0.0';
 const FILES = [
+  'arima-horizon.js','arima-horizon.css','arima-horizon.webp',
   'arima-base.css','arima-app-core.js',
   'arima-chronicle.js', 'arima-chronicle.css',
   'arima-journey.css',

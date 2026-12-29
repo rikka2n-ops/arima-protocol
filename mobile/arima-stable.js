@@ -21,25 +21,12 @@ window.createArimaStable = function createArimaStable(app) {
     const d=navigation[button.dataset.view||button.dataset.menuView];
     if(d&&button.firstElementChild)button.firstElementChild.innerHTML=icon(d);
   }
-    // Move the existing button, so there is only one portrait, one focus target and one set of IDs.
-    const compact=matchMedia('(max-width:820px)');
-    const rail=document.querySelector('.railBottom'), head=document.querySelector('.arimaMenuHead');
-    const card=$('rankRailCard'), drawer=$('arima-mobile-menu');
-    const place=()=>{
-      card.toggleAttribute('data-menu-close',compact.matches);
-      if(compact.matches) head.after(card);
-      else {
-        rail.append(card);
-        if(drawer.classList.contains('open'))head.querySelector('[data-menu-close]').click();
-      }
-    };
-    place();compact.addEventListener('change',place);
-    document.addEventListener('keydown',e=>{
-      if(e.key==='Escape' && drawer.classList.contains('open')){
-        head.querySelector('[data-menu-close]').click();
-        document.querySelector('[data-menu-open]').focus();
-      }
-    });
+    const bar=document.querySelector('.topbar');
+    bar.append(document.querySelector('.rail .nav'),$('rankRailCard'));
+    for(const [id,title] of Object.entries({tasks:'Мой день',ranks:'Допуски',specialops:'Походы',settings:'Настройки'})){
+      const nav=bar.querySelector('[data-view="'+id+'"].navBtn');
+      if(nav)nav.lastElementChild.textContent=title;
+    }
   },{once:true});
   const sections = {progress:'Прогресс дня',arc:'Путь к званию'};
   const root = document.querySelector('#view-settings .settingsGroups');

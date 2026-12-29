@@ -40,7 +40,7 @@ window.createArimaFreedom = function createArimaFreedom(api) {
    e.appendChild(dust)
   }
   snow(artBoard);if(day)snow(day)
-  const scenes=[['auto','Авто'],['dawn','Утро'],['desk','Окно'],['home','Закат'],['night','Ночь'],['sky','Свобода']]
+  const scenes=[['horizon','Замок'],['auto','Авто'],['dawn','Утро'],['desk','Окно'],['home','Закат'],['night','Ночь'],['sky','Свобода']]
   const opts=()=>api.state.v54.scenery||{}
   const enabled=()=>opts().enabled!==false
   let currentArc=1, owner, lastDay, lastStatus, lastClosed='', finalTimer, finalOpen=false
@@ -84,7 +84,7 @@ window.createArimaFreedom = function createArimaFreedom(api) {
     const effect=weather?['rain','feather','star'][Math.floor(seed/5)%3]:''
     if(root.dataset.jWeather!==effect)root.dataset.jWeather=effect
     const selected=scenes.find(([id])=>id===opts().art)?.[0]||'auto'
-    const film=selected==='auto'?auto:selected
+    const film=selected==='auto'||selected==='horizon'?auto:selected
     if(root.dataset.film!==film)root.dataset.film=film
     const count=api.distance(api.start(),d)+1
     const date=count>0?'День '+count:'До начала арки'
@@ -176,8 +176,8 @@ window.createArimaFreedom = function createArimaFreedom(api) {
     const toggle=(key,label,value)=>`<label>${label}<input type="checkbox" data-pref="${key}" ${value?'checked':''}></label>`
     panel('settings','Атмосфера',`
       <div class="asPair"><button data-choice="old" aria-pressed="${!on}">Оригинал</button><button data-choice="new" aria-pressed="${on}">Путь к свободе</button></div>
-      <div class="asCards">${scenes.map(([id,label])=>`<button data-choice="${id}" aria-pressed="${on&&(pref.art||'auto')===id}" style="--still:url('arima-${id==='auto'?'face-3':id}.webp')">${label}</button>`).join('')}</div>
-      <p>В режиме «Авто» сцена следует за временем суток. Каждое дело добавляет свет, а идеальный день открывает светлую версию города.</p>
+      <div class="asCards">${scenes.map(([id,label])=>`<button data-choice="${id}" aria-pressed="${on&&(pref.art||'horizon')===id}" style="--still:url('arima-${id==='auto'?'face-3':id}.webp')">${label}</button>`).join('')}</div>
+      <p>Выбери иллюстрацию для своего дня. В режиме «Авто» она меняется в течение суток.</p>
       ${toggle('compact','Компактная панель дня',pref.compact)}
       ${toggle('hero','Развитие героя',pref.hero!==false)}
       ${toggle('snow','Снег',pref.snow!==false)}
@@ -246,7 +246,7 @@ window.createArimaFreedom = function createArimaFreedom(api) {
     const row=el('div','freedomHead')
     head.before(row)
     row.append(head)
-    title.textContent='Свобода'
+    title.textContent='Отказы'
     const label=api.day<=api.today()?(active.length-slips)+' / '+active.length:'План'
     title.append(el('span','freeCount',label))
     if(today&&box.classList.contains('collapsed')===false){
@@ -269,7 +269,7 @@ window.createArimaFreedom = function createArimaFreedom(api) {
         photo.alt=''
         photo.width=36;photo.height=36
         photo.before(picker);picker.append(photo)
-        picker.onclick=()=>openHabitModal(h.id)
+        picker.onclick=()=>api.editHabit(h.id)
       }
       const mid=item.querySelector('.battleMid')
       const detail=el(today?'button':'div','freedomInfo')
@@ -282,7 +282,10 @@ window.createArimaFreedom = function createArimaFreedom(api) {
       mid.replaceWith(detail)
       const streak=item.querySelector('.battleStreak')
       streak.textContent=api.day>api.today()?'—':daysText(info.current)
-      item.querySelector('.battleTaskCheck').setAttribute('aria-label',
+      const check=item.querySelector('.battleTaskCheck')
+      if(api.day>api.today())check.disabled=true
+      check.innerHTML=api.slipped(h,api.day)?'<svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 2.8 20 6v5c0 5-4 8.5-8 10.5C8 19.5 4 16 4 11V6Z"/><path d="m8.6 11.6 2.3 2.3 4.7-5"/></svg>'
+      check.setAttribute('aria-label',
         (api.slipped(h,api.day)?'Снять отметку о срыве':'Зафиксировать срыв')+' · '+h.title)
     })
   }
@@ -397,8 +400,8 @@ window.createArimaFreedom = function createArimaFreedom(api) {
     if(!done||!row||!enabled()||!motion())return
     const name=row.querySelector('.taskTitle')
     const box=row.querySelector('.taskCheckVisual')
-    box?.animate?.([{transform:'scale(.72)'},{transform:'scale(1.13)'},{transform:'scale(1)'}],{duration:275})
-    name?.animate?.([{opacity:1,transform:'translateX(4px)'},{opacity:.75,transform:'translateX(0)'}],{duration:430,easing:'ease-out'})
+    box?.animate?.([{transform:'scale(.72)'},{transform:'scale(1.13)'},{transform:'scale(1)'}],{duration:140})
+    name?.animate?.([{opacity:1,transform:'translateX(4px)'},{opacity:.75,transform:'translateX(0)'}],{duration:140,easing:'ease-out'})
   }
   function account(){
     if(owner!==api.owner){
