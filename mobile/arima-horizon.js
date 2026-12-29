@@ -11,7 +11,7 @@ window.createHorizon = function (api) {
     if(event.type==='pointerdown'&&(event.button!==0||!event.isPrimary))return;
     if(event.type==='keydown'&&(event.repeat||!['Enter',' '].includes(event.key)))return;
     const control=event.target.closest('button,summary,.taskCheckWrap,[role="button"]');
-    if(!control||!control.animate||!motion()||control.matches(':disabled,[aria-disabled="true"],.arimaMenuBackdrop,.taskGrip'))return;
+    if(!control||control.matches("[data-task-open]")||!control.animate||!motion()||control.matches(':disabled,[aria-disabled="true"],.arimaMenuBackdrop,.taskGrip'))return;
     const target=control.querySelector('.taskCheckVisual')||control;
     const small=control.matches('.taskCheckWrap,.battleTaskCheck,.hPlus,.taskToolsToggle,.jHabitPhoto,[data-menu-open],#hWeek button');
     const wide=control.matches('.taskMain,.freedomInfo,.rankCardMain,summary,.arimaMenuItem,.dreamOpen');
@@ -106,9 +106,10 @@ window.createHorizon = function (api) {
       selected=day;input.value=draft.get(day)||'';
     }
     const start=api.shift(day,-((date(day).getDay()+6)%7));
+    const first=api.earliestTaskDay();
     const week=names.map((name,i)=>{
       const d=api.shift(start,i), rows=api.roots(api.state.tasksByDay[d]);
-      return {d,name,n:rows.length,k:rows.filter(api.done).length};
+      const past=api.state.taskHistory?.[d];return {d,name,n:past?.n??rows.length,k:past?.k??rows.filter(api.done).length};
     });
     const {n,k}=week.find(x=>x.d===day);
     const all=n>0&&k===n;
@@ -133,7 +134,7 @@ window.createHorizon = function (api) {
     const focused=calendar.contains(document.activeElement);
     calendar.innerHTML=week.map(({d,name,n,k})=>{
       const text=long.format(date(d))+(n?', выполнено '+k+' из '+n:'');
-      return '<button type="button" data-day-select="'+d+'" aria-label="'+text+'" title="'+text+'" aria-pressed="'+(d===day)+'" '+(d===today?'aria-current="date"':'')+'><span>'+name+'</span><b>'+date(d).getDate()+'</b><i style="--pct:'+(n?k/n*100:0)+'%" class="'+(n?'planned':'')+'"></i></button>';
+      return '<button type="button" data-day-select="'+d+'" '+(d<first?'disabled ':'')+'aria-label="'+text+'" title="'+text+'" aria-pressed="'+(d===day)+'" '+(d===today?'aria-current="date"':'')+'><span>'+name+'</span><b>'+date(d).getDate()+'</b><i style="--pct:'+(n?k/n*100:0)+'%" class="'+(n?'planned':'')+'"></i></button>';
     }).join('');
     if(focused)calendar.querySelector('[aria-pressed=true]').focus({preventScroll:true});
   }

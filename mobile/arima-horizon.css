@@ -1,5 +1,55 @@
 /* A single layout layer shared by the app's original themes. */
 @layer horizon {
+#arima-tutorial-spot[open]{
+  position:fixed!important;inset:0!important;margin:0!important;box-sizing:border-box!important;
+  width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+  border:none!important;background:transparent!important;padding:0!important;overflow:hidden!important;
+  box-shadow:none!important;color:#f6f3ef!important;display:block!important;transform:none!important
+}
+#arima-tutorial-spot[open]::backdrop{background:#03040833;backdrop-filter:none}
+#arima-tutorial-spot .tourRing{position:absolute;border-radius:12px;border:2px solid #fc8b74;box-shadow:0 0 0 300vmax #05060ac2,0 0 24px #fd745d40;pointer-events:none}
+#arima-tutorial-spot .tourCard{position:absolute;box-sizing:border-box;left:50%;transform:translateX(-50%);width:min(480px,95vw);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:20px;border:1px solid #393838;background:#141519;box-shadow:0 22px 75px #0009;font:15px/1.5 var(--hFont)}
+.tourTop{display:flex;justify-content:space-between;font:600 12px/1.4 var(--hFont);color:#ff998b;text-transform:uppercase;letter-spacing:1.6px}
+.tourBody{overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
+#arima-tutorial-spot .tourBody h2{margin:0 0 9px!important;font:650 clamp(20px,4vw,25px)/1.16 var(--hFont)!important}
+.tourBody p{margin:0;color:#d0d0d2;white-space:normal}
+.tourDemo{display:grid;gap:9px;padding:14px;margin-top:15px;border-radius:14px;background:#0b0c0f;border:1px solid #ffffff14}
+.tourDemo small{letter-spacing:1.1px;font-size:10px;font-weight:600;color:#acaeb5}
+.tourButtons{display:flex;flex-wrap:wrap;gap:7px}
+#arima-tutorial-spot .tourDemo button{flex:1 1 124px;color:#ededed!important;white-space:normal!important;line-height:1.25!important;height:auto!important;padding:10px!important;min-height:42px}
+#arima-tutorial-spot .tourDemo button[aria-pressed=true]{color:#ffb4a1!important;border-color:#ff876c88!important;background:#ff745c1c!important}
+.tourDemo output{color:#f6c093;font-size:14px;line-height:1.42}
+.tourDemo output:empty{display:none}
+#arima-tutorial-spot #arima-tutorial-controls{flex-wrap:nowrap!important;gap:6px;flex-shrink:0}
+#arima-tutorial-spot #arima-tutorial-controls button{min-height:42px!important;white-space:nowrap!important}
+#arima-tutorial-spot #arima-tutorial-controls [data-action=close]{background:none!important;color:#b9b9be!important;border:none!important}
+#arima-tutorial-spot #arima-tutorial-controls [data-action=next]{min-width:94px!important}
+#view-settings #arima-help-settings{order:999!important}
+@media(max-width:799px){
+ body:has(#arima-tutorial-spot[open]) .app .main{padding-bottom:0!important;scroll-behavior:auto!important}
+ body:has(#arima-tutorial-spot[open]) .app .main .view.active{padding-bottom:78dvh!important}
+ #arima-tutorial-spot .tourCard{bottom:max(8px,env(safe-area-inset-bottom));padding:16px;gap:12px;max-height:76dvh;font-size:14px}
+ .tourDemo{padding:10px}
+ .tourButtons{flex-wrap:wrap}
+}
+@media(max-height:500px){
+ #arima-tutorial-spot .tourCard{padding:10px 15px;max-height:94dvh;gap:6px}
+}
+
+
+#taskContent .taskList>.task:not(.editMode):has(.dayMenu){grid-template-columns:48px minmax(0,1fr) 42px!important}
+#taskContent .taskList .task>.dayMenu{grid-area:1/3!important;align-self:center!important;justify-self:center;display:grid!important;place-items:center;width:40px!important;height:42px!important;min-height:0!important;padding:0!important;line-height:1!important;letter-spacing:1px;color:#b8b9bc!important;font-size:21px!important;border:none!important;background:transparent!important;z-index:3;cursor:pointer}
+#taskContent .taskList .task>.dayMenu:hover{color:white!important;background:#ffffff0b!important}
+#hWeek button:disabled{opacity:.34;cursor:default}
+.dayActions,.emptyRanks{display:grid;gap:10px}
+.dayActions button,.emptyRanks button{min-height:46px;padding:10px 16px;font-weight:600;cursor:pointer}
+.dayActions button:not(.primaryBtn){border:1px solid #ffffff14;border-radius:12px;background:#ffffff08;color:var(--hInk)}
+.emptyRanks{grid-column:1/-1;justify-items:start;padding:22px;border-radius:16px;border:1px solid #ffffff1a;background:#11141ae0}
+.emptyRanks b{font-size:20px}
+.emptyRanks span{color:var(--hAsh);line-height:1.55}
+#view-ranks.noCatalogue :is(.rankHeroFinal,#rankRarityLegend,#campaignBar,.rankArcTabs,#rankArcStatus){display:none!important}
+.repeatTitleField .repeatMain{border-radius:8px!important;min-height:35px!important;width:fit-content!important;background:#ffffff08!important;border:1px solid var(--hRule)!important;color:var(--hAsh)!important;font-size:13px!important;padding:6px 10px!important;cursor:pointer;line-height:1.3!important}
+.repeatTitleField .repeatMain[aria-pressed=true]{color:#ff998b!important;background:#fc674e19!important;border-color:#fc674e55!important}
 :root{--hPaper:#0c0d0f;--hInk:#f4f1eb;--hAsh:#a1a1a6;--hRule:#ffffff19;--hRed:#f45b4b;--hDisplay:Georgia,"Times New Roman",serif;--hFont:"Segoe UI",Arial,sans-serif}
 body.total-black{--hPaper:#000}
 body:not(.has-user-wallpaper),body:not(.has-user-wallpaper) .app,body:not(.has-user-wallpaper) .main{background:var(--hPaper)!important}

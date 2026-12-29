@@ -101,11 +101,11 @@ window.createArimaChronicle = function(api) {
   }
   function dayPaint(m){
     const d=api.day, list=roots(d), choice=data().boss?.[d];
-    const boss=list.find(t=>String(t.id)===String(choice))||list.find(t=>!api.done(t)&&/^ворк$/i.test(t.title.trim()))||list.find(t=>!api.done(t));
+    const boss=list.find(t=>!api.done(t)&&String(t.id)===String(choice))||list.find(t=>!api.done(t)&&t.recurringMain)||list.find(t=>!api.done(t)&&/^ворк$/i.test(t.title.trim()))||list.find(t=>!api.done(t));
     const old=$('taskContent')?.querySelector('.cqBoss');
     const row=boss&&$('taskContent')?.querySelector('[data-task-row="'+CSS.escape(String(boss.id))+'"]');
     if(old!==row){old?.classList.remove('cqBoss');old?.removeAttribute('title');}
-    if(row){row.classList.add('cqBoss');row.title='Босс дня';}
+    if(row){row.classList.add('cqBoss');row.title='Главное дело дня';}
   }
   function shell(title, html) {
     dialog.innerHTML = '<div class="cqDialogHead"><div><small>ARIMA · путь</small><h2 id="cqDialogTitle">' +

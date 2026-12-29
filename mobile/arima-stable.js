@@ -111,7 +111,7 @@ window.createArimaStable = function createArimaStable(app) {
     list.innerHTML=rows.map(({rank:r,index})=>{
       const name=esc(r.fullName||r.name),count=r.rewards?.length||0;
       return `<article class="stRank" data-st-index="${index}">
-       <img alt="" loading="lazy" decoding="async" src="${esc(r.avatar||'assets/arima-profile.png')}">
+       <img alt="" loading="lazy" decoding="async" src="${esc(r.avatar||window.arimaCloudBridge.product.emptyAvatar)}">
        <div class="stName"><small>Арка ${Number(r.arc)} · ${esc(r.code||index+1)} · ${Number(r.days)} дн.${r.money>0?' · $'+Number(r.money).toLocaleString('ru-RU'):''}</small><b>${name}</b>
        <span>${esc(app.rankRarity(r).name.toLowerCase())}</span></div>
        <button type="button" data-st-rewards aria-label="Награды — ${name}">${gift}${count?'Награды · '+count:'Добавить награду'}</button>
