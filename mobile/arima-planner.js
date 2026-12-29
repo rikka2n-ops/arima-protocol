@@ -210,7 +210,7 @@ window.createArimaPlanner=function(app){
   function refresh(view){
     if(app.owner!==account)reset()
     if(view==='tasks')badge()
-    if(view==='ranks')mountMap()
+    if(view==='ranks')$('yearMap')?.remove()
     if(view==='settings')window.arimaArrangeSettings?.()
   }
   window.addEventListener('arima:account-ready',()=>{if(app.owner!==account)reset()})

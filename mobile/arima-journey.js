@@ -55,7 +55,7 @@ window.createArimaJourney=function(api){
     if(level!=null&&k>level&&api.view==='tasks'&&api.day===today()&&j.today&&k>Number(data().celebrated||0))queued=k
     if(queued!=null&&queued>k)queued=null
     last=j;level=k
-    if(api.view==='ranks')draw(j,k)
+    
   }
   function ladder(){
     if(!last)return

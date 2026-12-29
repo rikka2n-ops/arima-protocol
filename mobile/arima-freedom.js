@@ -260,7 +260,8 @@ window.createArimaFreedom = function createArimaFreedom(api) {
       const pause=el('button','pauseNow','Меня тянет')
       pause.type='button';pause.id='pauseNow'
       pause.addEventListener('click',()=>chooseHabit())
-      row.append(pause)
+      // The support flow remains available through each habit.
+      
       tick()
     }
     box.querySelectorAll('.battleRow').forEach((item,index)=>{

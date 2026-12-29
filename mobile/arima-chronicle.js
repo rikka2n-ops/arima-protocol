@@ -14,7 +14,7 @@ window.createArimaChronicle = function(api) {
   const dialog = make('dialog','cqDialog','cqDialog');
   dialog.setAttribute('aria-labelledby','cqDialogTitle');
   banner.hidden=true;
-  banner.innerHTML='<button type="button" class="dreamOpen" data-cq="dream"><img alt="" decoding="async" hidden><span>МЕЧТА</span><strong></strong></button><div class="dreamTools"><button type="button" data-cq="path">Путь ↗</button><button type="button" data-cq="camp" hidden>Привал</button><button type="button" data-j="tiers" class="dreamMobileMark"></button></div>';
+  banner.innerHTML='<button type="button" class="dreamOpen" data-cq="dream"><img alt="" decoding="async" hidden><span>МЕЧТА</span><strong></strong></button><div class="dreamTools"><button type="button" data-cq="camp" hidden>Привал</button><button type="button" data-j="tiers" class="dreamMobileMark"></button></div>';
   $('view-tasks').prepend(banner);
   $('journey').after(history);
   const compactMark=banner.querySelector('.dreamMobileMark');
@@ -242,7 +242,7 @@ window.createArimaChronicle = function(api) {
     metric = m;
     updateMark(m);
     if(api.view==='tasks') dayPaint(m);
-    if(api.view==='ranks') historyPaint(m);
+    history.hidden=true; mark.hidden=true;
     checkEvening();
   }
   function decoratePromotion(layer, rank) {
