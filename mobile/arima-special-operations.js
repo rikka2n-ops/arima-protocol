@@ -397,7 +397,7 @@ const icon=(n,w=16)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill
       const stat=weekly?`За неделю <b>${format(weekly.done)} / ${format(weekly.target)}</b>`:action?hint:'';
       summary=`<h3>${esc(op.title)}</h3><div class="qSpread qNum"><div>${numbers}</div><span>${esc(deadline)}</span></div>${line}<div class="qSpread qBottom"><span>${stat}</span><div class="qFlex qEdit">${q&&q.current?'<button type="button" aria-label="Уменьшить" data-quest-minus>−</button>':''}${advance}${linked?dayBtn:''}</div></div>`;
     }
-    return `<section class="${main?'qMain':'qOther'} ${key==='completed'?'qDone':''}" data-quest="${id}">${top}${summary}${reward}${more}</section>`;
+    return `<section class="${main?'qMain':'qOther'} ${key==='completed'?'qDone':''}" data-quest="${id}">${window.arimaPersonal.opCover(op)}${top}${summary}${reward}${more}</section>`;
   }
   function detailsFor(op,main){
     const action=nextAction(op);
@@ -533,10 +533,13 @@ const icon=(n,w=16)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill
       ${op?.tasks?.length ? `<div class="soEditorNote">Старые обязательные задачи сохранены отдельно и не смешиваются с квотами или шагами лестницы.</div>` : ''}
       <div class="soEditorActions"><button type="button" class="secondaryBtn" data-specialops-editor-cancel>Отмена</button><button type="submit" class="primaryBtn">${op ? 'Сохранить изменения' : 'Создать операцию'}</button></div>
     </form>`;
+    window.arimaPersonal.opEditor(bodyNode.querySelector('[data-specialops-form]'),op);
     layer.classList.add('show');
     setTimeout(() => bodyNode.querySelector('[data-so-operation-title]')?.focus(), 30);
   }
   function saveEditor(form) {
+    const cover=form.querySelector('[data-photo=cover]');
+    if(cover?.busy)return notify('Подожди, обложка ещё загружается');
     const id = form.dataset.specialopsForm || '';
     const list = operations();
     const existing = list.find(item => item.id === id);
@@ -573,6 +576,7 @@ const icon=(n,w=16)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill
     }).filter(Boolean);
     const result = normalizeSpecialOperation({
       ...(existing || {}), id: existing?.id || uid(), enabled: existing?.enabled ?? true,
+      ...(cover?.changed?{wallpaperData:cover.imageValue,wallpaperName:cover.imageValue?'Обложка похода':''}:{}),
       title, reward:form.querySelector('[data-so-reward]').value, description: form.querySelector('[data-so-operation-description]').value.trim(), style,
       startDay, endDay, quotas, steps: style === 'ladder' ? steps : (existing?.steps || []), tasks: existing?.tasks || [], archived: existing?.archived || false,
       manualCompleted: existing?.manualCompleted || false, createdAt: existing?.createdAt || Date.now(), updatedAt: Date.now()

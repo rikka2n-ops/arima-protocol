@@ -19,6 +19,7 @@ const start=async()=>{if(!user)return;clearTimeout(timer);timer=null;holdSync=tr
 // Read only the revision on a warm start. Never publish a stale device copy
 // until the remote version has been compared with its last acknowledged base.
 const cloudResultPromise=(async()=>{
+  if(local&&!navigator.onLine)throw new Error("offline");
   if(local&&await basePromise&&baseRevision>0){
     const meta=await rowRevision(id);
     if(meta&&Number(meta.revision)===baseRevision)return {unchanged:true};
@@ -80,6 +81,7 @@ async function reconnect(){
  finally{checking=false}
 }
 window.addEventListener("online",reconnect);
+window.addEventListener("pageshow",e=>{if(e.persisted)reconnect()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)reconnect()});
 boot();
 })();

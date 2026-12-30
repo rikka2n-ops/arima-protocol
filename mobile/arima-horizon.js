@@ -17,9 +17,9 @@ window.createHorizon = function (api) {
     const wide=control.matches('.taskMain,.freedomInfo,.rankCardMain,summary,.arimaMenuItem,.dreamOpen');
     pulses.get(target)?.cancel();
     const pulse=target.animate([
-      {scale:'1'},{scale:small?'.86':wide?'.984':'.955',offset:.27},
+      {scale:'1'},{scale:small?'.91':wide?'.988':'.97',offset:.27},
       {scale:small?'1.035':'1',offset:.76},{scale:'1'}
-    ],{duration:155,easing:'cubic-bezier(.25,.65,.35,1)'});
+    ],{duration:132,easing:'cubic-bezier(.25,.62,.35,1)'});
     pulses.set(target,pulse);
   }
   document.addEventListener('pointerdown',press,{capture:true,passive:true});
@@ -36,13 +36,15 @@ window.createHorizon = function (api) {
     mark.className='hChecked';mark.setAttribute('aria-hidden','true');
     mark.style.left=(rect.left+rect.width/2)+'px';
     mark.style.top=(rect.top+rect.height/2)+'px';
-    mark.textContent='✓';
+    mark.innerHTML='<svg width="17" height="17" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" stroke-dasharray="1" d="M5 11l4 4 8-9"/></svg>';
+    mark.querySelector('path').animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:135,easing:'ease-out'});
     document.body.append(mark);
     const pulse=mark.animate([
-      {transform:'scale(.72)',opacity:1},
-      {transform:'scale(1.09)',opacity:1,offset:.35},
-      {transform:'translateY(-7px) scale(.96)',opacity:0}
-    ],{duration:220,easing:'ease-out'});
+      {transform:'scale(.62)',opacity:.75,clipPath:'circle(14%)'},
+      {transform:'scale(1.10)',opacity:1,offset:.34,clipPath:'circle(70%)'},
+      {transform:'scale(1)',opacity:1,offset:.69,clipPath:'circle(70%)'},
+      {transform:'scale(1)',opacity:0,clipPath:'circle(70%)'}
+    ],{duration:265,easing:'ease-out'});
     const cleanup=setTimeout(()=>mark.remove(),280);
     pulse.onfinish=pulse.oncancel=()=>{clearTimeout(cleanup);mark.remove()};
   },true);
@@ -66,7 +68,17 @@ window.createHorizon = function (api) {
   const jump=document.createElement('button');
   jump.type='button';jump.id='hJump';jump.textContent='К отказам ↓';
   home.querySelector('.taskPanel h2').after(jump);
+  function reveal(toggle,open){
+    const body=$(toggle.getAttribute('aria-controls'));
+    toggle.setAttribute('aria-expanded',String(open));body.hidden=!open;
+    if(open&&motion())body.animate?.([{opacity:.58,translate:'0 -4px'},{opacity:1,translate:'0 0'}],{duration:130,easing:'cubic-bezier(.22,.72,.28,1)'});
+  }
+  home.querySelectorAll('.dayFoldToggle').forEach(button=>{
+    button.onclick=()=>reveal(button,button.getAttribute('aria-expanded')!=='true');
+  });
+  const habitToggle=$('dayModeStrip').querySelector('.dayFoldToggle');
   jump.onclick=()=>{
+    reveal(habitToggle,true);
     $('dayModeStrip').scrollIntoView({block:'start'});
     $('hNewHabit').focus({preventScroll:true});
   };
@@ -95,12 +107,13 @@ window.createHorizon = function (api) {
   let selected,owner,signature='';
   function paint(){
     const day=api.day,today=api.today();
+    window.arimaPersonal?.banner();
     const art=api.state.v54.scenery?.art;
     const film=art==='auto'?document.documentElement.dataset.film:art;
     if(['dawn','desk','home','night','sky'].includes(film))mast.style.setProperty('--h-art','url(arima-'+film+'.webp)');
     else mast.style.removeProperty('--h-art');
     if(!day||!api.owner)return;
-    if(owner!==api.owner){draft.clear();input.value='';selected=null;owner=api.owner;dialog.close();signature=''}
+    if(owner!==api.owner){home.querySelectorAll('.dayFoldToggle').forEach(button=>reveal(button,false));draft.clear();input.value='';selected=null;owner=api.owner;dialog.close();signature=''}
     if(day!==selected){
       if(selected)draft.set(selected,input.value);
       selected=day;input.value=draft.get(day)||'';
@@ -144,7 +157,7 @@ window.createHorizon = function (api) {
     if(!text||!api.owner||api.owner!==owner||selected!==api.day)return;
     api.add(text);input.value='';draft.delete(selected);input.focus({preventScroll:true});
   });
-  $('hNewHabit').onclick=()=>api.addHabit();
+  $('hNewHabit').onclick=()=>{reveal(habitToggle,true);api.addHabit()};
   const dialog=document.createElement('dialog');
   dialog.id='hConfirm';dialog.setAttribute('aria-labelledby','hQuestion');
   dialog.innerHTML='<h2 id="hQuestion">Отметить срыв?</h2><p></p><div><button type="button" autofocus>Отмена</button><button type="button">Отметить</button></div>';

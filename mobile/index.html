@@ -523,9 +523,16 @@ html body .modalLayer,html body .modalLayer .modal{transition-duration:45ms!impo
    <form id="hAdd" autocomplete="off"><span aria-hidden="true">＋</span><input aria-label="Новое дело" placeholder="Добавить дело" maxlength="240" required><button type="submit" aria-label="Сохранить дело">↵</button></form>
  </section>
 
-      <section class="dayModeStrip" id="dayModeStrip" aria-label="Режим дня">
-        <header class="hSection"><h2>Отказы</h2><button type="button" class="hPlus" id="hNewHabit" aria-label="Добавить привычку">＋</button></header><section class="battle" id="dayModeHabits" aria-label="Получение свободы"></section>
-      </section>
+      <aside id="dayExtras" aria-label="Режим дня">
+       <section id="dayMeals" class="dayFold" hidden>
+        <header><h2><button type="button" class="dayFoldToggle" aria-expanded="false" aria-controls="mealRows">Питание <span id="mealTotal"></span></button></h2></header>
+        <div id="mealRows" hidden></div>
+       </section>
+       <section class="dayModeStrip dayFold" id="dayModeStrip" aria-label="Отказы">
+        <header><h2><button type="button" class="dayFoldToggle" aria-expanded="false" aria-controls="dayModeHabits">Отказы <span id="habitTotal"></span></button></h2><button type="button" class="hPlus" id="hNewHabit" aria-label="Добавить привычку">＋</button></header>
+        <section class="battle" id="dayModeHabits" aria-label="Отказы" hidden></section>
+       </section>
+      </aside>
 
     </section>
 
@@ -547,15 +554,15 @@ html body .modalLayer,html body .modalLayer .modal{transition-duration:45ms!impo
 
 
     <section class="view" id="view-settings">
-      <div class="pageHead"><div><div class="eyebrow">Конфигурация</div><div class="pageTitle">Настройки</div><div class="pageSub">Система сгруппирована по смыслу и приоритету</div></div><button class="primaryBtn" id="saveSettings">Сохранить</button></div>
+      <div class="pageHead"><div><div class="eyebrow">Конфигурация</div><div class="pageTitle">Настройки</div><div class="pageSub"></div></div><button class="primaryBtn" id="saveSettings">Сохранить</button></div>
       <section hidden></section>
       <div class="settingsGroups"><details class="settingsGroup lifeToolsGroup" id="lifeToolsGroup"><summary><span class="settingsGroupIcon">◌</span><span class="settingsGroupTitle"><b>ПРОЧЕЕ</b><span>Недельный разбор, достижения и личный журнал</span></span><span class="settingsGroupArrow">›</span></summary><div class="settingsGroupGrid" id="lifeToolsHost"></div></details><details class="settingsGroup habitManagementGroup"><summary><span class="settingsGroupIcon">◉</span><span class="settingsGroupTitle"><b>Управление привычками <small id="habitManagementCount"></small></b><span>Настройка списка, правил и расписания</span></span><span class="settingsGroupArrow">›</span></summary><div class="settingsGroupGrid"><section class="settingsCard wide" id="habitManagementCard"><div class="settingsHead between"><span>УПРАВЛЕНИЕ ПРИВЫЧКАМИ</span><button type="button" class="secondaryBtn" id="addHabitSettingsBtn">+ Добавить привычку</button></div><div class="settingsBody"><div class="habitSettingList" id="habitSettingsList"></div><div class="settingsNote">Просматривай правила, меняй аватар и расписание активации, удаляй неактуальные привычки.</div></div></section></div></details>
         <details class="settingsGroup"><summary><span class="settingsGroupIcon">✦</span><span class="settingsGroupTitle"><b>Интерфейс</b><span>Звания и первая настройка</span></span><span class="settingsGroupArrow">›</span></summary><div class="settingsGroupGrid"><section class="settingsCard"><div class="settingsHead">Интерфейс</div><div class="settingsBody" id="v65SetBody"></div></section></div></details>
 
         <details class="settingsGroup dayGroup">
-          <summary><span class="settingsGroupIcon">◷</span><span class="settingsGroupTitle"><b>Питание и привычки</b><span>Начало арки и режим питания</span></span><span class="settingsGroupArrow">›</span></summary>
+          <summary><span class="settingsGroupIcon">◷</span><span class="settingsGroupTitle"><b>Питание</b><span>План по дням недели и начало арки</span></span><span class="settingsGroupArrow">›</span></summary>
           <div class="settingsGroupGrid">
-            <section class="settingsCard dayStartDateCard"><div class="settingsHead">Начало протокола ARIMA</div><div class="settingsBody"><div class="field"><label>Дата начала</label><input id="settingsArc" type="date"></div></div></section><section class="settingsCard opsLogCard"><div class="settingsHead">Журнал операций</div><div class="settingsBody"><div class="settingsOpsLog" id="settingsOpsLog"><div class="settingsOpsLogEmpty">Событий пока нет.</div></div><div class="settingsNote">Только ключевые события: вход в смену, возврат, сопротивление и восстановление. Без спама.</div></div></section><section class="settingsCard wide" id="massSettingsCard"><div class="settingsHead between"><span>Получение массы силы · недельное питание</span><button class="switch" id="toggleMass" type="button" title="Включить / выключить получение массы силы" aria-label="Получение массы силы"><i></i></button></div><div class="massOffNote" id="massOffNote" hidden>Выключено: блок скрыт на главном экране, питание не требуется для закрытия дня.</div><div class="settingsBody" id="mealSettingsBody"><div class="planWeekGrid" id="mealTemplateWeek"></div><div class="settingsNote">На каждый день недели можно собрать свой повторяющийся шаблон питания: <b>назвать его, выбрать любое количество приёмов пищи, назвать каждый приём, задать время и точный порядок</b>. Кнопка <b>+</b> внутри редактора вставляет новый приём прямо между существующими. Расписание автоматически повторяется каждую неделю.</div></div></section>
+            <section class="settingsCard dayStartDateCard"><div class="settingsHead">Начало протокола ARIMA</div><div class="settingsBody"><div class="field"><label>Дата начала</label><input id="settingsArc" type="date"></div></div></section><section class="settingsCard opsLogCard"><div class="settingsHead">Журнал операций</div><div class="settingsBody"><div class="settingsOpsLog" id="settingsOpsLog"><div class="settingsOpsLogEmpty">Событий пока нет.</div></div><div class="settingsNote">Только ключевые события: вход в смену, возврат, сопротивление и восстановление. Без спама.</div></div></section><section class="settingsCard wide" id="massSettingsCard"><div class="settingsHead between"><span>Показывать питание в «Моём дне»</span><button class="switch" id="toggleMass" type="button" title="Включить / выключить получение массы силы" aria-label="Получение массы силы"><i></i></button></div><div class="massOffNote" id="massOffNote" hidden>Включи, чтобы настроить расписание и отмечать приёмы пищи.</div><div class="settingsBody" id="mealSettingsBody"><div class="planWeekGrid" id="mealTemplateWeek"></div><div class="settingsNote">Нажми «+» у дня недели, чтобы изменить время и список приёмов пищи. План повторяется каждую неделю.</div></div></section>
 
           </div>
         </details>
@@ -606,7 +613,7 @@ html body .modalLayer,html body .modalLayer .modal{transition-duration:45ms!impo
 <div class="toast" id="toast"><span id="toastMessage"></span><button id="toastUndo" type="button" hidden>Отменить</button></div>
 
 <script src="arima-chronicle.js"></script><script src="arima-planner.js"></script><script src="arima-stable.js"></script>
-<script src="arima-freedom.js"></script><script src="arima-horizon.js"></script><script src="arima-app-core.js"></script>
+<script src="arima-freedom.js"></script><script src="arima-horizon.js"></script><script src="arima-personal.js"></script><script src="arima-app-core.js"></script>
 <dialog id="arima-mobile-menu" aria-label="Меню ARIMA">
   <button class="arimaMenuBackdrop" type="button" tabindex="-1" data-menu-close aria-label="Закрыть меню"></button>
   <nav class="arimaMenuPanel" aria-label="Разделы">

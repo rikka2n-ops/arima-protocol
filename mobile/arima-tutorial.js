@@ -185,33 +185,20 @@
   const head=document.createElement('div')
   head.id='systemTools'
   head.innerHTML=`<input type="search" aria-label="Поиск по настройкам" placeholder="Найти настройку…" autocomplete="off">
-    <div><button data-fast=".planGroup">Планер</button><button data-fast=".habitManagementGroup">Привычки</button><button data-fast="#sceneSwitch">Атмосфера</button><button data-fast="help">Обучение</button></div>
+
     <small role="status" hidden>Ничего не найдено. Попробуй «планер» или «звук».</small>`
   root.before(head)
   const field=head.querySelector('input')
   const rows=()=>[...root.children].filter(g=>g.matches('details.settingsGroup'))
   function filter(){
     const q=field.value.trim().toLowerCase().replaceAll('ё','е')
+    root.classList.toggle('hasQuery',!!q)
     for(const g of rows()){
-      const text=[...g.querySelectorAll('summary b,.settingsGroupTitle,.settingsHead,.toggleText b,label,h3,button,.settingsNote')].map(e=>e.textContent).join(' ')
+      const text=[...g.querySelectorAll('summary,.settingsGroupTitle,.settingsHead,.toggleText b,label,h3,button,.settingsNote')].map(e=>e.textContent).join(' ')
       const extra=g.matches('.planGroup')?'планер учеба расписание пара пары неделя недели а б повторы время':g.matches('.habitManagementGroup')?'свобода срыв трекер':g.matches('.dataGroup')?'импорт экспорт копия':''
       g.classList.toggle('sysFiltered',!!q&&!(text+' '+extra).toLowerCase().replaceAll('ё','е').includes(q))
     }
     head.querySelector('small').hidden=!q||rows().some(g=>!g.classList.contains('sysFiltered')&&g.getClientRects().length)
-  }
-  function jump(selector){
-    field.value='';filter()
-    const target=get(selector)
-    if(!target)return
-    for(let n=target;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true
-    requestAnimationFrame(()=>target.scrollIntoView({block:'start'}))
-  }
-  head.onclick=e=>{
-    const s=e.target.closest('button')?.dataset.fast
-    if(!s)return
-    if(s==='help')start()
-    else if(s==='#sceneSwitch')get(s)?.click()
-    else jump(s)
   }
   field.oninput=filter
   field.onkeydown=e=>{
@@ -223,11 +210,6 @@
     }
   }
   window.arimaArrangeSettings=()=>{
-    const order=['.planGroup','.habitManagementGroup','.dayGroup','#stPreferences','.rankGroup','.lifeToolsGroup','#v68Group','#v68Group2','.dataGroup','#arima-help-settings']
-    for(const group of rows()){
-      const n=order.findIndex(s=>group.matches(s))
-      group.style.setProperty('order',n<0?'7':String(n),'important')
-    }
     if(field.value)filter()
   }
   window.arimaArrangeSettings()

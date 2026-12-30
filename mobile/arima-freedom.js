@@ -167,6 +167,7 @@ window.createArimaFreedom = function createArimaFreedom(api) {
   const closeBtn='<button type="button" data-choice="close" aria-label="Закрыть">×</button>'
   function panel(mode,label,content){
     dialog.dataset.mode=mode
+    if(mode!=='final')dialog.classList.remove('ownRecord')
     dialog.innerHTML='<div class="asHead"><h2 id="sceneHead">'+esc(label)+'</h2>'+closeBtn+'</div>'+content
     if(!dialog.open)dialog.showModal()
     dialog.scrollTop=0
@@ -355,15 +356,18 @@ window.createArimaFreedom = function createArimaFreedom(api) {
       }
     }
   }
-  function finishDay(status){
+  function finishDay(status,journey){
     const today=api.today()
     const active=nowHabits()
     const clean=active.filter(h=>!api.slipped(h,today)).length
     const n=api.distance(api.start(),today)+1
     lastClosed=today
     finalOpen=true
-    panel('final','Привал у костра',`
-      <div class="finalArt"><div class="cqFirelight" aria-hidden="true"></div><span>АРКА ${api.roman(currentArc)}　/　ДЕНЬ ${n}</span><b>Все дела закрыты.</b></div>
+    const record=journey?.today&&journey.previousBest>0&&journey.series>journey.previousBest;
+    const date=new Date(today+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+    dialog.classList.toggle('ownRecord',!!record)
+    panel('final',record?'Личный рекорд':'Идеальный день',`
+      <div class="finalArt"><div class="cqFirelight" aria-hidden="true"></div><span>${esc(date)}</span><b>${record?`${journey.series} дн. подряд`:"Все дела закрыты."}</b></div>
       <div class="finalTotals"><strong>${status.tasks.doneCount} из ${status.tasks.roots.length} дел</strong>
         ${active.length?`<strong>${clean} из ${active.length} без срыва</strong>`:''}</div>
       <p>${['Сегодня ты сдержал слово.','Всё, что было намечено, сделано.','Ещё один день, за который ты можешь быть спокоен.'][n%3]||'Сегодня ты сдержал слово.'}</p>
@@ -433,11 +437,11 @@ window.createArimaFreedom = function createArimaFreedom(api) {
 
     }
     if(waiting&&(!byId(waiting.id)||!api.active(byId(waiting.id),api.today())))saveTimer(null)
-    const ready=status.done&&status.tasks.done&&!status.habitSlip
+    const ready=status.eligible&&status.tasks.done&&!status.habitSlip
     if(lastDay===api.day&&api.day===api.today()&&!lastStatus&&ready&&lastClosed!==api.day&&
-       api.view==='tasks'&&!api.promoting&&!dialog.open&&enabled()&&opts().final!==false&&
-       !api.state.v54.focusMode&&motion()&&!get('#modalLayer.show')){
-      finishDay(status)
+       api.view==='tasks'&&!api.promoting&&!dialog.open&&opts().final!==false&&
+       !api.state.v54.focusMode&&!get('#modalLayer.show')){
+      finishDay(status,m.journey)
     }
     if(!ready&&finalOpen)dialog.close()
     lastDay=api.day

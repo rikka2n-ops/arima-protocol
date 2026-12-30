@@ -343,12 +343,12 @@ body.has-user-wallpaper .app,.has-user-wallpaper .app .main{background:none!impo
  font:700 14px/1 var(--hFont);color:#171111;background:var(--hRed);box-shadow:0 0 0 5px #f45b4b28
 }
 @keyframes hTabIn{from{scale:.45 1;opacity:.5}to{scale:1;opacity:1}}
-@keyframes hDrawerIn{from{transform:translateX(-14px);opacity:.82}to{transform:none;opacity:1}}
+@keyframes hDrawerIn{from{transform:translateX(-9px);opacity:.88}to{transform:none;opacity:1}}
 @keyframes hOpen{from{opacity:.9;translate:0 3px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:no-preference){
- body:not(.no-motion) .topbar .navBtn.active:after{animation:hTabIn 140ms cubic-bezier(.15,.8,.25,1)!important}
- body:not(.no-motion) #arima-mobile-menu[open] .arimaMenuPanel{animation:hDrawerIn 115ms cubic-bezier(.16,.85,.25,1)!important}
- body:not(.no-motion) :is(.modalLayer.show .modal,#hConfirm[open],.taskTools.open .taskToolsPanel){animation:hOpen 105ms ease-out!important}
+ body:not(.no-motion) .topbar .navBtn.active:after{animation:hTabIn 115ms cubic-bezier(.15,.8,.25,1)!important}
+ body:not(.no-motion) #arima-mobile-menu[open] .arimaMenuPanel{animation:hDrawerIn 104ms cubic-bezier(.22,.7,.26,1)!important}
+ body:not(.no-motion) :is(.modalLayer.show .modal,#hConfirm[open],.taskTools.open .taskToolsPanel){animation:hOpen 98ms cubic-bezier(.22,.7,.26,1)!important}
 }
 body.no-motion :is(button,summary,.taskCheckWrap,[role=button]){transition:none!important}
 @media(prefers-reduced-motion:reduce){
@@ -524,4 +524,175 @@ body.no-motion :is(button,summary,.taskCheckWrap,[role=button]){transition:none!
  body:not(.no-motion) .qCelebrate{animation:arimaGoal .52s ease-out}
  @keyframes arimaGoal{0%{box-shadow:inset 0 0 0 2px #ffc47d;background:#533828}100%{box-shadow:inset 0 0 0 0 transparent}}
 }
+}
+@layer horizon {
+ /* Fixed reading order. Both disclosures retain their open state while the day is repainted. */
+#view-tasks #dayExtras{display:grid!important;grid-column:2!important;align-content:start!important;order:1!important;gap:12px!important;min-width:0!important}
+#view-tasks #dayExtras .dayFold{grid-column:1!important;display:block!important;box-sizing:border-box!important;width:100%!important;border-radius:12px!important;min-width:0!important;border:1px solid #ffffff1a!important;background:rgba(127,132,147,.075)!important;padding:0!important;margin:0!important}
+#view-tasks #dayExtras [hidden],#view-tasks #dayExtras #dayModeHabits[hidden],#view-tasks #dayExtras #dayMeals[hidden],body.focusMode .main #view-tasks #dayExtras,.app.subtaskMode .main #view-tasks #dayExtras,body.off-daymode #view-tasks #dayExtras #dayModeStrip{display:none!important}
+#view-tasks #dayExtras .dayFold header{display:flex;align-items:center;gap:6px;margin:0;padding:0 10px 0 16px}
+#view-tasks #dayExtras h2{flex:1;min-width:0;padding:0;margin:0}
+#dayExtras .dayFoldToggle,#dayExtras #hNewHabit,#dayExtras .editDayMeals{display:flex!important;align-items:center;gap:10px;justify-content:center;cursor:pointer;background:none!important;border:none!important;box-shadow:none!important;padding:0!important;color:var(--hInk)!important;letter-spacing:-.03em!important;text-transform:none!important}
+#dayExtras .dayFoldToggle{width:100%!important;min-height:58px!important;font:400 26px/1.16 var(--hDisplay)!important}
+#dayExtras .dayFoldToggle span{font:500 13px/1.2 var(--hFont)!important;letter-spacing:0!important;color:#bbbcc2!important;margin-left:auto}
+#dayExtras .dayFoldToggle:after{content:'';width:7px;height:7px;margin:0 7px 4px 5px;border-right:1.75px solid #ccced4;border-bottom:1.75px solid #ccced4;transform:rotate(45deg);transition:transform .13s ease-out}
+#dayExtras [aria-expanded=true].dayFoldToggle:after{transform:rotate(225deg);margin-bottom:-3px}
+#dayExtras #hNewHabit{min-height:44px!important;width:40px!important;font-size:21px!important}
+#dayExtras #dayModeHabits,#dayExtras #mealRows{padding:0 10px 10px!important;box-sizing:border-box;min-width:0}
+#dayExtras #mealRows{display:grid;gap:8px}
+#dayExtras .mealLine{display:grid!important;width:100%!important;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:54px!important;padding:10px 12px!important;background:#ffffff0b!important;border:1px solid #ffffff14!important;border-radius:12px!important;font:550 15px/1.35 var(--hFont)!important;color:var(--hInk)!important;text-transform:none!important;text-align:left!important;overflow-wrap:anywhere;cursor:pointer}
+#dayExtras .mealLine i{display:grid;place-items:center;box-sizing:border-box;height:21px;width:21px;border:1.5px solid #aaaeb7;border-radius:50%;font:700 13px/1 var(--hFont)}
+#dayExtras .mealLine time{font:500 13px var(--hFont);color:#afb1ba}
+#dayExtras .mealLine[aria-pressed=true]{color:#a7a7ac!important}
+#dayExtras .mealLine[aria-pressed=true] i{border-color:transparent;background:var(--hRed);color:#111}
+#dayExtras .mealLine[aria-pressed=true] span{text-decoration:line-through}
+#dayExtras .editDayMeals{font:550 14px/1.2 var(--hFont)!important;min-height:44px!important;color:#c3c4ce!important}
+#taskContent .task .nextGlow{position:absolute;inset:0;pointer-events:none;z-index:1;box-shadow:inset 0 0 0 1px #ff796ba6,inset 0 0 26px #ff655722;border-radius:inherit}
+#taskContent .taskList>.task:not(.editMode,.done),#dayModeHabits .battleRow{border-radius:12px!important}
+#dayExtras #dayModeHabits .battleRow{margin:0!important}
+@media(max-width:900px){#view-tasks #dayExtras{grid-column:1!important;gap:10px!important}#dayExtras .dayFoldToggle{font-size:23px!important;min-height:54px!important}}
+/* Compact topics; the controls inside stay in their original forms. */
+#view-settings.active{--row-gap:12px}
+#view-settings .settingsGroups{display:flex!important;flex-direction:column!important;gap:0!important;align-items:stretch!important;min-width:0!important}
+#view-settings #systemTools{display:block!important;margin:12px 0 0!important;padding:0!important}
+#view-settings .settingsGroups.hasQuery{padding-top:12px!important}
+#view-settings .settingsGroups>details[data-organized]>summary::before,#view-settings .settingsGroups>details[data-organized]::before{display:none!important}
+#view-settings .settingsGroups>details[data-organized]>summary{box-shadow:none!important;border-left:none!important}
+#view-settings #massSettingsCard .planDayCard{border-radius:12px!important;background:#ffffff03!important;border:1px solid #ffffff20!important}
+#view-settings #massSettingsCard .planDayCard button{font-size:12px!important;text-transform:none!important;letter-spacing:0!important;min-height:40px!important}
+#view-settings #massSettingsCard .planDayCard :is(b,small){text-transform:none!important;letter-spacing:0!important}
+#view-settings #massSettingsCard .planDayHead b{font-size:15px!important}
+#view-settings #massSettingsCard .planDayHead small{font-size:12px!important;color:#aaaab1!important}
+#view-settings #massSettingsCard #toggleMass.on{background:#ff675b2a!important;border-color:#f46a59!important}
+#view-settings #massSettingsCard #toggleMass.on i{background:#f46a59!important}
+#view-settings .settingsGroups>details[data-organized][open]>summary{scroll-margin-top:12px}
+#view-settings .settingsGroups>details[data-organized]>summary .topicLabel{border-left:0!important}
+#view-settings #systemTools>div,#view-settings .pageSub:empty,#view-settings .hasQuery .topicTitle{display:none!important}
+#view-settings #systemTools input{width:100%!important;min-height:44px!important;font:400 16px var(--hFont)!important;padding:10px 14px!important;border-radius:12px!important;background:#ffffff08!important;border:1px solid var(--hRule)!important}
+#view-settings .settingsGroups .topicTitle{font:650 11px/1.4 var(--hFont)!important;color:#adadb5!important;text-transform:uppercase;letter-spacing:1.45px!important;margin:24px 0 9px 5px!important;overflow-wrap:anywhere}
+#view-settings .settingsGroups>details[data-organized]{padding:0!important;border:1px solid #ffffff0f!important;box-shadow:none!important;border-radius:12px!important;margin:0 0 6px!important;min-width:0!important;background:#151619!important}
+#view-settings .settingsGroups>details.sysFiltered{display:none!important}
+#view-settings .settingsGroups>details[data-organized][open]{border-color:#ffffff30!important}
+#view-settings .settingsGroups>details[data-organized]>summary{display:block!important;padding:0!important;min-height:0!important;margin:0!important;list-style:none!important;cursor:pointer}
+#view-settings .settingsGroups>details[data-organized]>summary>:not(.topicLabel),#view-settings .settingsGroups>details[data-organized]>summary:after,#view-settings .settingsGroups>details[data-organized]>summary::-webkit-details-marker{display:none!important}
+#view-settings .settingsGroups .topicLabel{display:grid!important;grid-template-columns:22px minmax(0,1fr) 12px;gap:14px;align-items:center;min-height:64px;padding:8px 18px;box-sizing:border-box;text-align:left}
+#view-settings .topicLabel svg{width:20px;height:20px;color:#c8c9ce}
+#view-settings .topicLabel strong{display:block!important;font:600 16px/1.35 var(--hFont)!important;letter-spacing:-.015em!important;color:#f2f2f5!important;text-transform:none!important}
+#view-settings .topicLabel small{display:block!important;margin-top:3px!important;font:400 13px/1.33 var(--hFont)!important;letter-spacing:0!important;color:#aaabb4!important;text-transform:none!important}
+#view-settings .topicLabel i{display:block;width:7px;height:7px;border-right:1.5px solid #aeb0b6;border-bottom:1.5px solid #aeb0b6;transform:rotate(-45deg);transition:transform .12s}
+#view-settings [open]>summary .topicLabel i{transform:rotate(45deg)}
+#view-settings [open]>summary .topicLabel svg{color:var(--hRed)}
+#view-settings .settingsGroups>details[data-organized][open]>summary{border-bottom:1px solid var(--hRule)!important}
+#view-settings #massSettingsCard{display:block!important;order:-1!important}
+#view-settings #massSettingsCard [hidden]{display:none!important}
+#view-settings #massSettingsCard .settingsHead{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+#view-settings #massSettingsCard .settingsHead span{flex:1;min-width:0;font:550 15px/1.35 var(--hFont)!important;text-transform:none!important;letter-spacing:0!important}
+#view-settings #massSettingsCard #toggleMass{display:inline-flex!important;flex:none!important;cursor:pointer!important}
+#view-settings #profileOptions #arima-account-settings{margin:10px!important;width:auto!important;max-width:100%!important}
+#view-settings #arima-sync-status{min-height:0!important;padding:8px 12px!important;border-radius:12px!important;margin-block:0!important}
+#view-settings #arima-sync-status[data-state=connected] strong{display:none!important}
+@media(min-width:901px){
+ .app .main #view-settings.view.active{max-width:940px!important;margin-inline:auto!important}
+ #view-settings .topicLabel>span{display:grid!important;grid-template-columns:minmax(210px,1fr) 1.65fr;align-items:center}
+ #view-settings .topicLabel small{margin-top:0!important}
+}
+@media(max-width:600px){
+ #view-settings .settingsGroups .topicLabel{padding:10px 13px;gap:10px;min-height:62px}
+ #view-settings .topicLabel small{font-size:12px!important}
+ #view-settings .topicLabel strong{font-size:15px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.no-motion) #view-settings details[data-organized][open]>:not(summary){animation:ownAppear .13s cubic-bezier(.22,.7,.25,1)}
+}
+@media(prefers-reduced-motion:reduce){#dayExtras .dayFoldToggle:after,#view-settings .topicLabel i{transition:none!important}}
+ #ownSettings{--pad:clamp(12px,2vw,22px);--gap:12px;--curve:12px}
+ #ownSettings .ownBody{display:grid!important;grid-template-columns:minmax(0,1fr);padding:0 var(--pad) var(--pad);gap:0}
+ #ownSettings .ownBody details{min-width:0;background:transparent!important;border:0!important;border-top:1px solid var(--hRule)!important;border-radius:0!important;margin:0!important;padding:0!important}
+ #ownSettings .ownBody summary{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:14px 0!important;min-height:50px!important;cursor:pointer;font:600 15px/1.35 var(--hFont)!important;color:var(--hInk)!important}
+ #ownSettings .ownBody summary::-webkit-details-marker{display:none}
+ #ownSettings .ownBody summary:after{display:block!important;content:'+'!important;color:var(--hAsh);font:20px/1 var(--hFont)!important}
+ #ownSettings .ownBody details[open] summary:after{content:'−'!important;color:var(--hRed)}
+ #ownSettings .ownGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:var(--gap);padding:4px 0 18px;font:500 14px/1.45 var(--hFont);color:var(--hInk)}
+ #ownSettings .wide{grid-column:1/-1}
+ #ownSettings .ownGrid small{color:#abaeb7;font:400 13px/1.5 var(--hFont)}
+ #ownSettings .ownField{display:grid;min-width:0;gap:6px;color:#c5c6ce;text-align:left;font:500 13px/1.4 var(--hFont)}
+ #ownSettings .ownGrid :is(input:not([type=file]),textarea){display:block!important;width:100%!important;min-width:0!important;min-height:44px!important;font:400 16px/1.4 var(--hFont)!important;padding:10px 12px!important;background:#0e1013!important;color:#f8f8fb!important;border:1px solid #ffffff26!important;border-radius:10px!important;box-sizing:border-box!important}
+ #ownSettings .ownGrid textarea{height:auto!important;resize:vertical}
+ .ownPhoto,#ownSettings .ownMove,#ownSettings .ownTier{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 10px;border:1px solid var(--hRule,#ffffff20);background:#ffffff03;border-radius:12px}
+ .ownPhoto img{display:block;width:60px!important;height:48px!important;border-radius:8px;object-fit:cover}
+ .ownPhoto img[hidden],.ownPhoto button[hidden],#dayQuote[hidden]{display:none!important}
+ .ownPhoto label{flex:1;display:grid!important;gap:3px;position:relative;cursor:pointer;min-width:0;font:500 14px/1.4 var(--hFont)!important;letter-spacing:0!important;text-transform:none!important;color:#e8e8ed!important}
+ .ownPhoto label:focus-within{outline:2px solid #ef6958}
+ .ownPhoto label b{color:#ff826e;font-size:13px;font-weight:600}
+ .ownPhoto label input[type=file]{opacity:0!important;position:absolute!important;inset:0!important;cursor:pointer;width:100%!important;height:100%!important;margin:0!important;padding:0!important}
+ .ownPhoto button,#ownSettings :is(.ownTier,.ownMove) button{display:grid!important;place-items:center;cursor:pointer;flex:none;width:40px!important;height:44px!important;min-height:44px!important;padding:0!important;background:none!important;border:none!important;color:#dddde6!important;font-size:19px!important;touch-action:manipulation}
+ #ownSettings .ownList,#ownTiers{display:grid;gap:8px;margin-top:8px;min-width:0}
+ #ownSettings .ownMove{padding:0 3px;gap:2px}
+ #ownSettings .ownMove span{flex:1}
+ #ownSettings .ownMove button:disabled{opacity:.3!important}
+ #ownSettings .ownMove .ownGrip{touch-action:none!important;cursor:grab}
+ #ownSettings .ownMove.moving{background:#ff675b18;border-color:var(--hRed)}
+ #ownSettings .ownGrid .ownTier input[type=color]{height:44px!important;width:50px!important;padding:3px!important;flex:none;cursor:pointer}
+ #ownSettings .ownGrid button.secondaryBtn{min-height:44px!important}
+ #ownTiers:empty{display:none}
+ body:not(.ownLogo) #ownLogo,body.ownLogo .brand #sceneLogo{display:none!important}
+ body.ownLogo #ownLogo{display:block!important;width:30px;height:30px;object-fit:contain;flex:none}
+ .app .topbar .brand,.app .topbar .nav,.app .topbar .navBtn{min-width:0!important}
+ .app .topbar .brand strong,.app .topbar .navBtn>span:last-child{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ .app .topbar .brand strong{max-width:18vw}
+ #view-ranks .arcHead>div:first-child,#view-ranks .arcHead button,#view-ranks .prop{overflow-wrap:anywhere;white-space:normal!important;min-width:0}
+ #view-ranks .arcHead>div:first-child{flex-wrap:wrap}
+ #view-ranks .prop span:first-child{min-width:0;max-width:72%}
+ #view-ranks .tile .prizes span{font-size:13px!important}
+ #view-ranks .tile .prizes b{font-size:12px!important}
+ #view-specialops .pageHead .pageTitle,#view-settings .pageHead .pageTitle{overflow-wrap:anywhere;white-space:normal!important;line-height:1.04!important}
+ #view-specialops .pageHead:has(.pageTitle){max-width:100%}
+ #hMast #hArt.ownBanner:before{display:block!important;background-image:linear-gradient(90deg,#090a0cdc,transparent 80%),var(--own-banner)!important;background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important}
+ #dayQuote{color:#f5f2ee;max-width:min(100%,630px);font:italic 18px/1.4 var(--hDisplay);letter-spacing:.005em;overflow-wrap:anywhere;margin-top:15px;text-shadow:0 1px 5px #000b}
+ @media(max-width:820px){
+  #ownSettings .ownGrid{grid-template-columns:minmax(0,1fr)}
+  .app .topbar .brand strong{max-width:calc(100vw - 214px)}
+  #dayQuote{font-size:15px;margin-top:10px}
+  .app #hAdd input{font-size:16px!important}
+  #view-specialops .pageHead:has(.pageTitle){height:auto!important;min-height:114px!important;padding-block:12px!important}
+  #view-ranks .tile .prizes span{font-size:12px!important}
+ }
+ #specialOperationsList :is(.qMain,.qOther){--coverPad:26px;--coverTop:22px;overflow:hidden}
+ #specialOperationsList .ownCover{display:block;max-width:none!important;width:calc(100% + var(--coverPad)*2)!important;height:clamp(112px,17vw,224px)!important;margin:calc(-1 * var(--coverTop)) calc(-1 * var(--coverPad)) 14px;object-fit:cover}
+ #specialOperationsList .qOther .ownCover{height:clamp(108px,12vw,154px)!important}
+ @media(max-width:820px){#specialOperationsList :is(.qMain,.qOther){--coverPad:16px;--coverTop:15px}}
+ .topbar #rankRailCard[data-near="3"]{--heat:5px;--ring:#ff624f77}
+ .topbar #rankRailCard[data-near="2"]{--heat:10px;--ring:#ff624faa}
+ .topbar #rankRailCard[data-near="1"]{--heat:17px;--ring:#ff5745ee}
+ .topbar #rankRailCard[data-near] #rankRailAvatar{border-color:var(--ring)!important;box-shadow:0 0 var(--heat) var(--ring)!important}
+ .topbar #rankRailCard[data-near] .characterPortrait{overflow:visible!important}
+ .topbar #rankRailCard[data-rarity^=user-] #rankRailRarity{color:var(--rank-accent)!important}
+ #rankPromotionOverlay{padding:0!important;max-width:none!important;background:#090a0c!important}
+ #rankPromotionOverlay:before,#rankPromotionOverlay:after{display:none!important}
+ #rankPromotionOverlay .rankPromotionPanel{display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:center!important;position:relative!important;isolation:isolate;width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;min-height:0!important;padding:0!important;background:radial-gradient(ellipse at 50% 30%,var(--rank-soft),#08090c)!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:hidden!important}
+ #rankPromotionOverlay .rankPromotionArt{position:absolute!important;inset:0!important;z-index:-1!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;overflow:hidden!important;background:none!important;border:0!important}
+ #rankPromotionOverlay .rankPromotionArt:after{content:''!important;position:absolute!important;inset:0!important;background:linear-gradient(0deg,#08090c 0%,#08090cf2 13%,#08090c80 43%,transparent 73%)!important}
+ #rankPromotionOverlay .rankPromotionArt img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 30%!important;mask-image:linear-gradient(90deg,transparent 0%,#000 24% 76%,transparent 100%);max-width:115vh!important;margin:auto}
+ #rankPromotionOverlay:not(.hasPortrait) .rankPromotionArt img{display:none!important}
+ #rankPromotionOverlay .promotionMark{display:block!important;position:absolute;inset:12% 0 auto!important;text-align:center;color:#ffffff70;font:700 clamp(46px,10vw,148px) var(--hFont)}
+ #rankPromotionOverlay.hasPortrait .promotionMark{display:none!important}
+ #rankPromotionOverlay .rankPromotionBody{width:min(100%,760px)!important;padding:28px 20px max(34px,env(safe-area-inset-bottom))!important;max-height:calc(100dvh - env(safe-area-inset-top) - 25px)!important;overflow-y:auto!important;box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:flex-start!important;align-items:center!important;text-align:center;gap:10px;background:linear-gradient(transparent,#090a0ca8);text-shadow:0 2px 10px #000}
+ #rankPromotionOverlay .rankPromotionBody>*{flex-shrink:0;max-width:100%;margin:0!important;overflow-wrap:anywhere;white-space:normal!important}
+ #rankPromotionOverlay #promotionTitle{font:400 clamp(36px,6vw,78px)/1.07 var(--hDisplay)!important;letter-spacing:-.04em!important;text-transform:none!important}
+ #rankPromotionOverlay .ownGreeting{color:#f7ede8;font:italic 20px/1.35 var(--hDisplay);white-space:pre-line!important}
+ #rankPromotionOverlay .rankPromotionAccept{min-height:48px!important;padding:12px 26px!important;margin-top:12px!important}
+ #rankPromotionOverlay .promotionFacts{color:#efefef!important}
+ #sceneOptions[data-mode=final] .finalArt{position:relative;overflow:hidden}
+ #sceneOptions[data-mode=final].ownRecord .finalArt{box-shadow:inset 0 0 0 1px #eebe73aa,0 0 22px #ffc37628}
+ #sceneOptions[data-mode=final].ownRecord h2{color:#ffd697!important}
+ @media(max-width:820px){#rankPromotionOverlay .rankPromotionArt img{mask-image:none}}
+ @media(prefers-reduced-motion:no-preference){
+  body:not(.no-motion) #rankPromotionOverlay.show .rankPromotionArt img{animation:ownPortrait .66s cubic-bezier(.16,.76,.32,1) both!important}
+  body:not(.no-motion) #rankPromotionOverlay.show .rankPromotionBody{animation:ownAppear .39s .07s ease-out backwards!important}
+  body:not(.no-motion) #sceneOptions[open][data-mode=final] .finalArt{animation:ownAppear .32s ease-out both}
+  body:not(.no-motion) #sceneOptions[open][data-mode=final] .finalArt:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 32%,#ffbe762d,transparent 62%);animation:ownShine .9s ease-out both}
+  @keyframes ownShine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+  @keyframes ownPortrait{from{opacity:0;transform:scale(1.055)}to{opacity:1;transform:scale(1)}}
+  @keyframes ownAppear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+ }
 }
