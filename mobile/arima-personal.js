@@ -69,7 +69,10 @@ window.createArimaPersonal = function(api){
     setText(el,quotes.length?quotes[Math.abs(dayIndex(d))%quotes.length]:'');
     el.hidden=!el.textContent;
   }
-  function wallpaper(fallback){return picture(prefs().images?.['wall_'+api.view])||fallback}
+  function wallpaper(fallback){
+    const images=prefs().images||{};
+    return picture(images['wall_'+api.view])||picture(images['wall_time_'+slot(new Date().getHours())])||fallback;
+  }
   function refresh(){
     if(!api.state?.v54)return;
     identity();banner();api.wall(api.state.v54.backgroundData||'');
@@ -81,15 +84,17 @@ window.createArimaPersonal = function(api){
     lastMessage=(lastMessage+1)%pool.length;
     return pool[lastMessage].slice(0,240);
   }
-  let currentPulse;
-  function next(){
-    if(!api.motion())return;
-    currentPulse?.cancel();
-    const row=$('taskContent')?.querySelector('[data-task-row]:not(.done):not(.editMode)');
-    if(!row||!row.animate)return;
+  // Натиск follows the visible list, including subtasks. Never change task priority.
+  function next(done,following){
+    const list=$('taskContent');
+    if(!list)return;
+    list.querySelector('.nextGlow')?.remove();
+    if(!done)return;
+    const open='[data-task-row]:not(.done,.editMode)';
+    const row=(following&&list.querySelector(open+'[data-task-row="'+CSS.escape(following)+'"]'))||list.querySelector(open);
+    if(!row)return;
     const glow=document.createElement('span');glow.className='nextGlow';glow.setAttribute('aria-hidden','true');row.append(glow);
-    currentPulse=glow.animate([{opacity:0},{opacity:1,offset:.16},{opacity:0}],{duration:930,easing:'ease-out'});
-    currentPulse.onfinish=currentPulse.oncancel=()=>glow.remove();
+    if(api.motion())glow.animate?.([{opacity:0},{opacity:1,offset:.18},{opacity:.58}],{duration:540,easing:'ease-out'});
   }
   async function compress(file,kind){
     if(!file||file.size>32*1024*1024||!/^image\/(png|jpe?g|webp|avif|gif|heic|heif)$/i.test(file.type))throw Error('Выбери изображение до 32 МБ');
@@ -209,7 +214,7 @@ window.createArimaPersonal = function(api){
         ['#v68Group2','Напоминания','Время, уведомления и автокопии','M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0']
       ]],
       ['Моя ARIMA',[
-        ['#ownSettings','Персонализация','Баннеры, названия, свои фразы и редкости','M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z'],
+        ['#ownSettings','Персонализация','Обои, баннеры, названия, фразы и редкости','M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z'],
         ['.rankGroup','Звания и прогресс','Арки, портреты и награды','M4 11l8-6 8 6M4 18l8-6 8 6'],
         ['#lifeToolsGroup','Журнал и итоги','Записи, достижения и разбор недели','M5 4h14v16H5zM9 4v16m3-11h4m-4 4h3'],
         ['#arima-v70-advanced','Вид и поведение','Темы, общий фон, звук и анимации','M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0']
@@ -261,7 +266,8 @@ window.createArimaPersonal = function(api){
     <div class="ownBody">
     ${section('ownIdentity','Название и разделы',field('brand','Название приложения',p.brand,'ARIMA',20)+picker('logo','Логотип')+
       Object.keys(screens).map(k=>field('names.'+k,screens[k],p.names?.[k],screens[k])).join(''))}
-    ${section('ownWalls','Обои разделов',Object.keys(screens).map(k=>picker('wall_'+k,screens[k])).join('')+'<small class="wide">Если фото не выбрано, останутся общие обои.</small>')}
+    ${section('ownTimeWalls','Обои по времени суток','<small class="wide">Фон всего экрана меняется по местному времени. Для пропущенных периодов используются общие обои.</small>'+periods.map(([k,label,t])=>picker('wall_time_'+k,label+' · '+t)).join(''))}
+    ${section('ownWalls','Обои разделов',Object.keys(screens).map(k=>picker('wall_'+k,screens[k])).join('')+'<small class="wide">Свой фон раздела имеет приоритет. Убери его, чтобы обои менялись по времени суток.</small>')}
     ${section('ownArt','Баннер по времени суток',picker('banner','На весь день')+'<small>Выбери общий баннер или добавь свой для каждого времени суток. Время местное.</small>'+periods.map(([k,label,t])=>picker(k,label+' · '+t)).join(''))}
     ${section('ownWords','Цитаты, сообщения и уведомления',multi('quotes','Цитата на баннере · одна строка на день','Список будет повторяться по кругу')+
       multi('cheers','После выполнения дела · по одной фразе на строку','Пусто — стандартные сообщения')+
@@ -327,10 +333,13 @@ window.createArimaPersonal = function(api){
   let timeSlot=slot(new Date().getHours());
   function checkTime(){
     const now=slot(new Date().getHours());
-    if(timeSlot!==now){timeSlot=now;banner()}
+    if(timeSlot!==now&&api.owner&&api.state?.v54){
+      timeSlot=now;banner();api.wall(api.state.v54.backgroundData||'');
+    }
   }
   setInterval(checkTime,60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkTime()});
+  window.addEventListener('pageshow',checkTime);
   window.addEventListener('arima:account-ready',()=>{
     if(owner!==api.owner){loaded=null;owner=null;group?.remove();group=null;lastMessage=-1}
     refresh();

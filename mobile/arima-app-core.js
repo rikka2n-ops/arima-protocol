@@ -824,10 +824,12 @@ function scheduleQuickActionRefresh(afterRender=null,taskFeedback=null){
  const ticket=++quickActionTicket;save();
  let patched=false;
  if(taskFeedback){
+   // Remember the next sibling before the completed row moves below the divider.
+   const following=taskFeedback.row?.nextElementSibling?.dataset.taskRow;
    freedom?.checked(taskFeedback);
    try{patched=updateCheckedRow(taskFeedback)}catch(error){console.warn('Task list fallback',error)}
    if(!patched)renderTasks(metrics(),true);
-   if(taskFeedback.done)window.arimaPersonal?.next();
+   window.arimaPersonal?.next(taskFeedback.done,following);
    horizon.paint();
  }
  requestAnimationFrame(()=>{
