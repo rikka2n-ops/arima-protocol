@@ -489,7 +489,7 @@ html body .modalLayer,html body .modalLayer .modal{transition-duration:45ms!impo
 
     <div class="railBottom">
 
-      <button class="rankRailCard" id="rankRailCard" type="button" data-view="ranks">
+      <button class="rankRailCard" id="rankRailCard" aria-label="Открыть допуски" type="button" data-view="ranks">
         <span class="characterPortrait">
           <img id="rankRailAvatar" alt="">
           <span class="characterInsignia">
@@ -621,7 +621,7 @@ html body .modalLayer,html body .modalLayer .modal{transition-duration:45ms!impo
 (()=>{
   const menu=document.getElementById('arima-mobile-menu');
   const trigger=document.querySelector('[data-menu-open]');
-  const mobile=matchMedia('(max-width:820px)');
+  const mobile=matchMedia('(max-width:820px), (orientation:landscape) and (max-width:860px) and (max-height:450px) and (pointer:coarse)');
   trigger.addEventListener('click',()=>{
     if(!mobile.matches||menu.open)return;
     menu.showModal();

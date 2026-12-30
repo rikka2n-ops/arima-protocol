@@ -18,7 +18,6 @@
 
   function operations() {
     specialOperation();
-    state.v54.specialOperations = (state.v54.specialOperations || []).map(normalizeSpecialOperation);
     return state.v54.specialOperations;
   }
 
@@ -32,7 +31,7 @@
   }
 
   function prerequisiteClosed(id) {
-    const source = operations().find(item => item.id === id);
+    const source = state.v54.specialOperations.find(item => item.id === id);
     if (!source || source.style === 'ladder') return false;
     const items = standardGoals(source);
     return !!source.manualCompleted || (items.length > 0 && items.every(item => item.done));
@@ -287,6 +286,153 @@
     </article>`;
   }
 
+  const path={up:'M6 17 18 5M6 5h12v12',go:'m9 6 6 6-6 6',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',flag:'M5 22V4m0 1c5-6 8 4 15-1v10c-7 5-10-5-15 1',steps:'M3 19h6v-6h6V7h6',add:'M12 5v14M5 12h14',tick:'m5 12 4 4 10-10',check:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0m-13 0 3 3 5-6'}
+const icon=(n,w=16)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path[n]+'"/></svg>'
+  const format=n=>Number(n).toLocaleString('ru-RU');
+  const units=(n,q)=>format(n)+(q.unit?' '+esc(q.unit):'');
+  function nextAction(op) {
+    if(status(op)[0]!=='active')return null;
+    const days=Math.max(1,dateOrdinal(op.endDay)-dateOrdinal(TODAY())+1);
+    if(op.style==='ladder'){
+      const steps=ladderStepStates(op),i=steps.findIndex(s=>!s.done);
+      if(i>=0)return {step:op.steps[i],text:op.steps[i].title,blocked:!steps[i].unlocked};
+    }else{
+      const q=op.quotas.find(q=>q.current<q.target);
+      if(q){
+        const amount=Math.ceil((q.target-q.current)/days);
+        return {q,amount,text:q.title+' · '+format(amount)+' '+q.unit};
+      }
+    }
+    const task=op.tasks.find(t=>!t.done);
+    return task?{task,text:task.title}:null;
+  }
+  function taskMatch(tasks,op,action){
+    return tasks.find(t=>{
+      const link=t.operationLink;
+      return link&&link.opId===op.id&&link.goalId===(action.q||action.step||action.task).id;
+    });
+  }
+  function addToToday(id){
+    const op=operations().find(o=>o.id===id),action=op&&nextAction(op);
+    if(!action||action.blocked)return;
+    const day=TODAY();
+    if(taskMatch(core.flatDay(day),op,action))return notify('Уже есть в делах на сегодня');
+    core.captureUndo('Дело из похода',{kind:'task-day',day});
+    const kind=action.q?'quotas':action.step?'steps':'tasks';
+    const operationLink={opId:id,kind,goalId:(action.q||action.step||action.task).id,amount:action.amount||1,applied:0};
+    const title=(op.title===action.text?op.title:op.title+' · '+action.text).trim();
+    core.dayStore(day).work.push({id:uid(),title,done:false,children:[],sortOrder:core.nextTaskOrder(day),createdAt:Date.now(),operationLink});
+    save();renderAll();notify('Добавлено в «Мой день»');
+  }
+  function adjustQuota(op,q,delta,source){
+    const before=q.current,after=Math.min(1e9,Math.max(0,before+delta));
+    if(before===after)return 0;
+    q.current=after;
+    q.history.push({id:uid(),delta:after-before,before,after,at:Date.now(),source});
+    op.updatedAt=Date.now();
+    return after-before;
+  }
+  function celebrate(op){
+    const message='Поход «'+op.title+'» завершён'+(op.reward?' · Награда — '+op.reward:'');
+    requestAnimationFrame(()=>{
+      notify(message);
+      const el=byId('specialOperationsList')?.querySelector('[data-quest="'+CSS.escape(op.id)+'"]');
+      if(el)el.classList.add('qCelebrate');
+      else if(state.v54.motion!==false&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        byId('toast')?.animate?.([{transform:'scale(.96)'},{transform:'scale(1)'}],{duration:180});
+    });
+  }
+  window.arimaSyncOperationTask=root=>{
+    const list=operations();
+    function sync(t){
+      t.children?.forEach(sync);
+      const link=t.operationLink;
+      if(!link||!['steps','quotas','tasks'].includes(link.kind))return;
+      const op=list.find(o=>o.id===link.opId);
+      if(!op||op.archived||op.manualCompleted||(link.kind==='steps'&&op.style!=='ladder')||(link.kind==='quotas'&&op.style==='ladder'))return;
+      const goal=op[link.kind].find(g=>g.id===link.goalId);
+      const done=core.taskTreeDone(t);
+      if(!goal||done===!!link.applied)return;
+      const complete=status(op)[0]==='completed';
+      if(link.kind==='quotas'){
+        const amount=done?Math.min(goal.target-goal.current,Math.round(Number(link.amount)||0)):Number(link.applied);
+        if(amount>0){
+          const change=adjustQuota(op,goal,done?amount:-amount,'task');
+          link.applied=done?change:0;
+        }
+      }else{
+        if(link.kind==='steps'){
+          const i=op.steps.indexOf(goal),states=ladderStepStates(op);
+          if(!states[i].unlocked||(!done&&states.slice(i+1).some(s=>s.done)))return;
+        }
+        if(done&&goal.done)return;
+        goal.done=done;link.applied=done?1:0;
+      }
+      op.updatedAt=Date.now();
+      if(!complete&&status(op)[0]==='completed')celebrate(op);
+    }
+    sync(root);
+  };
+  function compactCard(op,main,tasks,expanded){
+    const id=esc(op.id),[key,label]=status(op),p=operationProgress(op),ladder=op.style==='ladder';
+    const action=nextAction(op),q=action?.q,linked=action&&taskMatch(tasks,op,action);
+    const left=dateOrdinal(op.endDay)-dateOrdinal(TODAY())+1;
+    const deadline=key==='active'?(left===1?'Последний день':left+' '+dayWord(left)+' · до '+shortOperationDate(op.endDay)):key==='waiting'?'Начало '+shortOperationDate(op.startDay):label;
+    const percent=op.manualCompleted?100:Math.round(p.ratio*100);
+    const line=ladder?`<div class="qSegments">${goals(op).map(g=>`<i class="${g.done?'filled':''}"></i>`).join('')}</div>`:`<div class="qLine"><div style="width:${percent}%"></div></div>`;
+    const single=!ladder&&p.total===1&&op.quotas[0];
+    const numbers=single?`<b>${units(single.current,single)}</b> <span>из ${units(single.target,single)}</span>`:p.total?`<b>${p.done} из ${p.total}</b> · ${ladder?'этапы':'цели'}`:'Без этапов';
+    const top=`<div class="qSpread qTop"><div class="qFlex qLabel">${icon(main?'flag':ladder?'steps':'check')}${main?'Главный поход':key==='completed'?'Завершён':ladder?'Этапы':'Количество'}</div><button class="dots" type="button" aria-label="Подробности и управление" aria-expanded="${expanded}" data-quest-more>•••</button></div>`;
+    const reward=op.reward?`<div class="qReward">${key==='completed'?'Получено':'Награда'} · ${esc(op.reward)}</div>`:'';
+    const more=`<div class="qDetail" ${expanded?'':'hidden'}>${expanded?detailsFor(op,main):''}</div>`;
+    const dayBtn=action&&!action.blocked?`<button type="button" data-quest-day ${linked?'disabled':''}>${linked?(core.taskTreeDone(linked)?'✓ Сделано':'В плане'): '+ В мой день'}</button>`:'';
+    const advance=action&&!action.blocked&&!linked?`<button type="button" class="qPrior" data-quest-advance>${q?'+ '+units(action.amount,q):'✓ Готово'}</button>`:'';
+    const hint=action?.blocked?'Сначала заверши связанный поход':linked&&core.taskTreeDone(linked)?'План на сегодня выполнен':action?esc(action.text):key==='active'?'Добавь этапы через меню':esc(label);
+    const leftSide=`<h2>${esc(op.title)}</h2><div class="qFlex qDate">${icon('clock')} ${esc(deadline)}</div><div class="qSpread qResult"><div>${numbers}</div><strong>${percent}%</strong></div>${line}`;
+    let summary;
+    if(main)summary=`<div class="qSplit"><div>${leftSide}</div><aside><div class="qLabel">Сегодня</div><div class="qAction">${hint}</div><div class="qButtons">${advance}${dayBtn}</div></aside></div>`;
+    else{
+      const mode=weeklyQuotaMode();
+      const weekly=q&&mode!=='off'?(mode==='rolling'?rollingQuotaProgress(op,q,rollingWeekWindow(op,q)):weekQuotaProgress(q,weekWindow(op))):null;
+      const stat=weekly?`За неделю <b>${format(weekly.done)} / ${format(weekly.target)}</b>`:action?hint:'';
+      summary=`<h3>${esc(op.title)}</h3><div class="qSpread qNum"><div>${numbers}</div><span>${esc(deadline)}</span></div>${line}<div class="qSpread qBottom"><span>${stat}</span><div class="qFlex qEdit">${q&&q.current?'<button type="button" aria-label="Уменьшить" data-quest-minus>−</button>':''}${advance}${linked?dayBtn:''}</div></div>`;
+    }
+    return `<section class="${main?'qMain':'qOther'} ${key==='completed'?'qDone':''}" data-quest="${id}">${top}${summary}${reward}${more}</section>`;
+  }
+  function detailsFor(op,main){
+    const action=nextAction(op);
+    const manage=!main&&status(op)[0]==='active'?`<div class="qButtons"><button type="button" data-quest-pin>Сделать главным</button>${action&&!action.blocked&&!taskMatch(core.flatDay(TODAY()),op,action)?'<button type="button" data-quest-day>+ В мой день</button>':''}</div>`:'';
+    const custom=op.style==='quota'&&!op.archived?op.quotas.map(q=>`<form class="qCustom" data-quest-amount="${esc(q.id)}"><label>${esc(q.title)} ${esc(q.unit)} <input type="number" aria-label="Количество" min="1" max="1000000000" step="1" inputmode="numeric" required value="${action?.q===q?action.amount:1}"></label><button class="secondaryBtn" type="submit" value="-1">−</button><button type="submit" class="secondaryBtn" value="1">Добавить</button></form>`).join(''):'';
+    return manage+custom+operationCard(op,state.v54.specialOperations.indexOf(op));
+  }
+  function questClick(button,card){
+    const op=operations().find(o=>o.id===card.dataset.quest);
+    if(!op)return;
+    if(button.hasAttribute('data-quest-more')){
+      const detail=card.querySelector('.qDetail');
+      detail.hidden=!detail.hidden;
+      button.setAttribute('aria-expanded',String(!detail.hidden));
+      detail.innerHTML=detail.hidden?'':detailsFor(op,card.classList.contains('qMain'));
+    }
+    if(button.hasAttribute('data-quest-pin')){
+      remember('Главный поход');state.v54.specialOperationId=op.id;state.v54.specialOperation=op;
+      save();renderAll();byId('specialOperationsList').scrollIntoView({block:'start'});
+    }
+    if(button.hasAttribute('data-quest-day'))addToToday(op.id);
+    if(button.hasAttribute('data-quest-advance')||button.hasAttribute('data-quest-minus')){
+      const a=nextAction(op);
+      if(a?.q)addProgress(op.id,a.q.id,button.hasAttribute('data-quest-minus')?-a.amount:a.amount);
+      else if(a?.step)changeLadderStep(op.id,a.step.id);
+      else if(a?.task)changeLegacyTask(op.id,a.task.id);
+    }
+  }
+  document.addEventListener('submit',e=>{
+    const form=e.target.closest('[data-quest-amount]');
+    if(!form)return;
+    e.preventDefault();
+    const amount=form.querySelector('input').valueAsNumber;
+    if(Number.isInteger(amount)&&amount>0&&amount<=1e9)addProgress(form.closest('[data-quest]').dataset.quest,form.dataset.questAmount,e.submitter?.value==='-1'?-amount:amount);
+  });
   function renderPage() {
     const host = byId('specialOperationsList');
     if (!host) return;
@@ -301,7 +447,13 @@
       host.innerHTML = `<div class="soEmpty"><span>◇</span><h2>${filter === 'archived' ? 'Архив пуст' : 'Пока нет походов'}</h2><p>${filter === 'archived' ? 'Операции появятся здесь после архивации.' : 'Создай цель со сроком — с количественными квотами или последовательными шагами.'}</p>${filter === 'current' ? '<button type="button" class="primaryBtn" data-specialops-create>＋ Создать поход</button>' : ''}</div>`;
       return;
     }
-    host.innerHTML = visible.map((op, index) => operationCard(op, index)).join('');
+    const active=visible.filter(op=>status(op)[0]==='active');
+    const primary=active.find(op=>op.id===state.v54.specialOperationId)||active[0];
+    const rest=visible.filter(op=>op!==primary);
+    const tasks=core.flatDay(TODAY()).filter(t=>t.operationLink);
+    const expanded=new Set([...host.querySelectorAll('[data-quest] .qDetail:not([hidden])')].map(el=>el.closest('[data-quest]').dataset.quest));
+    const show=op=>compactCard(op,op===primary,tasks,expanded.has(op.id));
+    host.innerHTML=(primary?show(primary):'')+(rest.length&&primary?'<div class="qSpread qOthers">Остальные походы <span>'+rest.length+'</span></div>':'')+'<div class="qGrid">'+rest.map(show).join('')+'</div>';
   }
 
   function quotaRow(quota = {}) {
@@ -372,6 +524,7 @@
     titleNode.textContent = op ? 'Редактировать поход' : 'Новый поход';
     bodyNode.innerHTML = `<form class="soEditor" data-specialops-form="${esc(op?.id || '')}">
       <label class="soField"><span>Название</span><input data-so-operation-title maxlength="90" required value="${esc(op?.title || '')}" placeholder="Например, SPECIAL OPERATION: LOGGING"></label>
+      <label class="soField"><span>Награда за поход <small>необязательно</small></span><input data-so-reward maxlength="160" placeholder="Например, новый том манги" value="${esc(op?.reward||'')}"></label>
       <label class="soField"><span>Описание <small>необязательно</small></span><textarea data-so-operation-description maxlength="500" rows="3" placeholder="Что нужно получить за этот период">${esc(op?.description || '')}</textarea></label>
       <div class="soDateFields"><label class="soField"><span>Начало</span><input data-so-operation-start type="date" value="${esc(start)}" required></label><label class="soField"><span>Окончание</span><input data-so-operation-end type="date" value="${esc(end)}" required></label></div>
       <label class="soField soStyleField"><span>Формат похода</span><select data-so-operation-style><option value="quota" ${style === 'quota' ? 'selected' : ''}>Количественные квоты</option><option value="ladder" ${style === 'ladder' ? 'selected' : ''}>Лестница бизнеса · шаги по порядку</option></select></label>
@@ -420,7 +573,7 @@
     }).filter(Boolean);
     const result = normalizeSpecialOperation({
       ...(existing || {}), id: existing?.id || uid(), enabled: existing?.enabled ?? true,
-      title, description: form.querySelector('[data-so-operation-description]').value.trim(), style,
+      title, reward:form.querySelector('[data-so-reward]').value, description: form.querySelector('[data-so-operation-description]').value.trim(), style,
       startDay, endDay, quotas, steps: style === 'ladder' ? steps : (existing?.steps || []), tasks: existing?.tasks || [], archived: existing?.archived || false,
       manualCompleted: existing?.manualCompleted || false, createdAt: existing?.createdAt || Date.now(), updatedAt: Date.now()
     });
@@ -428,7 +581,7 @@
     if (existing) list[list.indexOf(existing)] = result;
     else list.push(result);
     state.v54.specialOperations = list;
-    state.v54.specialOperationId = result.id;
+    if(!list.some(o=>o.id===state.v54.specialOperationId&&status(o)[0]==='active'))state.v54.specialOperationId = result.id;
     specialOperation();
     save();
     closeModal();
@@ -442,19 +595,17 @@
     if (!op || !quota || op.archived) return;
     const wasComplete = status(op)[0] === 'completed';
     const before = Math.max(0, Number(quota.current) || 0);
-    const after = Math.max(0, before + Number(delta));
+    const after = Math.min(1e9, Math.max(0, before + Number(delta)));
     if (after === before) return;
     remember('Изменение квоты');
-    quota.current = after;
-    quota.history.push({ id: uid(), delta: after - before, before, after, at: Date.now(), source: 'manual' });
-    op.updatedAt = Date.now();
+    adjustQuota(op,quota,delta,'manual');
     save();
     renderAll();
     if (delta > 0) {
       if (after >= Number(quota.target) && before < Number(quota.target)) notify(`Квота выполнена: ${quota.title} · ${after}/${quota.target}`);
       else if (after > before) notify(`Этап ${after}/${quota.target} · ${quota.title}`);
     } else notify(`Прогресс изменён: ${after}/${quota.target} · ${quota.title}`);
-    if (!wasComplete && status(op)[0] === 'completed') notify(`Поход «${op.title}» завершён`);
+    if (!wasComplete && status(op)[0] === 'completed') celebrate(op);
   }
 
   function changeLadderStep(opId, stepId) {
@@ -476,6 +627,7 @@
     op.updatedAt = Date.now();
     save();
     renderAll();
+    if(step.done&&status(op)[0]==='completed')celebrate(op);
     notify(step.done ? 'Шаг лестницы завершён' : 'Шаг снят, следующий этап снова закрыт');
   }
 
@@ -512,6 +664,7 @@
     op.updatedAt = Date.now();
     save();
     renderAll();
+    if(complete)celebrate(op);
     notify(complete ? `Операция «${op.title}» завершена вручную` : 'Ручное завершение снято');
   }
 
@@ -532,6 +685,8 @@
   function handleClick(event) {
     const button = event.target.closest('button');
     if (!button) return;
+    const card=button.closest('[data-quest]');
+    if(card&&button.matches('[data-quest-more],[data-quest-pin],[data-quest-day],[data-quest-advance],[data-quest-minus]'))return questClick(button,card);
     if (button.dataset.specialopsCreate !== undefined) openEditor();
     if (button.dataset.specialopsEdit) openEditor(button.dataset.specialopsEdit);
     if (button.dataset.specialopsFilter) { filter = button.dataset.specialopsFilter === 'archived' ? 'archived' : 'current'; renderPage(); }
