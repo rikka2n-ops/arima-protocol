@@ -1,7 +1,7 @@
 // Every shell has one version. A failed install keeps the previous build.
-const CACHE = 'arima-stable-2.0.8';
+const CACHE = 'arima-stable-2.1.0';
 const FILES = [
-  'arima-personal.js','arima-horizon.js','arima-horizon.css','arima-horizon.webp',
+  'arima-finale.js','arima-personal.js','arima-horizon.js','arima-horizon.css','arima-horizon.webp',
   'arima-base.css','arima-app-core.js',
   'arima-chronicle.js', 'arima-chronicle.css',
   'arima-journey.css',
@@ -13,6 +13,15 @@ const FILES = [
   'arima-fluid.css','arima-premium.css','arima-special-operations.css','arima-stable.css',
   'vendor/supabase-2.120.1.js','assets/arima-profile.png','assets/arima-app-icon.png','assets/arima-app-icon.svg'
 ];
+self.addEventListener('notificationclick',event=>{
+  event.notification.close();
+  event.waitUntil((async()=>{
+    const tabs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const tab=tabs.find(t=>t.url.startsWith(self.registration.scope));
+    if(tab){await tab.focus();tab.postMessage('arima:today');return}
+    await self.clients.openWindow(new URL('./#today',self.registration.scope).href);
+  })());
+});
 const shell = new Set(FILES.map(path => new URL(path,self.registration.scope).href));
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

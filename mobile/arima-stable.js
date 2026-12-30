@@ -156,7 +156,7 @@ window.createArimaStable = function createArimaStable(app) {
     for(let d=el;d;d=d.parentElement)if(d.tagName==='DETAILS')d.open=true;
     requestAnimationFrame(()=>{el.scrollIntoView({block:'center'});el.classList.add('stFound');setTimeout(()=>el.classList.remove('stFound'),1600)});
   }
-  function byId(selector,key,id){return [...document.querySelectorAll(selector)].find(e=>e.dataset[key]===String(id))}
+  function byId(selector,key,id){if(key==="taskRow")window.arimaRevealDayTask?.(id);return [...document.querySelectorAll(selector)].find(e=>e.dataset[key]===String(id))}
 
   calls.set('search',()=>{
     const entries=[];

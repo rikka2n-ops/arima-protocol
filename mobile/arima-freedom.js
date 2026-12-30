@@ -372,8 +372,9 @@ window.createArimaFreedom = function createArimaFreedom(api) {
         ${active.length?`<strong>${clean} из ${active.length} без срыва</strong>`:''}</div>
       <p>${['Сегодня ты сдержал слово.','Всё, что было намечено, сделано.','Ещё один день, за который ты можешь быть спокоен.'][n%3]||'Сегодня ты сдержал слово.'}</p>
       <button class="showRank" data-choice="close">Продолжить</button>`)
+    window.arimaFinale.finalScene(dialog)
     clearTimeout(finalTimer)
-    finalTimer=setTimeout(()=>{if(finalOpen)dialog.close()},4200)
+    if(!api.state.v54.personal?.finishText&&!api.state.v54.personal?.images?.finish)finalTimer=setTimeout(()=>{if(finalOpen)dialog.close()},4200)
   }
   dialog.addEventListener('close',()=>{
     clearTimeout(finalTimer)

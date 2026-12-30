@@ -32,7 +32,7 @@ window.createArimaChronicle = function(api) {
     return j.title || (api.state.v54.purposeGoal !== api.defaults.purposeGoal ? api.state.v54.purposeGoal : '') || '';
   };
   const entry=()=>api.state.v54.journey||{};
-  const cover=()=>/^data:image\/(?:webp|jpeg|png);base64,/i.test(entry().banner||'')?entry().banner:'';
+  const cover=()=>/^data:image\/(?:webp|jpeg|png|gif);base64,/i.test(entry().banner||'')?entry().banner:'';
   const description=()=>entry().why??(api.state.v54.purposeWhy!==api.defaults.purposeWhy?api.state.v54.purposeWhy:'');
   let editing=0;
   function displayImage(img,src){
@@ -51,6 +51,7 @@ window.createArimaChronicle = function(api) {
     dialog.querySelector('.dreamDescription').textContent=description()||'Здесь можно написать, о чём ты мечтаешь и почему это важно.';
   }
   async function compress(file){
+    if(window.arimaFinale.gifType(file))return window.arimaFinale.gif(file);
     if(!/^image\/(?:jpeg|png|webp|avif|gif|heic|heif)$/i.test(file.type)||file.size>32*1024*1024)throw Error('Выбери фотографию до 32 МБ.');
     const url=URL.createObjectURL(file), img=new Image();
     try{

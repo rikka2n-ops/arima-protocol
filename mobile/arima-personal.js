@@ -7,7 +7,7 @@ window.createArimaPersonal = function(api){
   const layouts={gallery:{dream:'Мечта',overview:'Прогресс',ranks:'Звания'}};
   const prefs=()=>api.state.v54.personal||{};
   const clean=(s,n=120)=>typeof s==='string'?s.trim().slice(0,n):'';
-  const picture=s=>typeof s==='string'&&/^data:image\/(?:jpeg|png|webp);base64,/i.test(s)?s:'';
+  const picture=s=>typeof s==='string'&&/^data:image\/(?:jpeg|png|webp|gif);base64,/i.test(s)?s:'';
   const name=k=>clean(prefs().names?.[k],22)||screens[k];
   const brand=()=>clean(prefs().brand,20)||'ARIMA';
   const arc=n=>clean(prefs().arcs?.[n],38)||'АРКА '+api.roman(n);
@@ -71,7 +71,7 @@ window.createArimaPersonal = function(api){
   }
   function wallpaper(fallback){
     const images=prefs().images||{};
-    return picture(images['wall_'+api.view])||picture(images['wall_time_'+slot(new Date().getHours())])||fallback;
+    return picture(images['wall_'+api.view])||picture(images['wall_time_'+slot(new Date().getHours())])||picture(window.arimaFinale.rankWallpaper())||fallback;
   }
   function refresh(){
     if(!api.state?.v54)return;
@@ -86,6 +86,7 @@ window.createArimaPersonal = function(api){
   }
   // Натиск follows the visible list, including subtasks. Never change task priority.
   function next(done,following){
+    const level=window.arimaFinale.impulse(done);
     const list=$('taskContent');
     if(!list)return;
     list.querySelector('.nextGlow')?.remove();
@@ -94,9 +95,11 @@ window.createArimaPersonal = function(api){
     const row=(following&&list.querySelector(open+'[data-task-row="'+CSS.escape(following)+'"]'))||list.querySelector(open);
     if(!row)return;
     const glow=document.createElement('span');glow.className='nextGlow';glow.setAttribute('aria-hidden','true');row.append(glow);
+    glow.style.setProperty("--impulse",String(.15+(level-1)*.095));glow.style.setProperty("--ember",String(.1+(level-1)*.07));
     if(api.motion())glow.animate?.([{opacity:0},{opacity:1,offset:.18},{opacity:.58}],{duration:540,easing:'ease-out'});
   }
   async function compress(file,kind){
+    if(window.arimaFinale.gifType(file))return window.arimaFinale.gif(file);
     if(!file||file.size>32*1024*1024||!/^image\/(png|jpe?g|webp|avif|gif|heic|heif)$/i.test(file.type))throw Error('Выбери изображение до 32 МБ');
     const url=URL.createObjectURL(file),img=new Image();
     try{
@@ -139,6 +142,11 @@ window.createArimaPersonal = function(api){
       }catch(e){if(token===seq){paint(box.imageValue);api.notify(e.message)}}
       finally{if(token===seq){box.busy=false;selector.value=''}}
     };
+  }
+  function rankEditor(root,rank){
+    root.querySelector('#mRankGreeting').closest('.field').insertAdjacentHTML('afterend',
+      '<div class="field"><label for="mRankLetter">Письмо из будущего</label><textarea id="mRankLetter" rows="4" maxlength="1600" placeholder="Откроется, когда получишь это звание">'+E(rank?.letter||'')+'</textarea></div><div class="field rankWall">'+picker('wall_rank','Обои звания')+'<small>Появятся при достижении звания, если нет обоев раздела или времени суток.</small></div>');
+    bindPhoto(root.querySelector('.rankWall [data-photo]'),rank?.wallpaper,()=>{});
   }
   function opEditor(form,op){
     const input=form.querySelector('[data-so-operation-title]').closest('label');
@@ -269,6 +277,8 @@ window.createArimaPersonal = function(api){
     ${section('ownTimeWalls','Обои по времени суток','<small class="wide">Фон всего экрана меняется по местному времени. Для пропущенных периодов используются общие обои.</small>'+periods.map(([k,label,t])=>picker('wall_time_'+k,label+' · '+t)).join(''))}
     ${section('ownWalls','Обои разделов',Object.keys(screens).map(k=>picker('wall_'+k,screens[k])).join('')+'<small class="wide">Свой фон раздела имеет приоритет. Убери его, чтобы обои менялись по времени суток.</small>')}
     ${section('ownArt','Баннер по времени суток',picker('banner','На весь день')+'<small>Выбери общий баннер или добавь свой для каждого времени суток. Время местное.</small>'+periods.map(([k,label,t])=>picker(k,label+' · '+t)).join(''))}
+    ${section('ownFinal','Финал дня',picker('finish','Картинка или GIF')+field('finishText','Фраза в финале',p.finishText,'Сегодня ты сдержал слово.',160)+'<small class="wide">Сцена открывается один раз за идеальный день, если включена в настройках атмосферы.</small>')}
+    ${section('ownSounds','Звуки','<small class="wide">Только на этом устройстве. До 1 МБ и 12 секунд. Для дела играют первые 2 секунды, для остальных событий — до 8.</small>')}
     ${section('ownWords','Цитаты, сообщения и уведомления',multi('quotes','Цитата на баннере · одна строка на день','Список будет повторяться по кругу')+
       multi('cheers','После выполнения дела · по одной фразе на строку','Пусто — стандартные сообщения')+
       field('notice','Заголовок уведомлений',p.notice,brand(),50)+'<button type="button" class="secondaryBtn" id="ownNotices">Тексты напоминаний →</button>')}
@@ -276,6 +286,7 @@ window.createArimaPersonal = function(api){
       '<small class="wide">Задай цвет и название. Выбери редкость и напиши фразу повышения в редакторе звания.</small><div class="wide" id="ownTiers"></div><button class="secondaryBtn" type="button" id="ownAddTier">＋ Своя редкость</button>')}
     ${section('ownOrder','Порядок блоков в допусках',Object.keys(layouts).map(k=>`<div><b>Допуски</b><div class="ownList" data-order="${k}"></div></div>`).join('')+'<small class="wide">Перетащи за ⠿ или используй стрелки.</small>')}
     </div>`;
+    window.arimaFinale.sounds(group.querySelector("#ownSounds .ownGrid"));
     delete group.dataset.organized;organize(root);
     group.querySelectorAll('[data-own]').forEach(input=>{
       input.oninput=()=>change(input.dataset.own,input.value);
@@ -344,6 +355,6 @@ window.createArimaPersonal = function(api){
     if(owner!==api.owner){loaded=null;owner=null;group?.remove();group=null;lastMessage=-1}
     refresh();
   });
-  return {settings,refresh,banner,wallpaper,arc,rarities,message,next,brand,opEditor,opCover,
+  return {settings,refresh,banner,wallpaper,arc,rarities,message,next,brand,opEditor,opCover,rankEditor,
     notice:()=>clean(prefs().notice,50)||brand()};
 };

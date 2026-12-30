@@ -547,7 +547,7 @@ body.no-motion :is(button,summary,.taskCheckWrap,[role=button]){transition:none!
 #dayExtras .mealLine[aria-pressed=true] i{border-color:transparent;background:var(--hRed);color:#111}
 #dayExtras .mealLine[aria-pressed=true] span{text-decoration:line-through}
 #dayExtras .editDayMeals{font:550 14px/1.2 var(--hFont)!important;min-height:44px!important;color:#c3c4ce!important}
-#taskContent .task:has(>.nextGlow){position:relative}
+
 #taskContent .task .nextGlow{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.58;box-shadow:inset 0 0 0 1px #ff796bd9,inset 0 0 22px #ff65571a;background:linear-gradient(100deg,#ff604c26,transparent 64%);border-radius:inherit}
 #taskContent .taskList>.task:not(.editMode,.done),#dayModeHabits .battleRow{border-radius:12px!important}
 #dayExtras #dayModeHabits .battleRow{margin:0!important}
@@ -696,4 +696,60 @@ body.no-motion :is(button,summary,.taskCheckWrap,[role=button]){transition:none!
   @keyframes ownPortrait{from{opacity:0;transform:scale(1.055)}to{opacity:1;transform:scale(1)}}
   @keyframes ownAppear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
  }
+}
+@layer horizon {
+/* Final touches for task work. Keep the red edge local to the pressed row. */
+html body .app #taskContent .task{position:relative!important;--red:#ff5948;--acc-rgb:255,89,72}
+html body .app #taskContent .task::before{background:#ff5948!important;transition:opacity 95ms ease!important;pointer-events:none}
+html body .app #taskContent .task:active::before{opacity:1!important;transition:none!important}
+html body .app #taskContent .task :is(button,label,input){-webkit-tap-highlight-color:#ff59481c}
+html body .app #taskContent .task button:focus-visible{outline-color:#ff5948!important}
+#taskContent .task .nextGlow{background:linear-gradient(100deg,rgba(255,73,53,var(--impulse,.15)),transparent 75%);box-shadow:inset 0 0 0 1px #ff796bd9,inset 0 0 22px rgba(255,80,54,var(--ember,.1))}
+#taskContent .taskList>.task.lastStand:not(.editMode,.done){border-color:#e9b57469!important;background:linear-gradient(100deg,#eead5c20,#d09c6110)!important}
+#taskContent .task.lastStand .standNote{display:block;color:#ffcd94;font:600 10px/1.35 var(--hFont);letter-spacing:.105em;text-transform:uppercase;margin-bottom:3px}
+#taskContent .task.cqBoss.lastStand .taskTitle::before{display:none!important}
+#taskContent .task.done .standNote{display:none!important}
+#hVs{font-weight:400;opacity:.76;font-size:.88em}
+#rankRailCard:has(#ironWill){position:relative!important;overflow:visible!important}
+#rankRailCard #ironWill{position:absolute;bottom:-3px;right:-3px;padding:2px 4px;line-height:1;font-size:10px;font-weight:700;letter-spacing:0;border:1px solid #d6bd91;border-radius:10px;background:#1a1716;color:#ffda99;pointer-events:none}
+#rankRailCard #ironWill[data-level="365"]{background:#e8c18c;color:#181411}
+#soloExit,#soloEnd{display:none!important}
+html body .app #view-tasks .taskPanel.soloMode #soloExit{display:block!important;order:-3!important;justify-self:end;padding:10px 14px;min-height:44px;background:transparent;color:var(--hAsh);border:1px solid var(--hRule);border-radius:12px}
+html body .app #view-tasks .taskPanel.soloMode :is(.hSection,#hAdd,.taskCompletedGroup),
+html body .app #view-tasks .taskPanel.soloMode #taskContent .task:not(.soloTask){display:none!important}
+html body .app #view-tasks .taskPanel.soloMode #taskContent .task.soloTask{display:grid!important;min-height:92px!important;border-radius:14px!important}
+html body .app #view-tasks .taskPanel.soloMode #taskContent .task.soloTask .taskTitle{font-size:clamp(18px,3vw,25px)!important}
+html body .app #view-tasks .taskPanel.soloFinished #soloEnd{display:block!important;text-align:center;padding:24px;color:var(--hInk);font:24px var(--hDisplay)}
+#ownSettings .arClip{display:flex;align-items:center;gap:6px;min-width:0}
+#ownSettings .arClip>div{flex:1;min-width:0;font:500 14px var(--hFont)}
+#ownSettings .arClip small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ownSettings .arClip :is(label,button){position:relative;display:grid;place-items:center;overflow:hidden;cursor:pointer;min-height:40px;min-width:34px;padding:4px 8px;border:1px solid var(--hRule);border-radius:9px;font:500 13px var(--hFont);background:transparent;color:var(--hInk)}
+#ownSettings .arClip [hidden]{display:none!important}
+#ownSettings .arClip label:focus-within{outline:2px solid #ff5948}
+#ownSettings .arClip input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#modalBody .rankWall{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#modalBody .rankWall img{width:80px;height:48px;object-fit:cover;border-radius:8px}
+#modalBody .rankWall b{display:none}
+#modalBody .rankWall input{max-width:100%}
+#modalBody .rankWall button{border:1px solid #ffffff24;border-radius:10px;color:inherit;background:transparent;min-width:40px;min-height:40px}
+#modalBody .rankWall [hidden]{display:none!important}
+#modalBody .rankWall label{max-width:100%}
+.futureNote{margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;border-left:2px solid #ff6b54;padding:6px 12px;font-size:15px;text-align:left;max-height:30vh;overflow:auto}
+.futureNote summary{font-weight:600;cursor:pointer;color:#f5c59a}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.no-motion) #sceneOptions[data-mode=final][open]::backdrop{animation:arDusk .32s ease-out both}
+ @keyframes arDusk{from{opacity:0}to{opacity:1}}
+}
+#taskContent .moreTasks{display:block;width:100%;padding:14px;color:var(--hAsh);border-radius:12px;background:#ffffff06;border:1px solid var(--hRule);cursor:pointer}
+#taskContent .foldDone .moreTasks[data-more="done"],.soloMode #taskContent .moreTasks{display:none!important}
+#taskContent .taskList>.task.cqBoss.lastStand:not(.editMode,.done) .taskTitle:before{display:none!important}
+#taskContent .taskList>.task.lastStand:not(.editMode,.done) .standNote{letter-spacing:.13em}
+#hVs{opacity:.9;text-shadow:0 1px 5px #000}
+body.focusMode .app #view-tasks .taskPanel.soloMode #soloExit{margin-bottom:18px!important;color:#c6c6ca!important}
+#rankPromotionOverlay .futureNote{width:min(100%,520px);box-sizing:border-box}
+#hMast #hArt #hSummary{color:#fff!important;text-shadow:0 1px 5px #000,0 1px 12px #000}
+#hMast #hArt #hVs{font-weight:500;opacity:.94}
+html body .app #view-tasks .taskPanel.soloMode{min-height:min(65vh,620px);align-content:start!important}
+html body .app #view-tasks .taskPanel.soloMode #taskContent{margin-top:clamp(16px,10vh,115px)!important}
+
 }

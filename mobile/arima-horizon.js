@@ -130,6 +130,18 @@ window.createHorizon = function (api) {
     $('hDate').textContent=day===today?long.format(date(day)):'← Сегодня';
     $('hTitle').textContent=label;
     $('hSummary').textContent=all?'Все дела выполнены':n?'Выполнено '+k+' из '+n:'День свободен';
+
+    if(day===today){
+      const yesterday=api.shift(today,-1),prior=api.state.tasksByDay[yesterday],history=api.state.taskHistory?.[yesterday];
+      const roots=prior?api.roots(prior):[];
+      if(roots.length||history?.n){
+        const comparison=document.createElement('span');comparison.id='hVs';
+        const prev=roots.length?roots.filter(api.done).length:history.k;
+        comparison.textContent=' · Вчера '+prev+' из '+(roots.length||history.n);
+        $('hSummary').append(comparison);
+      }
+    }
+    window.arimaFinale?.tasks();
     mast.classList.toggle('isComplete',all);
     const fill=mast.querySelector('.hLine i'),prior=fill.style.width;
     const target=(n?100*k/n:0)+'%';
