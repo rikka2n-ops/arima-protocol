@@ -127,7 +127,7 @@ window.createArimaPersonal = function(api){
     let seq=0,owner=api.owner;
     function paint(src){
       box.imageValue=src;img.hidden=remove.hidden=!src;
-      if(src)img.src=src;else img.removeAttribute('src');
+      img.loading='lazy';img.decoding='async';if(src)img.src=src;else img.removeAttribute('src');
       label.textContent=src?'Заменить':'Загрузить';
     }
     paint(picture(initial));
@@ -222,7 +222,7 @@ window.createArimaPersonal = function(api){
         ['#v68Group2','Напоминания','Время, уведомления и автокопии','M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0']
       ]],
       ['Моя ARIMA',[
-        ['#ownSettings','Персонализация','Обои, баннеры, названия, фразы и редкости','M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z'],
+        ['#ownSettings','Персонализация','Пресеты, обои, баннеры, фразы и редкости','M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z'],
         ['.rankGroup','Звания и прогресс','Арки, портреты и награды','M4 11l8-6 8 6M4 18l8-6 8 6'],
         ['#lifeToolsGroup','Журнал и итоги','Записи, достижения и разбор недели','M5 4h14v16H5zM9 4v16m3-11h4m-4 4h3'],
         ['#arima-v70-advanced','Вид и поведение','Темы, общий фон, звук и анимации','M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0']
@@ -256,6 +256,139 @@ window.createArimaPersonal = function(api){
     });
   }
   let loaded,owner,arcKey,group;
+  // The selected look lives in the normal editor fields. Only inactive looks
+  // have snapshots. Do not copy progress, rules, reminders or rank metadata.
+  const lookFields={
+    base:['backgroundData','backgroundName','appStyle','compact','scenery','purposeGoal','purposeWhy'],
+    personal:['images','brand','names','quotes','finishText','gallery'],
+    dream:['title','why','banner'],
+    theme:['theme','design','on'],
+    layout:['density','wallpaperBlur','wallpaperFrame','sharpCorners','hideSecondary','dayLabelColor']
+  };
+  const pick=(obj,keys)=>Object.fromEntries(keys.filter(k=>obj?.[k]!==undefined).map(k=>[k,obj[k]]));
+  function captureLook(){
+    const s=api.state,v=s.v54;
+    return window.arimaCopyState({
+      base:pick(v,lookFields.base),personal:pick(v.personal,lookFields.personal),
+      dream:pick(v.journey,lookFields.dream),theme:pick(s.v68,lookFields.theme),layout:pick(s.v70,lookFields.layout)
+    });
+  }
+  function applyFields(obj,src,keys,defaults={}){
+    for(const k of keys){
+      if(src?.[k]!==undefined)obj[k]=src[k];
+      else if(k in defaults)obj[k]=defaults[k];
+      else delete obj[k];
+    }
+  }
+  function installLook(look){
+    const s=api.state,v=s.v54;
+    applyFields(v,look.base,lookFields.base,{backgroundData:'',backgroundName:'',appStyle:api.defaults.appStyle,compact:false,purposeGoal:'',purposeWhy:''});
+    applyFields(v.personal??={},look.personal,lookFields.personal);
+    applyFields(v.journey??={},look.dream,lookFields.dream);
+    applyFields(s.v68??={},look.theme,lookFields.theme);
+    applyFields(s.v70??={},look.layout,lookFields.layout);
+  }
+  function book(){
+    const b=api.state.v54.looks;
+    if(Array.isArray(b?.items)&&b.items.length&&b.items.every(x=>typeof x?.id==='string'&&typeof x.name==='string')&&b.items.some(x=>x.id===b.active))return b;
+    return {active:'base',items:[{id:'base',name:'Основной'}],mode:'manual'};
+  }
+  const current=b=>b.items.find(x=>x.id===b.active);
+  function restart(b){
+    b.day=api.today();
+    b.seed=Math.floor(Math.random()*2147483646)+1;
+  }
+  function selectLook(b,item){
+    if(item.id===b.active)return;
+    const previous=current(b);
+    previous.look=captureLook();
+    installLook(item.look||{});
+    delete item.look;b.active=item.id;
+  }
+  function changed(b,swap=false,automatic=false){
+    if(!automatic)restart(b);
+    api.state.v54.looks=b;
+    api.save();
+    if(swap){
+      loaded=null;lastMessage=-1;
+      api.applyLook();
+      if(api.view!=='settings'&&group)group.querySelector('.ownBody')?.replaceChildren();
+    }else paintLooks();
+  }
+  const photoBusy=()=>Array.from(group?.querySelectorAll('[data-photo]')||[]).some(el=>el.busy);
+  function rotate(){
+    if(!api.owner||document.hidden||!api.state.v54.looks||!document.body.classList.contains('arima-auth-ready'))return;
+    const b=book(),n=b.items.length;
+    if(n<2||!['order','random'].includes(b.mode)||b.day===api.today()||photoBusy()||document.querySelector('dialog[open],#modalLayer.show'))return;
+    const elapsed=dayIndex(api.today())-dayIndex(b.day);
+    if(!(elapsed>0))return;
+    let i=b.items.indexOf(current(b));
+    if(b.mode==='order')i=(i+elapsed)%n;
+    else{
+      // Advance the same seed on every device. Exclude the current index.
+      let seed=Number(b.seed)||1;
+      for(let d=0;d<Math.min(elapsed,36525);d++){
+        seed=seed*48271%2147483647;
+        i=(i+1+Math.floor(seed/2147483647*(n-1)))%n;
+      }
+      b.seed=seed;
+    }
+    selectLook(b,b.items[i]);b.day=api.today();changed(b,true,true);
+  }
+  function paintLooks(){
+    const host=group?.querySelector('#ownLooks .ownGrid');if(!host||owner!==api.owner)return;
+    const b=book(),now=current(b),items=b.items;
+    const act=(id,text,label=text)=>`<button type="button" data-look="${id}" aria-label="${E(label)}">${text}</button>`;
+    host.innerHTML=`<div class="lookPanel wide">
+      <div class="lookList"></div>
+      <form class="lookForm"><input maxlength="36" placeholder="Название пресета" aria-label="Название пресета" autocomplete="off"><button type="submit">＋ Создать</button></form>
+      <div class="lookModes">${[['manual','Вручную'],['order','По порядку'],['random','Случайно']].map(([m,t])=>`<button type="button" data-mode="${m}" aria-pressed="${m===b.mode}">${t}</button>`).join('')}</div>
+      <small>${b.mode==='manual'?'Оформление меняется только по твоему выбору.':items.length===1?'Добавь второй пресет для ежедневной смены.':'Новый пресет каждый день с полуночи по местному времени.'}</small>
+      <small>Новый пресет открывается с чистым оформлением. Изменения сохраняются в выбранном пресете. Дела, звания и отказы общие.</small>
+    </div>`;
+    const list=host.querySelector('.lookList'),form=host.querySelector('form'),input=form.querySelector('input');
+    const ready=()=>{if(photoBusy()){api.notify('Дождись загрузки картинки');return false}return api.owner===owner&&host.isConnected};
+    let editing=null;
+    items.forEach((item,i)=>{
+      const active=now===item,look=item.look,images=(active?prefs():look?.personal)?.images||{};
+      const dream=active?api.state.v54.journey:look?.dream;
+      const src=picture(images.banner)||picture(images[slot(new Date().getHours())])||picture(dream?.banner)||picture(images.wall_tasks)||picture(active?api.state.v54.backgroundData:look?.base?.backgroundData)||picture(Object.values(images).find(picture));
+      const row=document.createElement('div');row.className='lookRow';row.classList.toggle('selected',active);
+      row.innerHTML=`<button type="button" class="lookSelect" data-look="use" aria-pressed="${active}"><img alt="" loading="lazy" decoding="async"><span><b>${E(item.name)}</b><small>${active?'Выбран · ':''}${E(clean(dream?.title,50)||'Без мечты')}</small></span></button>
+        ${i>0?act('up','↑','Выше · '+item.name):''}${i<items.length-1?act('down','↓','Ниже · '+item.name):''}${act('rename','✎','Переименовать · '+item.name)}${active?'':act('remove','×','Удалить · '+item.name)}`;
+      row.querySelector('img').src=src||'arima-horizon.webp';
+      row.onclick=e=>{
+        const action=e.target.closest('button')?.dataset.look;if(!action||!ready())return;
+        if(action==='rename'){
+          editing=item;input.value=item.name;form.querySelector('button').textContent='Сохранить';
+          if(!form.querySelector('[data-look]')){
+            form.insertAdjacentHTML('beforeend',act('cancel','×','Отмена'));
+            form.querySelector('[data-look]').onclick=paintLooks;
+          }
+          input.focus();input.select();return;
+        }
+        if(action==='use'){if(active)return;selectLook(b,item);changed(b,true);return}
+        if(action==='remove'){
+          if(active||!confirm('Удалить пресет «'+item.name+'» вместе с его оформлением и мечтой?'))return;
+          items.splice(i,1);
+        }else if(action==='up'||action==='down'){
+          const j=i+(action==='up'?-1:1);[items[i],items[j]]=[items[j],items[i]];
+        }
+        changed(b);
+      };
+      list.append(row);
+    });
+    form.onsubmit=e=>{
+      e.preventDefault();if(!ready())return;
+      const name=clean(input.value,36);
+      if(!name||items.some(x=>x!==editing&&x.name.toLowerCase()===name.toLowerCase())){input.focus();api.notify('Введи уникальное название');return}
+      if(editing){editing.name=name;changed(b);return}
+      const item={id:api.uid(),name};items.push(item);selectLook(b,item);changed(b,true);
+      api.notify('Пресет создан. Настрой баннер, обои и мечту');
+    };
+    host.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>{if(ready()&&b.mode!==btn.dataset.mode){b.mode=btn.dataset.mode;changed(b)}});
+  }
+
   function settings(){
     const root=document.querySelector('#view-settings .settingsGroups');if(!root||!api.owner)return;
     const p=prefs(),arcs=[...new Set([1,...api.state.ranks.map(r=>Number(r.arc)||1)])].sort((a,b)=>a-b);
@@ -272,6 +405,7 @@ window.createArimaPersonal = function(api){
     const multi=(key,title,placeholder)=>`<label class="ownField wide">${title}<textarea data-own="${key}" rows="4" maxlength="8000" placeholder="${placeholder}">${E(clean(p[key],8000))}</textarea></label>`;
     group.innerHTML=`<summary><span class="settingsGroupIcon">✦</span><span class="settingsGroupTitle"><b>Персонализация</b><span>Обои, баннер, названия и свои фразы</span></span><span class="settingsGroupArrow">›</span></summary>
     <div class="ownBody">
+    ${section('ownLooks','Пресеты оформления','')}
     ${section('ownIdentity','Название и разделы',field('brand','Название приложения',p.brand,'ARIMA',20)+picker('logo','Логотип')+
       Object.keys(screens).map(k=>field('names.'+k,screens[k],p.names?.[k],screens[k])).join(''))}
     ${section('ownTimeWalls','Обои по времени суток','<small class="wide">Фон всего экрана меняется по местному времени. Для пропущенных периодов используются общие обои.</small>'+periods.map(([k,label,t])=>picker('wall_time_'+k,label+' · '+t)).join(''))}
@@ -286,6 +420,8 @@ window.createArimaPersonal = function(api){
       '<small class="wide">Задай цвет и название. Выбери редкость и напиши фразу повышения в редакторе звания.</small><div class="wide" id="ownTiers"></div><button class="secondaryBtn" type="button" id="ownAddTier">＋ Своя редкость</button>')}
     ${section('ownOrder','Порядок блоков в допусках',Object.keys(layouts).map(k=>`<div><b>Допуски</b><div class="ownList" data-order="${k}"></div></div>`).join('')+'<small class="wide">Перетащи за ⠿ или используй стрелки.</small>')}
     </div>`;
+    paintLooks();
+    $('ownLooks').ontoggle=()=>{if($('ownLooks')?.open&&!$('ownLooks').contains(document.activeElement))paintLooks()};
     window.arimaFinale.sounds(group.querySelector("#ownSounds .ownGrid"));
     delete group.dataset.organized;organize(root);
     group.querySelectorAll('[data-own]').forEach(input=>{
@@ -343,6 +479,7 @@ window.createArimaPersonal = function(api){
   quickEntry();
   let timeSlot=slot(new Date().getHours());
   function checkTime(){
+    rotate();
     const now=slot(new Date().getHours());
     if(timeSlot!==now&&api.owner&&api.state?.v54){
       timeSlot=now;banner();api.wall(api.state.v54.backgroundData||'');
@@ -353,7 +490,7 @@ window.createArimaPersonal = function(api){
   window.addEventListener('pageshow',checkTime);
   window.addEventListener('arima:account-ready',()=>{
     if(owner!==api.owner){loaded=null;owner=null;group?.remove();group=null;lastMessage=-1}
-    refresh();
+    refresh();queueMicrotask(rotate);
   });
   return {settings,refresh,banner,wallpaper,arc,rarities,message,next,brand,opEditor,opCover,rankEditor,
     notice:()=>clean(prefs().notice,50)||brand()};

@@ -753,3 +753,29 @@ html body .app #view-tasks .taskPanel.soloMode{min-height:min(65vh,620px);align-
 html body .app #view-tasks .taskPanel.soloMode #taskContent{margin-top:clamp(16px,10vh,115px)!important}
 
 }
+/* Personalization / visual presets */
+#ownLooks .lookPanel{display:grid;gap:12px;min-width:0;grid-column:1/-1}
+#ownLooks .lookList{display:grid;gap:6px;min-width:0}
+#ownLooks .lookPanel button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;min-width:36px;padding:0 9px;border-radius:10px;font:inherit;font-weight:650;font-size:13px;border:1px solid transparent;background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}
+#ownLooks .lookPanel button:active{background:#ffffff14;transform:scale(.97)}
+#ownLooks .lookRow{display:flex;align-items:center;gap:1px;min-width:0;border:1px solid #ffffff19;border-radius:14px;padding:4px;background:#8881}
+#ownLooks .lookRow.selected{border-color:#e65346a6;background:#e6534612}
+#ownLooks .lookRow .lookSelect{flex:1;min-width:0;justify-content:start;padding:4px;text-align:left;gap:12px}
+#ownLooks .lookSelect img{width:72px;height:46px;object-fit:cover;border-radius:8px;flex-shrink:0}
+#ownLooks .lookSelect span{min-width:0}
+#ownLooks .lookSelect :is(b,small){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ownLooks .lookSelect b{font-size:14px}
+#ownLooks .lookPanel small{font-size:12px;opacity:.76;line-height:1.45}
+#ownLooks .lookPanel .lookRow button:not(.lookSelect){font-size:17px;opacity:.8}
+#ownLooks .lookForm{display:flex;gap:6px;min-width:0}
+#ownLooks .lookForm input{flex:1;min-width:0;width:0;padding:0 10px;font-size:16px;border:1px solid #8885;border-radius:10px;background:#8881;color:inherit}
+#ownLooks .lookForm [type=submit]{background:#cb3e32;color:#fff}
+#ownLooks .lookModes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:12px;background:#8882;padding:3px}
+#ownLooks .lookModes button[aria-pressed=true]{background:#8883;border-color:#8884}
+@media(max-width:540px){
+ #ownLooks .lookSelect img{width:38px;height:42px}
+ #ownLooks .lookRow .lookSelect{gap:7px}
+ #ownLooks .lookPanel .lookRow button:not(.lookSelect){padding:0 5px;min-width:31px}
+ #ownLooks .lookModes button{font-size:11px;padding:0 3px}
+ #ownLooks .lookPanel small{font-size:11px}
+}
