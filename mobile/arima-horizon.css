@@ -779,3 +779,160 @@ html body .app #view-tasks .taskPanel.soloMode #taskContent{margin-top:clamp(16p
  #ownLooks .lookModes button{font-size:11px;padding:0 3px}
  #ownLooks .lookPanel small{font-size:11px}
 }
+@layer horizon {
+/* Step detail shares the day list surface and wallpaper. */
+.app.subtaskMode #view-tasks .taskPanel{
+ grid-column:1/-1!important;width:100%!important;max-width:820px!important;margin-inline:auto!important;justify-self:center!important;position:relative!important
+}
+.app.subtaskMode #view-tasks .taskPanel .hSection{
+ position:absolute!important;inset:2px 0 auto auto!important;z-index:10!important;padding:0!important;margin:0!important;width:auto!important;height:40px!important
+}
+.app.subtaskMode #view-tasks #taskContent,
+.app.subtaskMode #view-tasks #taskContent .stepSheet,
+.app.subtaskMode #view-tasks #taskContent .stepSheet .taskBrowserList{
+ display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;min-height:0!important;border:0!important;box-shadow:none!important;background:none!important;overflow:visible!important;border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+#view-tasks #taskContent .stepSheet{transform-origin:50% 58px}
+#view-tasks #taskContent .stepHead{padding:0 0 20px}
+#view-tasks #taskContent .stepTools{display:flex;align-items:center;padding-right:48px;gap:7px;min-height:44px}
+#view-tasks #taskContent .stepTools button,#view-tasks #taskContent .stepEmpty{
+ display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;min-width:40px;background:#ffffff0b!important;border:1px solid #ffffff12!important;border-radius:12px!important;color:var(--hInk)!important;font:600 14px/1.1 var(--hFont)!important;letter-spacing:0!important;cursor:pointer;padding:0 12px;touch-action:manipulation;box-shadow:none!important;text-transform:none!important
+}
+#view-tasks #taskContent .stepTools .stepBack{background:none!important;border:none!important;min-width:0;margin-right:auto;color:#dddcd9!important;padding:0 6px 0 0;max-width:calc(100% - 135px)}
+#view-tasks #taskContent .stepBack span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-tasks #taskContent .stepTools svg{flex:none}
+#view-tasks #taskContent .stepTools .stepEdit{padding:0}
+#view-tasks #taskContent .stepTools .stepAdd,#view-tasks #taskContent .stepEdit[aria-pressed=true]{background:#ff584524!important;border-color:#ff685a56!important;color:#ffb1a6!important}
+#view-tasks #taskContent .stepName{display:flex;align-items:baseline;gap:16px;margin:22px 0 15px}
+.app.subtaskMode #view-tasks #taskContent .stepName h2.taskBrowserTitle{
+ display:block!important;flex:1;min-width:0;max-width:none!important;margin:0!important;padding:0!important;color:var(--hInk)!important;font:normal clamp(32px,4vw,48px)/1.1 var(--hDisplay)!important;letter-spacing:-.035em!important;text-align:left!important;text-transform:none!important;overflow-wrap:anywhere;white-space:normal!important
+}
+.app.subtaskMode #view-tasks #taskContent .stepName .taskBrowserMeta{display:block!important;flex:none;margin:0!important;color:#e3dfdb!important;font:600 14px/1 var(--hFont)!important;font-variant-numeric:tabular-nums!important;opacity:1!important;letter-spacing:0!important;white-space:nowrap!important}
+.app.subtaskMode #view-tasks #taskContent .stepHead .taskBrowserProgress{display:block!important;width:100%!important;max-width:none!important;margin:0!important;height:3px!important;border-radius:6px!important;background:#fff2!important;overflow:hidden!important}
+#view-tasks #taskContent .stepHead .taskBrowserProgress i{display:block;height:100%;background:#ff5d4c!important;border-radius:inherit}
+.app.subtaskMode #view-tasks #taskContent .stepSheet .taskBrowserList>.task:not(.editMode){
+ grid-template-columns:52px minmax(0,1fr)!important;min-height:58px!important;padding:0 13px 0 0!important;margin:0 0 9px!important;border:1px solid #ffffff14!important;background:rgba(175,180,205,.09)!important;border-radius:12px!important;box-shadow:none!important
+}
+#view-tasks #taskContent .stepSheet .task:not(.editMode,.done) .taskTitle{font:600 17px/1.32 var(--hFont)!important;letter-spacing:-.012em!important;color:#faf8f4!important}
+#view-tasks #taskContent .stepSheet .task:not(.editMode,.done) .taskCheckVisual{border:1.6px solid #a7a9b0!important;width:23px!important;height:23px!important}
+#view-tasks #taskContent .stepSheet .task:not(.editMode) .taskSubCount{font:500 13px var(--hFont)!important;color:#cfccd0!important;white-space:nowrap!important}
+#view-tasks #taskContent .stepSheet .task:not(.editMode) .taskBar{display:none!important}
+#view-tasks #taskContent .stepSheet .task:not(.editMode) .taskMain{touch-action:manipulation}
+#view-tasks #taskContent .stepSheet button.taskCompletedGroup{padding:0 0 0 10px!important;min-height:42px!important;letter-spacing:.11em!important}
+.app.subtaskMode #view-tasks #taskContent .stepSheet .taskBrowserList>.task.done:not(.editMode){min-height:47px!important;background:#ffffff06!important;border-color:transparent!important}
+#view-tasks #taskContent .stepSheet .task.done:not(.editMode) .taskCheck:checked+.taskCheckVisual{background:#858790!important;width:19px!important;height:19px!important}
+#view-tasks #taskContent .stepSheet .task.done:not(.editMode) .taskTitle{font-size:14px!important;color:#b1b1b7!important}
+#view-tasks #taskContent .stepSheet .stepEmpty{width:100%;height:78px;border:1px dashed #ffffff33!important;background:#ffffff05!important;color:#e1dedb!important}
+@media (max-width:820px){
+ #view-tasks #taskContent .stepHead{padding-bottom:16px}
+ #view-tasks #taskContent .stepName{margin:18px 0 14px}
+ #view-tasks #taskContent .stepSheet .task:not(.editMode,.done) .taskTitle{font-size:16px!important}
+}
+@media(hover:hover){
+ .app.subtaskMode #view-tasks #taskContent .stepSheet .taskBrowserList>.task:not(.editMode,.done):hover{border-color:#ffffff30!important}
+ #view-tasks #taskContent .stepTools button:hover,#view-tasks #taskContent .stepSheet .stepEmpty:hover{background:#fff1!important}
+}
+
+.app.subtaskMode #view-tasks .taskPanel .hSection .taskToolsToggle{border-radius:12px!important;height:40px!important;width:40px!important}
+.app.subtaskMode #view-tasks .stepSheet .stepTools button{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:40px!important}
+.app.subtaskMode #view-tasks .stepSheet .stepTools .stepBack{justify-content:flex-start!important}
+.app.subtaskMode #view-tasks .stepSheet .stepName{align-items:baseline}
+.app.subtaskMode #view-tasks .stepSheet .stepEdit svg{display:block}
+.app.subtaskMode #view-tasks .stepSheet .stepTools{padding-right:48px}
+.app.subtaskMode #view-tasks .stepSheet .stepBack span{line-height:1.35}
+
+.app.subtaskMode #view-tasks #taskContent .stepSheet .taskBrowserList{scrollbar-gutter:auto!important;box-sizing:border-box!important}
+.app.subtaskMode #view-tasks #taskContent .stepSheet .taskBrowserList>.task{width:100%!important;max-width:none!important;box-sizing:border-box!important;column-gap:0!important}
+.app.subtaskMode #view-tasks #taskContent .stepSheet.noSteps :is(.taskBrowserMeta,.taskBrowserProgress,.stepEdit,.stepAdd){display:none!important}
+.app.subtaskMode #view-tasks #taskContent .stepSheet.noSteps .stepBack{max-width:100%}
+.app.subtaskMode #view-tasks #taskContent .stepSheet.noSteps .stepName{margin-bottom:0}
+.app.subtaskMode #view-tasks #taskContent .stepSheet .taskBrowserList:has(.editMode) .taskCompletedGroup{pointer-events:none}
+#view-tasks #taskContent .taskMain[data-task-open]{touch-action:manipulation}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.no-motion) #view-tasks #taskContent .stepSheet .taskBrowserProgress i{transition:width 145ms ease-out!important}
+}
+}
+@layer horizon {
+#view-ranks .overview .rankLinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#view-ranks .overview .rankLinks button:is(.gain,.goalLink){
+ display:inline-flex!important;justify-content:center!important;align-items:center!important;
+ background:#ffffff06!important;border:1px solid #ffffff3b!important;border-radius:10px!important;
+ width:auto!important;margin:0!important;min-height:40px!important;padding:0 16px!important;
+ color:#f1eeea!important;font:700 12px/1.1 var(--hFont)!important;letter-spacing:.07em!important;text-transform:uppercase!important;cursor:pointer
+}
+#view-ranks .overview .rankLinks .goalLink{color:#ffb5a8!important;border-color:#ee65575c!important}
+#view-ranks .overview .rankLinks button:hover{background:#ffffff12!important}
+#view-ranks .tile .goalHint{display:block;color:#ffb6ab;font:600 13px/1.4 var(--hFont);margin-top:7px}
+#modalBody .extraEditor{padding:14px 0;margin-top:10px;border-top:1px solid #ffffff17;text-align:left}
+#modalBody .extraEditor>b{font:650 16px/1.35 var(--hFont);color:var(--hInk)}
+#modalBody .extraEditor .settingsNote{display:block!important;line-height:1.45!important;margin:6px 0 10px!important}
+#modalBody :is(.goalEdit,.prizeEdit){display:grid;align-items:center;gap:7px;margin:8px 0;grid-template-columns:minmax(0,1fr) minmax(68px,26%) 36px}
+#modalBody .prizeEdit{grid-template-columns:52px minmax(0,1fr) 36px}
+#modalBody :is(.goalEdit,.prizeEdit,.goalEntry) input:not([type=file]){min-width:0!important;box-sizing:border-box!important;width:100%!important;padding:9px!important;height:44px!important;border:1px solid #ffffff26!important;border-radius:10px!important;background:#ffffff06!important;font:500 16px var(--hFont)!important;color:var(--hInk)!important}
+#modalBody :is(.goalEdit,.prizeEdit,.goalEntry) button{padding:0!important;min-height:42px!important;display:grid;place-items:center;cursor:pointer;background:#ffffff09!important;border:1px solid #ffffff14!important;color:var(--hInk)!important;border-radius:10px!important;font:500 21px/1 var(--hFont)!important}
+#modalBody .prizePick{display:grid!important;place-items:center;margin:0!important;height:52px!important;position:relative;cursor:pointer;border:1px dashed #ffffff47;border-radius:12px;overflow:hidden;font:600 11px var(--hFont)!important;letter-spacing:0!important;text-transform:none!important}
+#modalBody .prizePick input{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;cursor:pointer;z-index:1}
+#modalBody .prizePick:focus-within{outline:2px solid #ee6a5a}
+#modalBody .prizePick img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+#modalBody .prizeEdit .dropPic{grid-column:1/3;justify-self:start;min-height:26px!important;border:0!important;background:none!important;color:#d9b8b0!important;font-size:12px!important}
+#modalBody .extraEditor [hidden]{display:none!important}
+#modalBody .goalList{display:grid;gap:9px;margin:14px 0}
+#modalBody .goalCounter{border-radius:13px;border:1px solid #ffffff19;padding:13px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;background:#ffffff05;text-align:left}
+#modalBody .goalInfo{flex:1 1 98px;min-width:0;display:grid;gap:5px;font:600 15px/1.25 var(--hFont);overflow-wrap:anywhere}
+#modalBody .goalInfo output{color:#c3bfc0;font-variant-numeric:tabular-nums;font-size:13px}
+#modalBody .goalEntry{display:grid;grid-template-columns:42px minmax(54px,72px) 42px;gap:6px;max-width:100%}
+#modalBody .goalEntry input[type=number]{text-align:center;appearance:textfield;-moz-appearance:textfield}
+#modalBody .goalEntry input::-webkit-inner-spin-button{-webkit-appearance:none}
+#modalBody .goalEntry button[data-sign="1"]{background:#cd4036!important;color:white!important}
+#modalBody .goalEntry button:disabled{opacity:.33;cursor:default}
+#modalBody .goalCounter progress{flex-basis:100%;width:100%;height:4px;appearance:none;border:0;background:#ffffff14;border-radius:5px;overflow:hidden;accent-color:#ff675b}
+#modalBody .goalCounter progress::-webkit-progress-bar{background:transparent}
+#modalBody .goalCounter progress::-webkit-progress-value{background:#ff675b}
+#modalBody .goalCounter.met progress::-webkit-progress-value{background:#71c5a1}
+#modalBody .goalCounter.met output{color:#71c5a1}
+#modalBody .rankReward .prizeDetail,#rankPromotionOverlay .prizeDetail{display:flex!important;align-items:center!important;gap:12px;margin:8px 0!important;overflow-wrap:anywhere}
+#modalBody .prizeDetail:before{display:none!important}
+#modalBody .prizePic,#rankPromotionOverlay .prizePic,#view-ranks .tile .prizePic{display:block!important;width:50px!important;height:50px!important;flex:none;object-fit:cover!important;position:static!important;border-radius:11px!important}
+#view-ranks .tile .rankRewardTodo:has(.prizePic){display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
+#view-ranks .tile .rankRewardTodo span{flex:1 1 55px;min-width:0}
+#view-ranks .tile .prizePic{width:34px!important;height:34px!important;border-radius:8px!important}
+@media(max-width:540px){
+ #modalBody .goalEntry{flex-basis:100%;grid-template-columns:44px minmax(0,1fr) 44px}
+ #view-ranks .overview .rankLinks button:is(.gain,.goalLink){padding-inline:11px!important;font-size:11px!important}
+}
+}
+@layer horizon {
+#modalBody .rankDetails.goalSheet{
+ display:grid!important;grid-template-columns:90px minmax(0,1fr)!important;gap:8px 16px!important;align-items:center!important;text-align:left!important
+}
+#modalBody .goalSheet .rankDetailsInfo{display:contents!important}
+#modalBody .goalSheet .rankDetailsInfo>*{grid-column:1/-1!important;min-width:0!important;margin:0!important}
+#modalBody .goalSheet .rankDetailsArt{grid-area:1/1/4/2!important;width:90px!important;height:100px!important;min-height:0!important;align-self:start!important;border:1px solid #fff2!important;border-radius:12px!important;overflow:hidden!important}
+#modalBody .goalSheet .rankDetailsInfo>.rankDetailsRarity{grid-area:1/2!important;align-self:end;justify-self:start;color:#c5c6cb!important;border-color:#fff3!important;font:600 10px var(--hFont)!important}
+#modalBody .goalSheet .rankDetailsInfo>h3{grid-area:2/2!important;align-self:start!important;font:normal 28px/1.1 var(--hDisplay)!important;letter-spacing:-.03em!important;overflow-wrap:anywhere!important;color:var(--hInk)!important;text-transform:none!important}
+#modalBody .goalSheet .rankDetailsInfo>.rankDetailsQuote{grid-area:3/2!important;padding:0!important;align-self:start!important;font:500 13px/1.4 var(--hFont)!important;color:#adacb2!important;background:transparent!important;border:none!important;overflow-wrap:anywhere}
+#modalBody .goalSheet .rankDetailsInfo>.rankDetailsReqs{display:flex!important;gap:8px!important;flex-wrap:wrap}
+#modalBody .goalSheet .rankDetailsReq{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px;flex:1 1 176px;padding:12px!important;border-radius:12px!important;border:1px solid #fff2!important;background:#fff1!important}
+#modalBody .goalSheet .rankDetailsReq span{font:600 11px var(--hFont)!important}
+#modalBody .goalSheet .rankDetailsReq b{font:600 14px var(--hFont)!important;text-align:right}
+#modalBody .goalSheet .rankDetailsInfo>.rankReward{display:block!important;background:none!important;border:none!important;padding:10px 0 0!important}
+#modalBody .goalSheet .rankReward>span{font:700 12px var(--hFont)!important;color:#c7c7cf!important;letter-spacing:.1em!important}
+#modalBody .goalSheet ul.rankCardRewardList{padding:0!important;margin:0!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+#modalBody .goalSheet li.prizeDetail{padding:8px!important;background:#ffffff09!important;border-radius:10px!important;margin-bottom:0!important}
+#modalBody .goalSheet li.prizeDetail span,#view-ranks .tile .rankRewardTodo span,#rankPromotionOverlay .prizeDetail{font:600 15px/1.35 var(--hFont)!important;letter-spacing:0!important;color:var(--hInk)!important;text-transform:none!important}
+#modalBody .goalSheet .settingsNote{font:500 13px/1.45 var(--hFont)!important;color:#b1b2bb!important;text-align:left}
+#modalBody .goalSheet .goalList{margin-top:8px!important}
+#modalBody .goalSheet .goalEntry{flex:0 1 auto}
+#modalBody .goalSheet .goalInfo{flex:1 1 105px}
+#view-ranks .tile .rankRewardChecklist{padding:7px!important}
+#view-ranks .tile .rankRewardTodo{padding:8px!important;gap:7px!important;max-width:100%!important}
+#view-ranks .tile .rankRewardTodo span{font-size:13px!important;flex:1 1 30px}
+#view-ranks .tile .rankRewardTodo.done span{opacity:.6!important}
+#view-ranks .tile .rankRewardChecklistHead{display:none!important}
+@media(max-width:540px){
+ #modalBody .goalSheet .goalEntry{grid-template-columns:42px minmax(46px,60px) 42px}
+ #modalBody .goalSheet .goalCounter{padding:11px!important}
+ #modalBody .goalSheet .rankDetailsInfo>h3{font-size:24px!important}
+}
+@media(max-width:363px){#modalBody .goalSheet .goalEntry{flex-basis:100%}}
+}
