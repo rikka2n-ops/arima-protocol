@@ -853,6 +853,28 @@ html body .app #view-tasks .taskPanel.soloMode #taskContent{margin-top:clamp(16p
 }
 }
 @layer horizon {
+#view-ranks .nextGoals{max-height:204px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent;margin-top:5px}
+#view-ranks .nextMoney{margin:10px 0 6px}
+#view-ranks .nextGoals button{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;width:100%!important;
+ text-align:left!important;padding:8px 0 5px!important;min-height:44px!important;margin:0!important;
+ background:none!important;box-shadow:none!important;border:0!important;color:var(--hInk)!important;
+ font:550 14px/1.35 var(--hFont)!important;letter-spacing:normal!important;text-transform:none!important;cursor:pointer
+}
+#view-ranks .nextGoals button span{overflow-wrap:anywhere;white-space:normal}
+#view-ranks .nextGoals button:is(:hover,:focus-visible) span{color:#ffb5a8}
+#view-ranks .nextGoals .nextCount{font-variant-numeric:tabular-nums;color:#c1c2c8;text-align:right}
+#view-ranks .nextGoals progress{grid-column:1/-1;width:100%;height:4px;appearance:none;-webkit-appearance:none;border:0;border-radius:4px;background:#ffffff20;overflow:hidden}
+#view-ranks .nextGoals progress::-webkit-progress-bar{background:transparent}
+#view-ranks .nextGoals progress::-webkit-progress-value{background:linear-gradient(90deg,#d7342b,#ff715f)}
+#view-ranks .nextGoals progress::-moz-progress-bar{background:linear-gradient(90deg,#d7342b,#ff715f)}
+@media(min-width:901px){
+ #view-ranks .next:has(.nextGoals){margin-block:17px}
+ #view-ranks .overview:has(.nextGoals) .mainImg{height:100%;max-height:260px;object-fit:contain}
+}
+@media(max-width:500px){
+ #view-ranks .nextGoals button{font-size:13px!important;grid-template-columns:minmax(0,1fr) fit-content(58%)}
+}
 #view-ranks .overview .rankLinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 #view-ranks .overview .rankLinks button:is(.gain,.goalLink){
  display:inline-flex!important;justify-content:center!important;align-items:center!important;
