@@ -26,6 +26,8 @@ html body #systemTools input[type=search]{flex:1 1 200px;width:100%!important;cu
 #systemTools>div{display:flex;flex-wrap:wrap;gap:6px}
 #systemTools small{width:100%;color:var(--cy-muted)}
 #weekOptions{padding:0 0 12px}
+#weekOptions #recurringStatus{padding:4px 0 12px;margin-bottom:10px;border-bottom:1px solid var(--cy-line)}
+#weekOptions #recurringStart{color-scheme:dark;min-height:44px!important}
 #weekOptions small,.cyHelp small{display:block;color:var(--cy-muted);font-size:13px}
 #weekOptions .cyLine,#weekOptions .cyAnchor{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 html body #weekOptions .cyToggle,html body #weekOptions .cyAnchor label{display:flex!important;align-items:center;gap:9px;min-height:42px;font:550 14px/1.4 "Segoe UI",sans-serif!important;color:var(--cy-ink)!important;text-transform:none!important;letter-spacing:normal!important}

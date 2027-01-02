@@ -15,24 +15,34 @@ window.createArimaPlanner=function(app){
   let chosen='А', account
   const editing=()=>bank(chosen)
   const title=t=>t.time?t.time+' · '+t.title:t.title
-  const dayTemplates=d=>bank(which(d))?.recurringTemplates?.[weekday(d)]||[]
+  const startDate=()=>{
+    const date=app.state.v54.recurringStartDate
+    return valid(date)?date:''
+  }
+  const firstDay=()=>startDate()>today()?startDate():today()
+  const dayTemplates=d=>d<startDate()?[]:bank(which(d))?.recurringTemplates?.[weekday(d)]||[]
   function forDay(d){
     if(d<today())return []
     return dayTemplates(d).map(t=>({...t,title:title(t)}))
   }
   function unchanged(task,tpl,root=true){
-    if(!tpl||task.done||task.doneAt||task.elapsedSec||task.title!==(root?title(tpl):tpl.title))return false
+    if(!tpl||task.done||task.doneAt||task.elapsedSec||(task.durationMin&&task.durationMin!==45)||task.operationLink||
+      task.note||task.notes||task.description||task.priority&&task.priority!=='normal'||
+      (task.trainingProgressionBaseTitle??task.title)!==(root?title(tpl):tpl.title))return false
     return (task.children||[]).every(child=>unchanged(child,tpl.children.find(t=>t.templateId===child.recurringTemplateId),false))
   }
   // Update pristine occurrences only. Never remove individual edits, manual
   // tasks or completed work. Preserve per-date skips and nested completions.
-  function change(mutate){
+  function change(mutate,refreshDates=false){
     const from=today(),existing=Object.keys(app.state.tasksByDay).filter(d=>valid(d)&&d>=from)
     const previous=new Map(existing.map(d=>[d,dayTemplates(d)]))
     mutate()
     for(const d of existing){
       const before=previous.get(d),after=dayTemplates(d)
-      if(JSON.stringify(before)===JSON.stringify(after))continue
+      if(JSON.stringify(before)===JSON.stringify(after)){
+        if(refreshDates&&after.length)app.populate(d)
+        continue
+      }
       const data=app.store(d)
       data.work=data.work.filter(t=>{
         if(!t.recurringTemplateId)return true
@@ -67,24 +77,39 @@ window.createArimaPlanner=function(app){
         recurringTemplateNames:names(a.recurringTemplateNames)
       }}
     })
-    chosen=which(today())
+    chosen=which(firstDay())
     app.paint()
     window.arimaTrainingProgressionRender?.()
   }
   function controls(){
-    const area=$('weekOptions'),use=enabled(),ref=monday(today())
+    const area=$('weekOptions'),use=enabled(),first=firstDay(),ref=monday(first)
     if(!use)chosen='А'
     const range=week=>{
       const start=which(ref)===week?ref:shift(ref,7)
       return label(start)+' — '+label(shift(start,6))
     }
-    area.innerHTML=`<div class="cyLine"><div><b>Расписание</b><small>${use?'Сейчас неделя '+which(today())+' · с понедельника начнётся '+which(shift(ref,7)):'Один план на каждую неделю'}</small></div>
+    const hint=first>today()
+      ? 'Повторы с '+new Date(first+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})+(use?' · неделя '+which(first):'')
+      : 'Повторы действуют сейчас'
+    area.innerHTML=`<div class="cyAnchor"><label for="recurringStart">Начать с</label>
+      <input id="recurringStart" type="date" min="1900-01-01" max="2099-12-31" value="${startDate()||today()}" aria-describedby="recurringStatus"></div>
+      <small id="recurringStatus" role="status">${hint}. Дата общая для всех дней недели. Разовые и выполненные дела сохраняются.</small>
+      <div class="cyLine"><div><b>Расписание</b><small>${use?'Неделя '+which(first)+' с '+label(ref):'Один план на каждую неделю'}</small></div>
       <label class="cyToggle"><input type="checkbox" id="cycleOn" ${use?'checked':''}> Чередовать А и Б</label></div>
       ${use?`<div class="cyAnchor"><label for="cycleAnchor">Дата в неделе А</label><input id="cycleAnchor" type="date" min="1900-01-01" max="2099-12-31" value="${anchor()}"></div>
       <div class="cyTabs">${['А','Б'].map(k=>`<button type="button" aria-pressed="${chosen===k}" data-week="${k}"><b>Неделя ${k}</b><small>${range(k)}</small></button>`).join('')}</div>
       <small>Цикл А → Б → А. Смена в понедельник. Дата привязана к началу выбранной недели. Изменения сохраняются сразу.</small>`:
       '<small>При первом включении неделя Б получит копию А. Позже их можно редактировать отдельно.</small>'}`
-    $('cycleOn').onchange=e=>configure(e.target.checked,anchor())
+    $('recurringStart').onchange=e=>{
+      const field=e.target,date=field.value
+      if(!field.validity.valid||!valid(date)){field.value=startDate()||today();return}
+      if(date===startDate())return
+      change(()=>{app.state.v54.recurringStartDate=date},true)
+      chosen=which(firstDay())
+      app.paint()
+      window.arimaTrainingProgressionRender?.()
+    }
+    $('cycleOn').onchange=e=>configure(e.target.checked,cycle()?.anchor?anchor():first)
     if(use)$('cycleAnchor').onchange=e=>{
       if(!valid(e.target.value)||!e.target.validity.valid){e.target.value=anchor();return}
       configure(true,e.target.value)
@@ -116,13 +141,13 @@ window.createArimaPlanner=function(app){
     const bar=$('campaignTitle')
     if(!bar)return
     let badge=$('currentWeekTag')
-    if(!enabled()){badge?.remove();return}
+    if(!enabled()||app.day<startDate()){badge?.remove();return}
     if(!badge){badge=document.createElement('span');badge.id='currentWeekTag';bar.after(badge)}
     badge.textContent='Неделя '+which(app.day)
   }
 
   function reset(){
-    account=app.owner;chosen=which(today())
+    account=app.owner;chosen=which(firstDay())
   }
   function refresh(view){
     if(app.owner!==account)reset()

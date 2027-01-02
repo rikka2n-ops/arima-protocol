@@ -40,13 +40,98 @@ window.createArimaChronicle = function(api) {
     else img.removeAttribute('src');
     img.hidden=!src;
   }
+
+  const cashLine=make('small','dreamSaved','dreamSaved');
+  banner.querySelector('button').append(cashLine);
+  const fundKey=()=>dream().trim().replace(/\s+/g,' ').toLowerCase();
+  const funds=()=>Array.isArray(data().funds)?data().funds:[];
+  const fund=()=>funds().find(f=>f?.key===fundKey()&&Number.isSafeInteger(f.target)&&f.target>0&&Number.isSafeInteger(f.saved)&&f.saved>=0);
+  const number=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:2});
+  const percent=f=>Math.min(100,Math.floor(f.saved/f.target*100));
+  function cents(input){
+    const value=input.value.trim().replace(/[\s\u00a0]/g,'').replace(',','.');
+    if(!/^\d{1,12}(\.\d{1,2})?$/.test(value))return null;
+    return Math.round(Number(value)*100);
+  }
+  function showFund(edit=false){
+    const container=dialog.querySelector('.dreamFund');
+    if(!dream()){container.hidden=true;return}
+    const f=fund(),key=fundKey(),user=api.owner;
+    const field=(id,label,value='')=>`<label class="cqField">${label}<input required maxlength="18" id="${id}" inputmode="decimal" placeholder="0" value="${value}"></label>`;
+    const btn=(name,label)=>`<button type="button" class="${name}">${label}</button>`;
+    const money=x=>number(x/100)+' '+E(f.currency);
+    let html='<b>Цена мечты</b>';
+    if(edit){
+      html+=field('fundTarget','Нужно',f?f.target/100:'')+field('fundSaved','Уже накоплено',f?f.saved/100:0)
+        +'<label class="cqField">Валюта<select id="fundCurrency">'+['₽','$','€','¥','₸','₴'].map(c=>`<option ${f?.currency===c?'selected':''}>${c}</option>`).join('')+'</select></label>'
+        +'<div class="dreamActions"><button type="submit" class="cqPrimary">Сохранить</button>'+btn('cancelFund','Отмена')+'</div>';
+    }else if(f){
+      html+='<div>'+money(f.saved)+' из '+money(f.target)+' · '+percent(f)+'%</div><progress max="'+f.target+'" value="'+f.saved+'"></progress>'
+        +'<div class="small">'+(f.saved>=f.target?'Сумма собрана':'Осталось '+money(f.target-f.saved))+'</div>'
+        +field('fundAdd','Сколько отложил')+'<div class="dreamActions"><button type="submit" class="cqPrimary">+ Добавить</button>'+btn('editFund','Изменить сумму')+'</div>';
+    }else html+=btn('editFund','Задать сумму');
+    container.innerHTML=html+'<div role="status"></div>';
+    const on=(cls,action)=>{const b=container.querySelector(cls);if(b)b.onclick=action};
+    on('.editFund',()=>showFund(true));
+    on('.cancelFund',()=>showFund());
+    container.onsubmit=e=>{
+      e.preventDefault();
+      if(user!==api.owner||key!==fundKey()||!user||!dialog.open)return;
+      const amount=edit?0:cents($('fundAdd'));
+      const target=edit?cents($('fundTarget')):f.target;
+      const saved=edit?cents($('fundSaved')):f.saved+amount;
+      if(!target||saved===null||saved>99999999999999||(!edit&&!amount)){
+        container.querySelector('[role=status]').textContent='Проверь суммы. Цель и пополнение должны быть больше нуля. Допустимы две цифры после запятой.';
+        return;
+      }
+      const currency=edit?$('fundCurrency').value:f.currency;
+      data().funds=[...funds().filter(item=>item?.key!==key),{key,target,saved,currency}];
+      api.save();bannerPaint();showFund();
+    };
+  }
+  const rival=make('details','weeklyRival','weeklyRival');
+  function paintRival(){
+    const overview=api.state.ranks.length&&$('rankOverview');
+    const anchor=overview||banner;
+    if(anchor.nextElementSibling!==rival)anchor.after(rival);
+    const today=api.today(),start=api.start();
+    const short=d=>d.slice(8)+'.'+d.slice(5,7);
+    function period(offset){
+      const values=[0,0,0];
+      let days=0;
+      for(let i=offset;i<offset+7;i++){
+        const d=api.shift(today,-i);
+        if(d<start)continue;
+        const s=api.status(d);
+        if(!s.eligible)continue;
+        days++;
+        values[0]+=s.tasks.doneCount;
+        values[1]+=Number(s.habitCredit);
+        values[2]+=s.units;
+      }
+      return {days,values,label:short(api.shift(today,-offset-6))+'–'+short(api.shift(today,-offset))};
+    }
+    const last=period(1),before=period(8),ready=before.days===7&&last.days===7;
+    const row=(label,i)=>{
+      const scale=i===2?10:1,delta=(last.values[i]-before.values[i])/scale;
+      const change=ready?(delta>0?'+':'')+number(delta):'—';
+      return `<tr><th scope="row">${label}</th><td>${before.days?number(before.values[i]/scale):'—'}</td><td>${last.days?number(last.values[i]/scale):'—'}</td><td class="${ready&&delta>0?'gain':''}">${change}</td></tr>`;
+    };
+    rival.innerHTML='<summary>Личный соперник</summary><table><thead><tr><th>7 дней</th><th>'+before.label+'</th><th>'+last.label+'</th><th>Разница</th></tr></thead><tbody>'
+      +row('Дела',0)+row('Дни без срывов',1)+row('Баллы',2)+'</tbody></table><p>Учитываются завершённые дни. '+(ready?'Сравнение с предыдущими семью днями.':'Разница появится после 14 дней протокола.')+'</p>';
+  }
   function bannerPaint(){
     const name=dream()||'Добавить мечту',label=banner.querySelector('strong');
     if(label.textContent!==name)label.textContent=name;
     displayImage(banner.querySelector('img'),cover());
+    const f=fund();
+    cashLine.hidden=!f;
+    cashLine.textContent=f?'Накоплено · '+percent(f)+'%':'';
+    banner.classList.toggle('hasFund',!!f);
   }
   function dreamPanel(){
-    shell(dream()||'Мечта','<img class="dreamPreview" alt="" hidden><p class="dreamDescription"></p><div class="dreamActions">'+button('edit-dream','Изменить','cqPrimary')+button('close','Закрыть')+'</div>');
+    shell(dream()||'Мечта','<img class="dreamPreview" alt="" hidden><p class="dreamDescription"></p><form class="dreamFund"></form><div class="dreamActions">'+button('edit-dream','Изменить','cqPrimary')+button('close','Закрыть')+'</div>');
+    showFund();
     displayImage(dialog.querySelector('img'),cover()||'arima-dawn.webp');
     dialog.querySelector('.dreamDescription').textContent=description()||'Здесь можно написать, о чём ты мечтаешь и почему это важно.';
   }
@@ -106,7 +191,7 @@ window.createArimaChronicle = function(api) {
     const old=$('taskContent')?.querySelector('.cqBoss');
     const row=boss&&$('taskContent')?.querySelector('[data-task-row="'+CSS.escape(String(boss.id))+'"]');
     if(old!==row){old?.classList.remove('cqBoss');old?.removeAttribute('title');}
-    if(row){row.classList.add('cqBoss');row.title='Главное дело дня';}
+    if(row){row.classList.add('cqBoss');row.title=api.mainForDay(list,d)===boss?'Главное дело дня':'Следующее дело';}
   }
   function shell(title, html) {
     dialog.innerHTML = '<div class="cqDialogHead"><div><small>ARIMA · путь</small><h2 id="cqDialogTitle">' +
@@ -129,9 +214,9 @@ window.createArimaChronicle = function(api) {
   }
   function render(m){
     if(!m)return;
-    if(owner!==api.owner){owner=api.owner;if(dialog.open)dialog.close();banner.querySelector('img').removeAttribute('src');banner.querySelector('strong').textContent='';dialog.replaceChildren();}
+    if(owner!==api.owner){rival.remove();rival.replaceChildren();rival.open=false;owner=api.owner;if(dialog.open)dialog.close();banner.querySelector('img').removeAttribute('src');banner.querySelector('strong').textContent='';dialog.replaceChildren();}
     banner.hidden=!api.owner;
-    if(api.owner){bannerPaint();if(api.view==='tasks')dayPaint(m);}
+    if(api.owner){bannerPaint();if(api.view==='tasks')dayPaint(m);if(api.view==='ranks')paintRival();}
   }
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-cq]');

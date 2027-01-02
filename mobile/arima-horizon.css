@@ -958,3 +958,28 @@ html body .app #view-tasks .taskPanel.soloMode #taskContent{margin-top:clamp(16p
 }
 @media(max-width:363px){#modalBody .goalSheet .goalEntry{flex-basis:100%}}
 }
+
+#modalBody .goalCounter .goalShared{flex-basis:100%;font-size:12px;color:var(--ui-dim,#bbb)}
+#rankOverview .dayCredit{margin-top:8px;font-size:12px;line-height:1.35}
+
+#hFinishHint{display:block;font-size:12px;line-height:1.35;color:#f1ceae;margin-top:3px;white-space:normal;text-wrap:balance}
+#view-ranks #dreamHero .dreamSaved{font:600 13px/1.2 var(--hFont);color:#ffe0c0;text-shadow:0 1px 5px #000}
+#view-ranks #dreamHero.hasFund .dreamOpen strong{-webkit-line-clamp:1;max-width:100%}
+html body .app #view-ranks #dreamHero.hasFund .dreamOpen{gap:5px;padding-block:10px}
+#cqDialog .dreamFund:not([hidden]){display:grid;gap:10px;border-block:1px solid #ffffff20;margin-block:16px;padding:16px 0;font-variant-numeric:tabular-nums}
+#cqDialog .dreamFund :is(input,select){min-width:0;width:100%;font-size:16px;border:1px solid #ffffff30;color:inherit;background:#141518;padding:10px;border-radius:9px}
+#cqDialog .dreamFund progress{width:100%;height:7px;accent-color:var(--accent,#f35a44)}
+#cqDialog .dreamFund [role=status]:empty{display:none}
+#weeklyRival{width:100%;min-width:0;box-sizing:border-box;grid-column:1/-1;border:1px solid #ffffff1c;background:#131416dc;color:#eeeae4;border-radius:14px;padding:0 clamp(12px,2vw,24px)}
+#weeklyRival summary{cursor:pointer;padding:15px 0;font-size:15px;font-weight:600}
+#weeklyRival table{display:table;width:100%;table-layout:fixed;border-collapse:collapse;font:500 clamp(11px,1.3vw,14px)/1.4 var(--hFont);font-variant-numeric:tabular-nums}
+#weeklyRival :is(th,td){text-align:right;padding:10px 0;border-top:1px solid #ffffff14;overflow-wrap:anywhere}
+#weeklyRival th:first-child{text-align:left;width:27%}
+#weeklyRival thead th,#weeklyRival p{color:#bbb8b4;font-weight:400}
+#weeklyRival p{margin:6px 0 16px;font-size:12px}
+#weeklyRival td.gain{color:#85d6ac}
+@media(max-width:600px){
+ #view-ranks #dreamHero.hasFund .dreamOpen strong{font-size:28px!important}
+ #hFinishHint{font-size:11px}
+ #weeklyRival thead th{font-size:10px}
+}

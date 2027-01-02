@@ -134,7 +134,21 @@ window.createHorizon = function (api) {
     if(day===today){
       const yesterday=api.shift(today,-1),prior=api.state.tasksByDay[yesterday],history=api.state.taskHistory?.[yesterday];
       const roots=prior?api.roots(prior):[];
-      if(roots.length||history?.n){
+      const status=api.status(day);
+      let hint='';
+      if(status.taskCredit&&status.hasHabits&&!status.habitSlip){
+        hint='Уже +0,4 · До полуночи без срывов — ещё +0,6';
+      }else if(status.taskUnits===2){
+        hint=status.tasks.mainDone?'Главное +0,2 · За остальные дела ещё +0,2':'Уже +0,2 · Осталось главное дело';
+      }else if(status.taskCredit){
+        hint='За дела +0,4';
+      }else if(status.habitSlip&&status.rule.tasks&&n&&!all&&status.eligible){
+        hint='За дела всё ещё можно получить +0,4';
+      }
+      if(hint){
+        const line=document.createElement('span');line.id='hFinishHint';
+        line.textContent=hint;$('hSummary').append(line);
+      }else if(roots.length||history?.n){
         const comparison=document.createElement('span');comparison.id='hVs';
         const prev=roots.length?roots.filter(api.done).length:history.k;
         comparison.textContent=' · Вчера '+prev+' из '+(roots.length||history.n);
